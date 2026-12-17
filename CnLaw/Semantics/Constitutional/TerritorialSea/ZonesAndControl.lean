@@ -163,17 +163,20 @@ theorem zoneOfDistance_contiguous_width :
   exact ⟨by grind, (zoneOfDistance_contiguous_iff _).mpr ⟨by grind, by grind⟩⟩
 
 /-- 领海主权范围（第5条）：对领海的主权及于领海上空、领海的海床
-及底土。点位在领海内成立时三者同时成立；不在领海或未定时三者
-同步保留该状态，不单独推定。 -/
+及底土。点位在领海内成立时三者同时成立；不在领海时本条不给出结论
+（点位可能在内水或陆地领土，主权可依其他依据成立），三者均保留
+未定，不把不适用编码成无主权；是否在领海未定时同样未定。 -/
 @[legal_model] def sovereigntyScope :
     LegalModel (FactStatus → FactStatus × FactStatus × FactStatus) :=
   ⟨{ source := ⟨⟨.registered "cn_02_022", "1992-02-25", 5, "1"⟩,
         "中华人民共和国对领海的主权及于领海上空、领海的海床及底土。"⟩
      methods := [.literal]
      conclusion := "领海主权同时及于领海上空、领海的海床及底土。"
-     scopeNote := "仅核主权及于的空间范围；具体活动是否受其他法律规制另行核定。"
+     scopeNote := "仅核领海主权及于的空间范围；点位不在领海时本条无结论，不推出空域、海床或底土无主权，内水与陆地领土主权依其他依据另核。"
      externalFacts := ["点位是否在中华人民共和国领海内"] },
-   fun inTerritorialSea => (inTerritorialSea, inTerritorialSea, inTerritorialSea)⟩
+   fun inTerritorialSea => match inTerritorialSea with
+     | .established => (.established, .established, .established)
+     | _ => (.undetermined, .undetermined, .undetermined)⟩
 
 theorem sovereigntyScope_established_iff (s : FactStatus) :
     sovereigntyScope.expected s = (.established, .established, .established) ↔
@@ -184,7 +187,7 @@ theorem sovereigntyScope_undetermined_propagates :
     sovereigntyScope.expected .undetermined =
       (.undetermined, .undetermined, .undetermined) ∧
     sovereigntyScope.expected .negated =
-      (.negated, .negated, .negated) := by
+      (.undetermined, .undetermined, .undetermined) := by
   exact ⟨rfl, rfl⟩
 
 /-- 外国潜水艇和其他潜水器通过领海的义务（第7条）：必须在海面航行
@@ -251,30 +254,35 @@ theorem researchApprovalDuty_iff (a b : FactStatus) :
   cases a <;> cases b <;> decide
 
 /-- 非法进入领海进行科学研究、海洋作业的处理门控（第11条第2款）：
-已进入并进行此类活动而未经批准者，由有关机关依法处理；未进入时
-不触发本款处理，批准未定时处理地位未定，不把未定当作未经批准。 -/
+国际组织、外国的组织或者个人已进入并进行此类活动而未经批准者，
+由有关机关依法处理；主体不属于前款范围或未进入时不触发本款处理，
+主体、进入或批准未定时处理地位未定，不把未定当作未经批准。 -/
 @[legal_model] def researchHandling :
-    LegalModel (FactStatus → FactStatus → FactStatus) :=
+    LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := ⟨⟨.registered "cn_02_022", "1992-02-25", 11, "2"⟩,
         "违反前款规定，非法进入中华人民共和国领海进行科学研究、海洋作业等活动的，由中华人民共和国有关机关依法处理。"⟩
      methods := [.literal]
      conclusion := "非法进入领海进行科学研究、海洋作业等活动的，由有关机关依法处理。"
-     scopeNote := "首参为已非法进入并进行此类活动的整体事实，其中未经批准已包含在内；本模型以进入活动与批准两事实组合表达，处理的具体方式依法另核。"
-     externalFacts := ["是否已进入领海进行科学研究、海洋作业等活动", "是否经批准"] },
-   fun entered approved => entered.and approved.not⟩
+     scopeNote := "主体限于前款的国际组织、外国的组织或者个人；处理的具体方式依法另核。"
+     externalFacts := ["是否为国际组织、外国的组织或者个人",
+       "是否已进入领海进行科学研究、海洋作业等活动", "是否经批准"] },
+   fun actor entered approved => (actor.and entered).and approved.not⟩
 
-theorem researchHandling_iff (e a : FactStatus) :
-    researchHandling.expected e a = .established ↔
-      e = .established ∧ a = .negated := by
-  cases e <;> cases a <;> decide
+theorem researchHandling_iff (actor e a : FactStatus) :
+    researchHandling.expected actor e a = .established ↔
+      actor = .established ∧ e = .established ∧ a = .negated := by
+  cases actor <;> cases e <;> cases a <;> decide
 
-theorem researchHandling_not_entered (a : FactStatus) :
-    researchHandling.expected .negated a = .negated := by
-  cases a <;> rfl
+theorem researchHandling_not_entered (actor a : FactStatus) :
+    researchHandling.expected actor .negated a = .negated ∧
+      researchHandling.expected .negated .established a = .negated := by
+  cases actor <;> cases a <;> exact ⟨rfl, rfl⟩
 
 theorem researchHandling_undetermined_propagates :
-    researchHandling.expected .established .undetermined = .undetermined ∧
-      researchHandling.expected .undetermined .negated = .undetermined := by
+    researchHandling.expected .established .established .undetermined =
+        .undetermined ∧
+      researchHandling.expected .undetermined .established .negated =
+        .undetermined := by
   exact ⟨rfl, rfl⟩
 
 /-- 外国航空器进入领海上空的条件（第12条）：只有根据协定、协议，

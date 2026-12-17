@@ -10,9 +10,9 @@
 | 2 第3款 | 领海基线向陆地一侧的水域为内水；向陆一侧与水域两要件同时成立才成立，陆地（非水域）不因在基线向陆一侧而成为内水，无被否定而有未定时未定。 | `internalWaters_iff`, `internalWaters_negated_of_land`, `internalWaters_undetermined_propagates` |
 | 3 | 领海宽度从基线量起为十二海里，外部界限为距基线最近点等于十二海里的线；基线向海一侧距离（海里，有理数）不超过十二为领海，距离为负不给出分类，界限两侧分数值（十一点五、十二、十二点五海里）逐项核定，非负距离必属三类海域之一，距离更近者不越出领海。 | `zoneOfDistance_none_iff`, `zoneOfDistance_territorial_iff`, `zoneOfDistance_boundaries`, `zoneOfDistance_partition`, `zoneOfDistance_territorial_monotone` |
 | 4 | 毗连区为领海以外邻接领海的一带海域，宽度十二海里，外部界限距基线最近点等于二十四海里；距离超过十二而不超过二十四为毗连区，超过二十四在毗连区以外，二十四减十二等于十二与毗连区宽度一致。 | `zoneOfDistance_contiguous_iff`, `zoneOfDistance_beyond_iff`, `zoneOfDistance_contiguous_width` |
-| 5 | 对领海的主权及于领海上空、领海的海床及底土，三者同时成立；不在领海或未定时三者同步保留该状态，不单独推定。 | `sovereigntyScope_established_iff`, `sovereigntyScope_undetermined_propagates` |
+| 5 | 对领海的主权及于领海上空、领海的海床及底土，三者同时成立；不在领海时本条不给出结论、三者均未定，不推出空域、海床或底土无主权（点位可能在内水或陆地领土）；是否在领海未定时同样未定。 | `sovereigntyScope_established_iff`, `sovereigntyScope_undetermined_propagates` |
 | 7 | 外国潜水艇和其他潜水器通过领海必须在海面航行并展示其旗帜；义务适用而未海面航行或者未展示旗帜即违反，两者同时履行则不违反本条，未定传播。 | `submarineDuty_iff`, `submarineBreach_iff`, `submarineBreach_negated_of_compliant`, `submarineBreach_undetermined_propagates` |
-| 11 | 国际组织、外国的组织或者个人在领海内进行科学研究、海洋作业等活动须经批准；已进入进行此类活动而未经批准者由有关机关依法处理，未进入不触发本款处理，批准未定时处理地位未定，不把未定当作未经批准。 | `researchApprovalDuty_iff`, `researchHandling_iff`, `researchHandling_not_entered`, `researchHandling_undetermined_propagates` |
+| 11 | 国际组织、外国的组织或者个人在领海内进行科学研究、海洋作业等活动须经批准；该等主体已进入进行此类活动而未经批准者由有关机关依法处理，主体不属于前款范围或未进入不触发本款处理，主体、进入或批准未定时处理地位未定，不把未定当作未经批准。 | `researchApprovalDuty_iff`, `researchHandling_iff`, `researchHandling_not_entered`, `researchHandling_undetermined_propagates` |
 | 12 | 外国航空器只有根据协定、协议，或者经批准或者接受，方可进入领海上空；两条路径任一成立即满足本条条件，两者均被否定才不满足，有未定而无成立时未定。 | `aircraftEntryPermitted_iff`, `aircraftEntryPermitted_negated_iff`, `aircraftEntryPermitted_undetermined_propagates` |
 | 13 | 毗连区管制限于安全、海关、财政、卫生、入境出境管理五类法律、法规；在毗连区内且行为属于五类时有权行使管制权，距离在十二至二十四海里之间时管制成立，距离不超过十二海里时本条管制不触发，未定传播、被否定恒定覆盖。 | `controlCategories_count`, `contiguousControl_iff`, `contiguousControl_undetermined_propagates`, `contiguousControl_of_distance`, `contiguousControl_not_in_territorial` |
 
