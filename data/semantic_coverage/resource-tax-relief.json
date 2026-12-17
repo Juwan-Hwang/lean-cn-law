@@ -31,6 +31,12 @@
   },
   {
     "law_id": "cn_05_056",
+    "article": "4",
+    "module": "CnLaw.Semantics.Economic.Taxation.ResourceTaxRelief",
+    "theorem": "CnLaw.Semantics.ResourceTaxRelief.higherRate_invalid"
+  },
+  {
+    "law_id": "cn_05_056",
     "article": "5",
     "module": "CnLaw.Semantics.Economic.Taxation.ResourceTaxRelief",
     "theorem": "CnLaw.Semantics.ResourceTaxRelief.selfUse_iff"
@@ -49,7 +55,7 @@
   },
   {
     "law_id": "cn_05_056",
-    "article": "8",
+    "article": "6",
     "module": "CnLaw.Semantics.Economic.Taxation.ResourceTaxRelief",
     "theorem": "CnLaw.Semantics.ResourceTaxRelief.payable_exempt"
   },
@@ -85,9 +91,21 @@
   },
   {
     "law_id": "cn_05_056",
+    "article": "8",
+    "module": "CnLaw.Semantics.Economic.Taxation.ResourceTaxRelief",
+    "theorem": "CnLaw.Semantics.ResourceTaxRelief.payable_reduction_undetermined"
+  },
+  {
+    "law_id": "cn_05_056",
     "article": "16",
     "module": "CnLaw.Semantics.Economic.Taxation.ResourceTaxRelief",
     "theorem": "CnLaw.Semantics.ResourceTaxRelief.lowAbundance_boundary"
+  },
+  {
+    "law_id": "cn_05_056",
+    "article": "16",
+    "module": "CnLaw.Semantics.Economic.Taxation.ResourceTaxRelief",
+    "theorem": "CnLaw.Semantics.ResourceTaxRelief.lowAbundance_iff"
   },
   {
     "law_id": "cn_05_056",
@@ -99,7 +117,19 @@
     "law_id": "cn_05_056",
     "article": "16",
     "module": "CnLaw.Semantics.Economic.Taxation.ResourceTaxRelief",
+    "theorem": "CnLaw.Semantics.ResourceTaxRelief.highSulfur_iff"
+  },
+  {
+    "law_id": "cn_05_056",
+    "article": "16",
+    "module": "CnLaw.Semantics.Economic.Taxation.ResourceTaxRelief",
     "theorem": "CnLaw.Semantics.ResourceTaxRelief.deepwater_boundary"
+  },
+  {
+    "law_id": "cn_05_056",
+    "article": "16",
+    "module": "CnLaw.Semantics.Economic.Taxation.ResourceTaxRelief",
+    "theorem": "CnLaw.Semantics.ResourceTaxRelief.deepwater_iff"
   },
   {
     "law_id": "cn_05_056",
@@ -111,7 +141,19 @@
     "law_id": "cn_05_056",
     "article": "16",
     "module": "CnLaw.Semantics.Economic.Taxation.ResourceTaxRelief",
+    "theorem": "CnLaw.Semantics.ResourceTaxRelief.heavyOil_iff"
+  },
+  {
+    "law_id": "cn_05_056",
+    "article": "16",
+    "module": "CnLaw.Semantics.Economic.Taxation.ResourceTaxRelief",
     "theorem": "CnLaw.Semantics.ResourceTaxRelief.highPourPoint_boundary"
+  },
+  {
+    "law_id": "cn_05_056",
+    "article": "16",
+    "module": "CnLaw.Semantics.Economic.Taxation.ResourceTaxRelief",
+    "theorem": "CnLaw.Semantics.ResourceTaxRelief.highPourPoint_iff"
   },
   {
     "law_id": "cn_05_056",

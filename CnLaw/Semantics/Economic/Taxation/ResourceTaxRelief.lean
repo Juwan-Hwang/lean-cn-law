@@ -3,7 +3,7 @@ import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Kernel.Organization
 
 /-!
-# 《中华人民共和国资源税法》第3至8条、第16条 · 计征、免减征门控与定义阈值
+# 《中华人民共和国资源税法》第3至6条、第8条、第16条 · 计征、免减征门控与定义阈值
 2019-08-26 通过，2020-09-01 施行（第17条）。全国目录按施行日定位 cn_05_056。
 原文逐字核对仓库固定镜像的逐条规范层（CnLawNational.N.Economic.S056）。
 
@@ -16,7 +16,7 @@ import CnLaw.Kernel.Organization
 与既有发现的分工：`CnLaw/Findings/NationalAudit/Economic.lean` 已证跨从价/从量
 不存在独立于单价的税率高低全序，并指出第16条第（五）项粘度单位字面量纲问题。
 本专题不重证该两项结论；跨计征方式时「从高」在本模型中显式返回 `none`
-（待有权解释或配套规则给出换算口径，暂按 interpretiveGap 线索登记，待法学复核），
+（待有权解释或配套规则给出换算口径，暂按待补解释空白线索登记，待法学复核），
 不擅自添设换算前提把冲突藏起来。
 -/
 
@@ -82,9 +82,11 @@ theorem assessment_mono_rate (m : Method) (b r₁ r₂ : Nat) (h : r₁ ≤ r₂
      scopeNote := "只核税率选择，不核分别核算义务本身的处罚；跨方式从高的实务口径待法学复核。单位标识规范化由调用方负责。"
      externalFacts := ["是否分别核算或能否准确提供各税目销售额、销售数量", "各税目计征方式、适用单位与具体适用税率"] },
    fun m₁ m₂ u₁ u₂ r₁ r₂ =>
-     if m₁ = m₂ ∧ u₁ = u₂ then some (max r₁ r₂) else none⟩
+     if m₁ = m₂ ∧ u₁ = u₂ ∧ u₁ ≠ "" ∧ 0 ≤ r₁ ∧ 0 ≤ r₂
+     then some (max r₁ r₂) else none⟩
 
-theorem higherRate_same (m : Method) (u : String) (r₁ r₂ : Rat) :
+theorem higherRate_same (m : Method) (u : String) (r₁ r₂ : Rat)
+    (hu : u ≠ "") (h₁ : 0 ≤ r₁) (h₂ : 0 ≤ r₂) :
     higherRate.expected m m u u r₁ r₂ = some (max r₁ r₂) ∧
     r₁ ≤ max r₁ r₂ ∧ r₂ ≤ max r₁ r₂ := by
   have key : r₁ ≤ max r₁ r₂ ∧ r₂ ≤ max r₁ r₂ := by
@@ -100,7 +102,7 @@ theorem higherRate_same (m : Method) (u : String) (r₁ r₂ : Rat) :
           exact Rat.le_antisymm h h'
         · simp [max, h']
       rw [hm]; exact ⟨Rat.le_refl, h⟩
-  exact ⟨by simp [higherRate], key⟩
+  exact ⟨by simp [higherRate, hu, h₁, h₂], key⟩
 
 theorem higherRate_cross (u₁ u₂ : String) (r₁ r₂ : Rat) :
     higherRate.expected .adValorem .specific u₁ u₂ r₁ r₂ = none ∧
@@ -110,6 +112,19 @@ theorem higherRate_cross (u₁ u₂ : String) (r₁ r₂ : Rat) :
       higherRate.expected .specific .specific u₁ u₂ r₁ r₂ = none) := by
   refine ⟨by simp [higherRate], by simp [higherRate], fun h => ⟨?_, ?_⟩⟩ <;>
     simp [higherRate, h]
+
+theorem higherRate_invalid (m₁ m₂ : Method) (u₁ u₂ : String) (r₁ r₂ : Rat)
+    (h : u₁ = "" ∨ u₂ = "" ∨ r₁ < 0 ∨ r₂ < 0) :
+    higherRate.expected m₁ m₂ u₁ u₂ r₁ r₂ = none := by
+  simp only [higherRate]
+  split
+  · rename_i hc
+    rcases h with rfl | rfl | hn | hn
+    · exact absurd rfl hc.2.2.1
+    · exact False.elim (hc.2.2.1 (hc.2.1 ▸ rfl))
+    · exact absurd hn (Rat.not_lt.mpr hc.2.2.2.1)
+    · exact absurd hn (Rat.not_lt.mpr hc.2.2.2.2)
+  · rfl
 
 /-- 自用应税产品纳税，连续生产应税产品除外（第5条）。 -/
 @[legal_model] def selfUseTaxable : LegalModel (FactStatus → FactStatus → FactStatus) :=
@@ -164,7 +179,7 @@ theorem continuous_production_exempt (s : FactStatus) :
         "有下列情形之一的，减征资源税：（一）从低丰度油气田开采的原油、天然气，减征百分之二十资源税；（二）高含硫天然气、三次采油和从深水油气田开采的原油、天然气，减征百分之三十资源税；（三）稠油、高凝油减征百分之四十资源税；（四）从衰竭期矿山开采的矿产品，减征百分之三十资源税。"
      methods := [.literal]
      conclusion := "减征共四项，比例依次为百分之二十、三十、四十、三十。"
-     scopeNote := "各情形的定义阈值见第16条；多项同时命中时能否叠加本法未明示，另核待复核。" },
+     scopeNote := "各情形的定义阈值见第16条；多项同时命中时能否叠加本法未明示；配套规范《财政部 税务总局关于资源税有关问题执行口径的公告》（财政部 税务总局公告2020年第34号）第9条规定不得叠加、择一执行，其第6条另定同税目不同税率从高，本模型只取单项减征，配套口径待法学复核。" },
    [(.lowAbundance, 20), (.highSulfurTertiaryDeepwater, 30),
     (.heavyHighPour, 40), (.depletedMine, 30)]⟩
 
@@ -199,9 +214,9 @@ theorem reductionPercent_mem (c : ReductionCase) :
 依第8条不予免税或者减税，回到 100（此时免征是否成立不影响结果）；
 单独核算状态未定且主张免减税时返回 `none`，不推定享受优惠。免征状态
 未定时，只要单独核算未被否定，免征可能把比例降为 0，结果未定返回
-`none`，不把未定当作不成立。无免减税主张时恒为 100。 -/
+`none`，不把未定当作不成立。无免减税主张时恒为 100。减征以状态与情形配对三态表达，资格待核定且免征未成立、单独核算未被否定时返回 `none`。 -/
 @[legal_model] def payablePercent :
-    LegalModel (FactStatus → Option ReductionCase → FactStatus → Option Nat) :=
+    LegalModel (FactStatus → FactStatus → Option ReductionCase → FactStatus → Option Nat) :=
   ⟨{ source := .inEdition ⟨"cn_05_056", "2020-09-01"⟩ 8 "1"
         "未单独核算或者不能准确提供销售额或者销售数量的，不予免税或者减税。"
      supporting :=
@@ -214,54 +229,68 @@ theorem reductionPercent_mem (c : ReductionCase) :
      conclusion := "单独核算是享受免减税的门控条件，未单独核算时优惠整体不予适用而非按比例扣减。"
      scopeNote := "只核比例门控；免征与减征同时主张时的优先顺序本法未明示，本模型免征优先，待法学复核。"
      externalFacts := ["是否命中免征情形", "是否命中减征情形", "免减税项目是否单独核算且能准确提供"] },
-   fun exempt reduction accounted =>
+   fun exempt reductionStatus reductionCase accounted =>
      match accounted with
      | .negated => some 100
      | .undetermined =>
-         if exempt = .negated ∧ reduction.isNone then some 100 else none
+         if exempt = .negated ∧ reductionStatus = .negated
+         then some 100 else none
      | .established =>
          match exempt with
          | .established => some 0
          | .undetermined => none
          | .negated =>
-             match reduction with
-             | some c => some (100 - reductionPercent.expected c)
-             | none => some 100⟩
+             match reductionStatus, reductionCase with
+             | .established, some c =>
+                 some (100 - reductionPercent.expected c)
+             | .negated, _ => some 100
+             | _, _ => none⟩
 
-theorem payable_exempt (r : Option ReductionCase) :
-    payablePercent.expected .established r .established = some 0 := by
+theorem payable_exempt (rs : FactStatus) (rc : Option ReductionCase) :
+    payablePercent.expected .established rs rc .established = some 0 := by
   simp [payablePercent]
 
 theorem payable_reduction (c : ReductionCase) :
-    payablePercent.expected .negated (some c) .established =
+    payablePercent.expected .negated .established (some c) .established =
       some (100 - reductionPercent.expected c) := by
   simp [payablePercent]
 
 theorem payable_reduction_values :
-    payablePercent.expected .negated (some .lowAbundance) .established = some 80 ∧
-    payablePercent.expected .negated (some .highSulfurTertiaryDeepwater)
-      .established = some 70 ∧
-    payablePercent.expected .negated (some .heavyHighPour) .established = some 60 ∧
-    payablePercent.expected .negated (some .depletedMine) .established = some 70 := by
+    payablePercent.expected .negated .established (some .lowAbundance)
+        .established = some 80 ∧
+    payablePercent.expected .negated .established
+        (some .highSulfurTertiaryDeepwater) .established = some 70 ∧
+    payablePercent.expected .negated .established (some .heavyHighPour)
+        .established = some 60 ∧
+    payablePercent.expected .negated .established (some .depletedMine)
+        .established = some 70 := by
   decide
 
-theorem payable_not_accounted (e : FactStatus) (r : Option ReductionCase) :
-    payablePercent.expected e r .negated = some 100 := by
+theorem payable_not_accounted (e rs : FactStatus) (rc : Option ReductionCase) :
+    payablePercent.expected e rs rc .negated = some 100 := by
   simp [payablePercent]
 
 theorem payable_undetermined_accounting (c : ReductionCase) :
-    payablePercent.expected .established none .undetermined = none ∧
-    payablePercent.expected .negated (some c) .undetermined = none ∧
-    payablePercent.expected .negated none .undetermined = some 100 ∧
-    payablePercent.expected .undetermined none .established = none ∧
-    payablePercent.expected .undetermined (some c) .established = none ∧
-    payablePercent.expected .undetermined none .undetermined = none ∧
-    payablePercent.expected .undetermined (some c) .negated = some 100 := by
+    payablePercent.expected .established .negated none .undetermined = none ∧
+    payablePercent.expected .negated .established (some c) .undetermined =
+      none ∧
+    payablePercent.expected .negated .negated none .undetermined = some 100 ∧
+    payablePercent.expected .undetermined .negated none .established = none ∧
+    payablePercent.expected .undetermined .established (some c) .established =
+      none ∧
+    payablePercent.expected .undetermined .negated none .undetermined = none ∧
+    payablePercent.expected .undetermined .established (some c) .negated =
+      some 100 := by
   simp [payablePercent]
 
-theorem payable_no_relief (a : FactStatus) :
-    payablePercent.expected .negated none a = some 100 := by
+theorem payable_no_relief (a : FactStatus) (rc : Option ReductionCase) :
+    payablePercent.expected .negated .negated rc a = some 100 := by
   cases a <;> simp [payablePercent]
+
+theorem payable_reduction_undetermined (e a : FactStatus)
+    (rc : Option ReductionCase) (he : e ≠ .established) (ha : a ≠ .negated) :
+    payablePercent.expected e .undetermined rc a = none := by
+  cases e <;> cases a <;> simp_all [payablePercent]
 
 /-- 低丰度油气田的四类（第16条第（一）项）。 -/
 @[legal_model, legal_non_action] inductive LowAbundanceKind where
@@ -299,31 +328,41 @@ theorem payable_no_relief (a : FactStatus) :
      | .offshoreOil => 600000
      | .offshoreGas => 600000000⟩
 
-@[legal_model] def isLowAbundance : LegalModel (LowAbundanceKind → Nat → Bool) :=
+@[legal_model] def isLowAbundance : LegalModel (LowAbundanceKind → Rat → Bool) :=
   ⟨{ source := lowAbundanceThreshold.reading.source
      methods := [.literal]
      conclusion := "丰度严格低于对应阈值才属于低丰度。"
      scopeNote := "只核数值边界，不核储量测定。" },
-   fun k abundance => abundance < lowAbundanceThreshold.expected k⟩
+   fun k abundance => decide (abundance < lowAbundanceThreshold.expected k)⟩
 
 theorem lowAbundance_boundary (k : LowAbundanceKind) :
     isLowAbundance.expected k (lowAbundanceThreshold.expected k) = false ∧
     isLowAbundance.expected k (lowAbundanceThreshold.expected k - 1) = true := by
-  cases k <;> decide
+  cases k <;> decide +kernel
+
+theorem lowAbundance_iff (k : LowAbundanceKind) (a : Rat) :
+    isLowAbundance.expected k a = true ↔
+      a < lowAbundanceThreshold.expected k := by
+  simp [isLowAbundance]
 
 /-- 高含硫天然气：硫化氢含量每立方米三十克以上，含本数（第16条第（二）项）。
-输入为克每立方米的整数计量。 -/
-@[legal_model] def isHighSulfur : LegalModel (Nat → Bool) :=
+输入为克每立方米的精确有理数计量，可表示三十克上下小数含量。 -/
+@[legal_model] def isHighSulfur : LegalModel (Rat → Bool) :=
   ⟨{ source := .inEdition ⟨"cn_05_056", "2020-09-01"⟩ 16 "1.2"
         "（二）高含硫天然气，是指硫化氢含量在每立方米三十克以上的天然气。"
      methods := [.literal]
      conclusion := "三十克每立方米含本数，恰为三十克即属于高含硫。"
      scopeNote := "含量测定与小数计量另核。" },
-   fun gramsPerCubicMeter => 30 ≤ gramsPerCubicMeter⟩
+   fun gramsPerCubicMeter => decide (30 ≤ gramsPerCubicMeter)⟩
 
 theorem highSulfur_boundary :
-    isHighSulfur.expected 29 = false ∧ isHighSulfur.expected 30 = true := by
-  decide
+    isHighSulfur.expected 29 = false ∧ isHighSulfur.expected 30 = true ∧
+    isHighSulfur.expected (601 / 20) = true := by
+  decide +kernel
+
+theorem highSulfur_iff (g : Rat) :
+    isHighSulfur.expected g = true ↔ 30 ≤ g := by
+  simp [isHighSulfur]
 
 /-- 深水油气田：水深超过三百米，不含本数（第16条第（四）项）。
 水深以精确有理数米输入，可表示三百米与三百零一米之间的小数水深。 -/
@@ -341,22 +380,31 @@ theorem deepwater_boundary :
     isDeepwater.expected 301 = true := by
   decide +kernel
 
+theorem deepwater_iff (d : Rat) :
+    isDeepwater.expected d = true ↔ 300 < d := by
+  simp [isDeepwater]
+
 /-- 稠油：地层原油粘度大于或等于每秒五十毫帕，或原油密度大于或等于
-每立方厘米零点九二克（第16条第（五）项）。密度以百分之一克每立方厘米计。
+每立方厘米零点九二克（第16条第（五）项）。粘度与密度均以精确有理数输入，
+密度单位为克每立方厘米。
 粘度单位字面量纲问题已有既有发现登记，本模型只核数值边界。 -/
-@[legal_model] def isHeavyOil : LegalModel (Nat → Nat → Bool) :=
+@[legal_model] def isHeavyOil : LegalModel (Rat → Rat → Bool) :=
   ⟨{ source := .inEdition ⟨"cn_05_056", "2020-09-01"⟩ 16 "1.5"
         "（五）稠油，是指地层原油粘度大于或等于每秒五十毫帕或原油密度大于或等于每立方厘米零点九二克的原油。"
      methods := [.literal]
      conclusion := "粘度、密度两项任一达到下限（含本数）即属于稠油。"
      scopeNote := "粘度单位原文量纲另见既有发现；测定条件另核。" },
-   fun viscosity densityHundredths => 50 ≤ viscosity || 92 ≤ densityHundredths⟩
+   fun viscosity density => decide (50 ≤ viscosity ∨ 23 / 25 ≤ density)⟩
 
 theorem heavyOil_boundary :
-    isHeavyOil.expected 49 91 = false ∧
+    isHeavyOil.expected 49 (91 / 100) = false ∧
     isHeavyOil.expected 50 0 = true ∧
-    isHeavyOil.expected 0 92 = true := by
-  decide
+    isHeavyOil.expected 0 (23 / 25) = true := by
+  decide +kernel
+
+theorem heavyOil_iff (v d : Rat) :
+    isHeavyOil.expected v d = true ↔ 50 ≤ v ∨ 23 / 25 ≤ d := by
+  simp [isHeavyOil]
 
 /-- 高凝油：凝固点高于四十摄氏度，不含本数（第16条第（六）项）。
 凝固点以精确有理数摄氏度输入，可表示四十度与四十一度之间的小数凝固点。 -/
@@ -374,11 +422,15 @@ theorem highPourPoint_boundary :
     isHighPourPoint.expected 41 = true := by
   decide +kernel
 
+theorem highPourPoint_iff (t : Rat) :
+    isHighPourPoint.expected t = true ↔ 40 < t := by
+  simp [isHighPourPoint]
+
 /-- 衰竭期矿山（第16条第（七）项）：设计开采年限超过十五年，且剩余可开采
 储量下降到原设计可开采储量的百分之二十以下（交叉相乘精确比较，
 原设计储量须为正），或者剩余开采年限不超过五年。 -/
 @[legal_model] def isDepletedMine :
-    LegalModel (Nat → Nat → Nat → Nat → Bool) :=
+    LegalModel (Rat → Rat → Rat → Rat → Bool) :=
   ⟨{ source := .inEdition ⟨"cn_05_056", "2020-09-01"⟩ 16 "1.7"
         "（七）衰竭期矿山，是指设计开采年限超过十五年，且剩余可开采储量下降到原设计可开采储量的百分之二十以下或者剩余开采年限不超过五年的矿山。衰竭期矿山以开采企业下属的单个矿山为单位确定。"
      methods := [.literal]
@@ -386,22 +438,25 @@ theorem highPourPoint_boundary :
      scopeNote := "以单个矿山为单位；储量与年限的核定另核。原设计储量为零时不作比例判断。"
      externalFacts := ["设计开采年限", "剩余与原设计可开采储量", "剩余开采年限"] },
    fun designYears remaining original remainingYears =>
-     15 < designYears &&
-       ((0 < original && remaining * 100 ≤ original * 20) ||
-         remainingYears ≤ 5)⟩
+     decide (15 < designYears ∧
+       ((0 < original ∧ remaining * 100 ≤ original * 20) ∨
+         remainingYears ≤ 5))⟩
 
-theorem depletedMine_design_years_boundary (rem orig left : Nat) :
-    isDepletedMine.expected 15 rem orig left = false := by
-  simp [isDepletedMine]
+theorem depletedMine_design_years_boundary (rem orig left : Rat) :
+    isDepletedMine.expected 15 rem orig left = false ∧
+    isDepletedMine.expected (31 / 2) 20 100 6 = true := by
+  constructor
+  · simp [isDepletedMine]
+  · decide +kernel
 
 theorem depletedMine_reserve_boundary :
     isDepletedMine.expected 16 20 100 6 = true ∧
     isDepletedMine.expected 16 21 100 6 = false ∧
     isDepletedMine.expected 16 21 100 5 = true ∧
     isDepletedMine.expected 16 0 0 6 = false := by
-  decide
+  decide +kernel
 
-theorem depletedMine_iff (d rem orig left : Nat) :
+theorem depletedMine_iff (d rem orig left : Rat) :
     isDepletedMine.expected d rem orig left = true ↔
       15 < d ∧ ((0 < orig ∧ rem * 100 ≤ orig * 20) ∨ left ≤ 5) := by
   simp [isDepletedMine]
