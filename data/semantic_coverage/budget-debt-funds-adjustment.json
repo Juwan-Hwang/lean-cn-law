@@ -21,7 +21,7 @@
     "law_id": "cn_05_019",
     "article": "34",
     "module": "CnLaw.Semantics.Economic.Budget.DebtFundsAndAdjustment",
-    "theorem": "CnLaw.Semantics.Economic.Budget.DebtFundsAndAdjustment.debtHeadroom_boundary_fraction"
+    "theorem": "CnLaw.Semantics.Economic.Budget.DebtFundsAndAdjustment.debtHeadroom_boundary_fen"
   },
   {
     "law_id": "cn_05_019",
@@ -63,6 +63,12 @@
     "law_id": "cn_05_019",
     "article": "41",
     "module": "CnLaw.Semantics.Economic.Budget.DebtFundsAndAdjustment",
+    "theorem": "CnLaw.Semantics.Economic.Budget.DebtFundsAndAdjustment.fundPurpose_setups_independent"
+  },
+  {
+    "law_id": "cn_05_019",
+    "article": "41",
+    "module": "CnLaw.Semantics.Economic.Budget.DebtFundsAndAdjustment",
     "theorem": "CnLaw.Semantics.Economic.Budget.DebtFundsAndAdjustment.fundPurpose_undetermined"
   },
   {
@@ -81,7 +87,7 @@
     "law_id": "cn_05_019",
     "article": "42",
     "module": "CnLaw.Semantics.Economic.Budget.DebtFundsAndAdjustment",
-    "theorem": "CnLaw.Semantics.Economic.Budget.DebtFundsAndAdjustment.carryoverToSurplus_undetermined_and_invalid"
+    "theorem": "CnLaw.Semantics.Economic.Budget.DebtFundsAndAdjustment.carryoverToSurplus_undetermined"
   },
   {
     "law_id": "cn_05_019",
@@ -147,12 +153,18 @@
     "law_id": "cn_05_019",
     "article": "70",
     "module": "CnLaw.Semantics.Economic.Budget.DebtFundsAndAdjustment",
+    "theorem": "CnLaw.Semantics.Economic.Budget.DebtFundsAndAdjustment.budgetAdjustment_unapproved_not_permitted"
+  },
+  {
+    "law_id": "cn_05_019",
+    "article": "70",
+    "module": "CnLaw.Semantics.Economic.Budget.DebtFundsAndAdjustment",
     "theorem": "CnLaw.Semantics.Economic.Budget.DebtFundsAndAdjustment.budgetAdjustment_undetermined"
   },
   {
     "law_id": "cn_05_019",
     "article": "70",
     "module": "CnLaw.Semantics.Economic.Budget.DebtFundsAndAdjustment",
-    "theorem": "CnLaw.Semantics.Economic.Budget.DebtFundsAndAdjustment.budgetAdjustment_no_correction_when_procedure_followed"
+    "theorem": "CnLaw.Semantics.Economic.Budget.DebtFundsAndAdjustment.budgetAdjustment_no_correction_when_gate_met"
   }
 ]

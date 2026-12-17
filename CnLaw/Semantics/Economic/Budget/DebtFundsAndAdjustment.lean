@@ -26,9 +26,10 @@ import CnLaw.Kernel.Organization
 第69条调整程序仅作第70条的转致前提，不重证其内容。
 
 全国人民代表大会批准的债务限额属外部配置：配置键含年度，
-条文不保证各年度限额恒同。金额与年数用有理数表示，恰达
-限额、恰满两年与阈值两侧分数值均可核对；负余额、负限额、
-负年数属非法输入，不产生确定结论。资格或者事实未定时按
+条文不保证各年度限额恒同。债务余额、限额与剩余空间一律
+以整数分计，恰达限额与限额两侧一分之差均可核对；负余额、
+负限额属非法输入，不产生确定结论。「连续两年」按连续未用
+完的预算年度个数计数，不转成流逝时长。资格或者事实未定时按
 强克莱尼三值语义传播：未定只在可能影响结果时使结果未定，
 已有分支确立或者已有合取项被否定而恒定结果时不污染结果。
 条文不适用的情形返回无结果或者未定，不编码为零金额或者
@@ -45,15 +46,15 @@ open CnLaw CnLaw.Organization
 未定、配置缺失、余额或者限额为负时均不产生结果，
 不编码为零空间。 -/
 @[legal_model] def debtHeadroom :
-    LegalModel ((Nat → Option Rat) → Nat → Rat → FactStatus →
-      Option Rat) :=
+    LegalModel ((Nat → Option Int) → Nat → Int → FactStatus →
+      Option Int) :=
   ⟨{ source := ⟨⟨.registered "cn_05_019", "2018-12-29", 34, "2"⟩,
         "对中央一般公共预算中举借的债务实行余额管理，余额的规模不得超过全国人民代表大会批准的限额"⟩
      methods := [.literal]
      conclusion := "中央一般公共预算举借债务的余额规模不得超过全国人民代表大会批准的限额，剩余限额空间为限额减余额。"
-     scopeNote := "只核第34条第2款余额上限与剩余空间；限额数值由全国人民代表大会按年度批准，属外部配置，条文不保证各年度限额恒同；举借方式与债务结构不在本模型内。"
-     externalFacts := ["该年度全国人民代表大会批准的中央债务余额限额",
-       "中央一般公共预算举借债务的余额规模",
+     scopeNote := "只核第34条第2款余额上限与剩余空间；余额、限额与剩余空间一律以整数分计；限额数值由全国人民代表大会按年度批准，属外部配置，条文不保证各年度限额恒同；举借方式与债务结构不在本模型内。"
+     externalFacts := ["该年度全国人民代表大会批准的中央债务余额限额（分）",
+       "中央一般公共预算举借债务的余额规模（分）",
        "该限额是否已经全国人民代表大会批准"] },
    fun limitOf year balance approved =>
      match approved with
@@ -67,8 +68,8 @@ open CnLaw CnLaw.Organization
      | .negated => none
      | .undetermined => none⟩
 
-theorem debtHeadroom_formula (limitOf : Nat → Option Rat)
-    (year : Nat) (balance limit : Rat)
+theorem debtHeadroom_formula (limitOf : Nat → Option Int)
+    (year : Nat) (balance limit : Int)
     (hlimit : limitOf year = some limit)
     (hbalance : 0 ≤ balance) (hlimitNonneg : 0 ≤ limit)
     (hcap : balance ≤ limit) :
@@ -76,8 +77,8 @@ theorem debtHeadroom_formula (limitOf : Nat → Option Rat)
       some (limit - balance) := by
   simp [debtHeadroom, hlimit, hbalance, hlimitNonneg, hcap]
 
-theorem debtHeadroom_at_limit_zero (limitOf : Nat → Option Rat)
-    (year : Nat) (limit : Rat)
+theorem debtHeadroom_at_limit_zero (limitOf : Nat → Option Int)
+    (year : Nat) (limit : Int)
     (hlimit : limitOf year = some limit) (hlimitNonneg : 0 ≤ limit) :
     debtHeadroom.expected limitOf year limit .established =
       some 0 := by
@@ -86,8 +87,8 @@ theorem debtHeadroom_at_limit_zero (limitOf : Nat → Option Rat)
   congr 1
   grind
 
-theorem debtHeadroom_over_limit_none (limitOf : Nat → Option Rat)
-    (year : Nat) (balance limit : Rat)
+theorem debtHeadroom_over_limit_none (limitOf : Nat → Option Int)
+    (year : Nat) (balance limit : Int)
     (hlimit : limitOf year = some limit) (hover : limit < balance) :
     debtHeadroom.expected limitOf year balance .established =
       none := by
@@ -95,15 +96,15 @@ theorem debtHeadroom_over_limit_none (limitOf : Nat → Option Rat)
   rw [ite_eq_right]
   grind
 
-theorem debtHeadroom_boundary_fraction :
-    debtHeadroom.expected (fun _ => some 100) 2026 (199 / 2)
-        .established = some (1 / 2) ∧
-      debtHeadroom.expected (fun _ => some 100) 2026 (201 / 2)
+theorem debtHeadroom_boundary_fen :
+    debtHeadroom.expected (fun _ => some 10000) 2026 9999
+        .established = some 1 ∧
+      debtHeadroom.expected (fun _ => some 10000) 2026 10001
         .established = none := by
   constructor <;> simp [debtHeadroom] <;> grind
 
 theorem debtHeadroom_invalid_or_unapproved_none
-    (limitOf : Nat → Option Rat) (year : Nat) (balance : Rat)
+    (limitOf : Nat → Option Int) (year : Nat) (balance : Int)
     (hbalance : balance < 0) :
     debtHeadroom.expected limitOf year balance .established = none ∧
       debtHeadroom.expected limitOf year 0 .undetermined = none ∧
@@ -115,14 +116,14 @@ theorem debtHeadroom_invalid_or_unapproved_none
   · rfl
 
 theorem debtHeadroom_years_may_differ :
-    ∃ limitOf : Nat → Option Rat,
+    ∃ limitOf : Nat → Option Int,
       debtHeadroom.expected limitOf 2025 90 .established = some 10 ∧
         debtHeadroom.expected limitOf 2026 90 .established = some 30 := by
   refine ⟨fun year => if year = 2025 then some 100 else some 120,
     ?_, ?_⟩ <;> simp only [debtHeadroom] <;> grind
 
-theorem debtHeadroom_monotone_balance (limitOf : Nat → Option Rat)
-    (year : Nat) (balanceA balanceB headroomA headroomB : Rat)
+theorem debtHeadroom_monotone_balance (limitOf : Nat → Option Int)
+    (year : Nat) (balanceA balanceB headroomA headroomB : Int)
     (hA : debtHeadroom.expected limitOf year balanceA .established =
       some headroomA)
     (hB : debtHeadroom.expected limitOf year balanceB .established =
@@ -145,13 +146,14 @@ theorem debtHeadroom_monotone_balance (limitOf : Nat → Option Rat)
 年度内季节性收支差额，预算稳定调节基金用于弥补以后
 年度预算资金的不足。两种用途分别核对，年度内季节性
 差额不构成稳定调节基金的法定用途，以后年度不足亦不
-构成周转金的法定用途；设置均以按照国务院的规定为前提。 -/
+构成周转金的法定用途；两基金各有独立的「按照国务院的
+规定可以设置」事实，一基金已设置不代替另一基金的设置。 -/
 @[legal_model] structure FundPurposeResult where
   workingCapitalUse : FactStatus
   stabilizationUse : FactStatus
 
 @[legal_model] def fundPurpose :
-    LegalModel (FactStatus → FactStatus → FactStatus →
+    LegalModel (FactStatus → FactStatus → FactStatus → FactStatus →
       FundPurposeResult) :=
   ⟨{ source := ⟨⟨.registered "cn_05_019", "2018-12-29", 41, "1"⟩,
         "各级一般公共预算按照国务院的规定可以设置预算周转金，用于本级政府调剂预算年度内季节性收支差额"⟩
@@ -161,89 +163,99 @@ theorem debtHeadroom_monotone_balance (limitOf : Nat → Option Rat)
        .relatedProvision, "预算稳定调节基金的用途是弥补以后年度预算资金的不足，与周转金调剂年度内季节性差额相区分。"⟩]
      conclusion := "预算周转金用于调剂预算年度内季节性收支差额，预算稳定调节基金用于弥补以后年度预算资金的不足，设置均按照国务院的规定。"
      scopeNote := "只核第41条两种基金的法定用途区分与设置前提；基金规模、补充与动用程序条文未在本条规定，不在本模型内。"
-     externalFacts := ["设置是否按照国务院的规定",
+     externalFacts := ["预算周转金是否已按照国务院的规定设置",
+       "预算稳定调节基金是否已按照国务院的规定设置",
        "所核用途是否为调剂预算年度内季节性收支差额",
        "所核用途是否为弥补以后年度预算资金的不足"] },
-   fun perRegulation seasonalGap futureShortfall =>
-     ⟨perRegulation.and seasonalGap,
-       perRegulation.and futureShortfall⟩⟩
+   fun workingCapitalSetup stabilizationSetup seasonalGap
+       futureShortfall =>
+     ⟨workingCapitalSetup.and seasonalGap,
+       stabilizationSetup.and futureShortfall⟩⟩
 
-theorem fundPurpose_working_iff (a b c : FactStatus) :
-    (fundPurpose.expected a b c).workingCapitalUse = .established ↔
-      a = .established ∧ b = .established := by
-  cases a <;> cases b <;> cases c <;> decide
-
-theorem fundPurpose_stabilization_iff (a b c : FactStatus) :
-    (fundPurpose.expected a b c).stabilizationUse = .established ↔
+theorem fundPurpose_working_iff (a b c d : FactStatus) :
+    (fundPurpose.expected a b c d).workingCapitalUse =
+        .established ↔
       a = .established ∧ c = .established := by
-  cases a <;> cases b <;> cases c <;> decide
+  cases a <;> cases b <;> cases c <;> cases d <;> decide
+
+theorem fundPurpose_stabilization_iff (a b c d : FactStatus) :
+    (fundPurpose.expected a b c d).stabilizationUse =
+        .established ↔
+      b = .established ∧ d = .established := by
+  cases a <;> cases b <;> cases c <;> cases d <;> decide
 
 theorem fundPurpose_purposes_distinct :
-    (fundPurpose.expected .established .established
+    (fundPurpose.expected .established .established .established
         .negated).workingCapitalUse = .established ∧
-      (fundPurpose.expected .established .established
+      (fundPurpose.expected .established .established .established
         .negated).stabilizationUse = .negated ∧
-      (fundPurpose.expected .established .negated
+      (fundPurpose.expected .established .established .negated
         .established).workingCapitalUse = .negated ∧
-      (fundPurpose.expected .established .negated
+      (fundPurpose.expected .established .established .negated
+        .established).stabilizationUse = .established := by
+  exact ⟨rfl, rfl, rfl, rfl⟩
+
+theorem fundPurpose_setups_independent :
+    (fundPurpose.expected .established .negated .established
+        .established).workingCapitalUse = .established ∧
+      (fundPurpose.expected .established .negated .established
+        .established).stabilizationUse = .negated ∧
+      (fundPurpose.expected .negated .established .established
+        .established).workingCapitalUse = .negated ∧
+      (fundPurpose.expected .negated .established .established
         .established).stabilizationUse = .established := by
   exact ⟨rfl, rfl, rfl, rfl⟩
 
 theorem fundPurpose_undetermined :
-    (fundPurpose.expected .undetermined .established
+    (fundPurpose.expected .undetermined .established .established
         .established).workingCapitalUse = .undetermined ∧
-      (fundPurpose.expected .negated .undetermined
-        .undetermined).stabilizationUse = .negated := by
-  exact ⟨rfl, rfl⟩
+      (fundPurpose.expected .undetermined .established .established
+        .established).stabilizationUse = .established ∧
+      (fundPurpose.expected .negated .undetermined .undetermined
+        .undetermined).workingCapitalUse = .negated := by
+  exact ⟨rfl, rfl, rfl⟩
 
-/-- 第42条第1款结转资金转结余：结转资金连续未用完的
-年数达到两年，应当作为结余资金管理。年数用有理数表示，
-恰满两年在内、两年差百分之一年在外；资金已用完或者
-未用完未定时按三值传播；负年数属非法输入，结果未定。 -/
+/-- 第42条第1款结转资金转结余：「连续两年」是连续预算
+年度的计数，不是流逝时长。入参为该结转资金连续未用完
+的预算年度个数（自然数），个数达到两个预算年度时应当
+作为结余资金管理；只有一个预算年度时不触发。起算年度
+的认定属外部事实、待法学复核，本模型不以年数时长阈值
+冒充条文结论。 -/
 @[legal_model] def carryoverToSurplus :
-    LegalModel (FactStatus → Rat → FactStatus) :=
+    LegalModel (FactStatus → Nat → FactStatus) :=
   ⟨{ source := ⟨⟨.registered "cn_05_019", "2018-12-29", 42, "1"⟩,
         "连续两年未用完的结转资金，应当作为结余资金管理"⟩
      methods := [.literal]
      conclusion := "连续两年未用完的结转资金，应当作为结余资金管理。"
-     scopeNote := "只核第42条第1款连续两年未用完转结余管理的触发；结转、结余资金的具体办理按国务院财政部门的规定，不在本模型内；连续年数的起算口径待法学复核。"
+     scopeNote := "只核第42条第1款连续两个预算年度未用完转结余管理的触发；连续年度个数为外部计数事实，起算年度认定待法学复核，不以流逝时长代替年度计数；结转、结余资金的具体办理按国务院财政部门的规定，不在本模型内。"
      externalFacts := ["所核资金是否为未用完的结转资金",
-       "该结转资金连续未用完的年数"] },
-   fun unused years =>
-     if years < 0 then .undetermined
-     else unused.and (if 2 ≤ years then .established else .negated)⟩
+       "该结转资金连续未用完的预算年度个数"] },
+   fun unused consecutiveUnusedBudgetYears =>
+     unused.and
+       (if 2 ≤ consecutiveUnusedBudgetYears then .established
+        else .negated)⟩
 
 theorem carryoverToSurplus_established_iff (unused : FactStatus)
-    (years : Rat) (hyears : 0 ≤ years) :
+    (years : Nat) :
     carryoverToSurplus.expected unused years = .established ↔
       unused = .established ∧ 2 ≤ years := by
   simp only [carryoverToSurplus]
-  rw [ite_eq_right (by grind)]
   by_cases h : 2 ≤ years
   · rw [ite_eq_left h]; cases unused <;> simp only [FactStatus.and] <;> simp [h]
   · rw [ite_eq_right h]; cases unused <;> simp only [FactStatus.and] <;> simp [h]
 
 theorem carryoverToSurplus_boundary :
     carryoverToSurplus.expected .established 2 = .established ∧
-      carryoverToSurplus.expected .established (199 / 100) =
-        .negated ∧
-      carryoverToSurplus.expected .established (5 / 2) =
-        .established := by
-  refine ⟨rfl, ?_, ?_⟩ <;> simp only [carryoverToSurplus] <;>
-    rw [ite_eq_right (by grind)] <;>
-    split <;> simp only [FactStatus.and] <;> first | rfl | grind | (exfalso; grind)
+      carryoverToSurplus.expected .established 1 = .negated ∧
+      carryoverToSurplus.expected .established 3 = .established ∧
+      carryoverToSurplus.expected .established 0 = .negated := by
+  exact ⟨rfl, rfl, rfl, rfl⟩
 
-theorem carryoverToSurplus_undetermined_and_invalid :
-    carryoverToSurplus.expected .undetermined 3 = .undetermined ∧
+theorem carryoverToSurplus_undetermined :
+    carryoverToSurplus.expected .undetermined 2 = .undetermined ∧
       carryoverToSurplus.expected .undetermined 1 = .negated ∧
-      carryoverToSurplus.expected .established (-1) =
-        .undetermined := by
-  refine ⟨rfl, ?_, ?_⟩
-  · simp only [carryoverToSurplus]
-    rw [ite_eq_right (by grind), ite_eq_right (by grind)]
-    rfl
-  · simp only [carryoverToSurplus]
-    rw [ite_eq_left (by grind)]
+      carryoverToSurplus.expected .negated 2 = .negated := by
+  exact ⟨rfl, rfl, rfl⟩
 
 /-- 第64条预备费动用程序：动用方案由本级政府财政部门
 提出、报本级政府决定，两步合取；任一步被否定即不合
@@ -350,10 +362,13 @@ theorem newPolicyArrangement_undetermined :
   exact ⟨rfl, rfl⟩
 
 /-- 第70条预算调整决定与纠正：未经第六十九条规定的
-程序，各级政府不得作出预算调整的决定；已作出决定且
-未经该程序时，纠正触发成立，本级人民代表大会、本级
-人民代表大会常务委员会、上级政府三类主体并列，应当
-责令其改变或者撤销。经批准的调整方案应当严格执行。 -/
+程序，各级政府不得作出预算调整的决定；第六十九条
+第7款并明示未经批准不得调整预算，故决定门控合取
+程序履行与方案批准两环节，程序已履行但方案未批准
+的矛盾组合不产生许可。已作出决定且门控未成立时，
+纠正触发成立，应当责令其改变或者撤销。经批准的
+调整方案应当严格执行。与仓内 Budget.Process.blocked
+（未获批准即受阻）结论一致。 -/
 @[legal_model] structure AdjustmentResult where
   decisionPermitted : FactStatus
   correctionTrigger : FactStatus
@@ -367,40 +382,53 @@ theorem newPolicyArrangement_undetermined :
      methods := [.literal]
      supporting := [⟨⟨⟨.registered "cn_05_019", "2018-12-29", 70, "2"⟩,
        "对违反前款规定作出的决定，本级人民代表大会、本级人民代表大会常务委员会或者上级政府应当责令其改变或者撤销"⟩,
-       .relatedProvision, "违反前款作出的调整决定，应当被责令改变或者撤销。"⟩]
-     conclusion := "未经第六十九条规定的程序不得作出预算调整决定；违反前款的决定应当被责令改变或者撤销；经批准的调整方案应当严格执行。"
+       .relatedProvision, "违反前款作出的调整决定，应当被责令改变或者撤销。"⟩,
+       ⟨⟨⟨.registered "cn_05_019", "2018-12-29", 69, "7"⟩,
+       "未经批准，不得调整预算"⟩,
+       .relatedProvision, "第六十九条第7款明示未经批准不得调整预算，批准是决定门控的合取环节。"⟩]
+     conclusion := "未经第六十九条规定的程序不得作出预算调整决定，未经批准不得调整预算；违反前款的决定应当被责令改变或者撤销；经批准的调整方案应当严格执行。"
      scopeNote := "只核第70条决定门控、纠正触发与严格执行；第六十九条调整程序内容为既有登记，不重证；责令改变与撤销之间的选择属裁量，不在本模型内。"
      externalFacts := ["预算调整是否已经第六十九条规定的程序",
        "各级政府是否已作出预算调整的决定",
        "预算调整方案是否已经批准"] },
    fun procedureFollowed decisionMade planApproved =>
-     ⟨procedureFollowed, decisionMade.and procedureFollowed.not,
-       planApproved⟩⟩
+     let gate := procedureFollowed.and planApproved
+     ⟨gate, decisionMade.and gate.not, planApproved⟩⟩
 
 theorem budgetAdjustment_permitted_iff (a b c : FactStatus) :
     (budgetAdjustment.expected a b c).decisionPermitted =
-        .established ↔ a = .established := by
+        .established ↔
+      a = .established ∧ c = .established := by
   cases a <;> cases b <;> cases c <;> decide
 
 theorem budgetAdjustment_correction_iff (a b c : FactStatus) :
     (budgetAdjustment.expected a b c).correctionTrigger =
         .established ↔
-      b = .established ∧ a = .negated := by
+      b = .established ∧ (a = .negated ∨ c = .negated) := by
   cases a <;> cases b <;> cases c <;> decide
+
+theorem budgetAdjustment_unapproved_not_permitted :
+    (budgetAdjustment.expected .established .established
+        .negated).decisionPermitted = .negated ∧
+      (budgetAdjustment.expected .established .established
+        .negated).correctionTrigger = .established ∧
+      (budgetAdjustment.expected .established .established
+        .undetermined).decisionPermitted = .undetermined := by
+  exact ⟨rfl, rfl, rfl⟩
 
 theorem budgetAdjustment_undetermined :
     (budgetAdjustment.expected .undetermined .established
         .established).correctionTrigger = .undetermined ∧
       (budgetAdjustment.expected .established .undetermined
-        .undetermined).correctionTrigger = .negated ∧
+        .undetermined).correctionTrigger = .undetermined ∧
       (budgetAdjustment.expected .negated .established
         .negated).strictExecution = .negated := by
   exact ⟨rfl, rfl, rfl⟩
 
-theorem budgetAdjustment_no_correction_when_procedure_followed
-    (b c : FactStatus) :
-    (budgetAdjustment.expected .established b c).correctionTrigger =
-      .negated := by
-  cases b <;> cases c <;> decide
+theorem budgetAdjustment_no_correction_when_gate_met
+    (b : FactStatus) :
+    (budgetAdjustment.expected .established b
+        .established).correctionTrigger = .negated := by
+  cases b <;> decide
 
 end CnLaw.Semantics.Economic.Budget.DebtFundsAndAdjustment
