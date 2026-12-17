@@ -16,7 +16,9 @@ import CnLaw.Kernel.Organization
 负责人缴纳吨税或者提供担保后海关按照申领期限填发执照；执照期限内
 因税目税率调整或者船籍改变导致适用税率变化时执照继续有效、因船籍
 改变的办理出入境手续时提供证明；执照期满前毁损或者遗失时向原发照
-海关书面申请副本且不再补税；以及第18条两档罚款幅度。第1、3、4条
+海关书面申请副本且不再补税（第16条未限定申请主体，本模型不另设
+主体门控）；以及第18条两档罚款幅度，其中不缴或者少缴为与列明
+行为并列的独立触发情形。第1、3、4条
 第2款、8、10、12、14、17条已有既有模块登记，第9条免征已有既有
 证明，本专题不重证；附表各档具体税率数值不在本专题内，适用税率
 作为外部核定参数输入。净吨位与金额用精确有理数，可表示分档界限
@@ -202,43 +204,43 @@ theorem rateChangeContinuation_schedule_only :
   exact ⟨rfl, rfl, rfl⟩
 
 /-- 执照副本与不再补税（第16条）：吨税执照在期满前毁损或者遗失的，
-应当向原发照海关书面申请核发吨税执照副本，不再补税。主体、期满前
-毁损或者遗失、向原发照海关书面申请均成立时，核发副本义务成立且
-补税被明确否定；前提未齐时两项均保留未定。 -/
+应当向原发照海关书面申请核发吨税执照副本，不再补税。条文未限定
+申请主体，本模型不另设主体门控；期满前毁损或者遗失、向原发照
+海关书面申请均成立时，核发副本义务成立且补税被明确否定；前提
+未齐时两项均保留未定。 -/
 @[legal_model] def duplicateLicence :
-    LegalModel (FactStatus → FactStatus → FactStatus → FactStatus →
+    LegalModel (FactStatus → FactStatus → FactStatus →
       FactStatus × FactStatus) :=
   ⟨{ source := ⟨⟨.registered "cn_05_051", "2018-10-26", 16, "1"⟩,
         "吨税执照在期满前毁损或者遗失的，应当向原发照海关书面申请核发吨税执照副本，不再补税。"⟩
      methods := [.literal]
      conclusion := "执照期满前毁损或者遗失并向原发照海关书面申请的，核发副本且不再补税。"
-     scopeNote := "期满后毁损或者遗失不在本条内；未申请时不推定仍须补税。"
-     externalFacts := ["申请人是否为应税船舶负责人",
-       "吨税执照是否在期满前毁损", "吨税执照是否在期满前遗失",
+     scopeNote := "期满后毁损或者遗失不在本条内；未申请时不推定仍须补税；条文未限定申请主体，不另设主体门控。"
+     externalFacts := ["吨税执照是否在期满前毁损",
+       "吨税执照是否在期满前遗失",
        "是否已向原发照海关书面申请核发副本"] },
-   fun actor damaged lost applied =>
-     if actor = .established ∧
-         (damaged.or lost) = .established ∧
+   fun damaged lost applied =>
+     if (damaged.or lost) = .established ∧
          applied = .established
      then (.established, .negated)
      else (.undetermined, .undetermined)⟩
 
 theorem duplicateLicence_iff
-    (actor damaged lost applied : FactStatus) :
-    duplicateLicence.expected actor damaged lost applied =
+    (damaged lost applied : FactStatus) :
+    duplicateLicence.expected damaged lost applied =
         (.established, .negated) ↔
-      actor = .established ∧
-        (damaged = .established ∨ lost = .established) ∧
+      (damaged = .established ∨ lost = .established) ∧
         applied = .established := by
-  cases actor <;> cases damaged <;> cases lost <;> cases applied <;>
-    decide
+  cases damaged <;> cases lost <;> cases applied <;> decide
 
 theorem duplicateLicence_undetermined_propagates :
-    duplicateLicence.expected .established .undetermined .negated
+    duplicateLicence.expected .undetermined .negated
         .established = (.undetermined, .undetermined) ∧
-      duplicateLicence.expected .established .established .negated
-        .undetermined = (.undetermined, .undetermined) := by
-  exact ⟨rfl, rfl⟩
+      duplicateLicence.expected .established .negated
+        .undetermined = (.undetermined, .undetermined) ∧
+      duplicateLicence.expected .negated .established
+        .established = (.established, .negated) := by
+  exact ⟨rfl, rfl, rfl⟩
 
 /-- 第18条第一档罚款幅度：应税船舶有列明行为之一的，由海关责令
 限期改正，处二千元以上三万元以下的罚款。行为成立时，罚款在
@@ -273,30 +275,31 @@ theorem baseFine_boundaries :
   refine ⟨?_, ?_, ?_, ?_, rfl, rfl⟩ <;> simp [baseFine] <;> grind
 
 /-- 第18条不缴或者少缴税款的罚款幅度：处不缴或者少缴税款百分之
-五十以上五倍以下的罚款，但罚款不得低于二千元。行为成立且不缴
-或者少缴税款为正数时，三项约束同时满足为幅度内；行为未确认或者
-无不缴少缴税款时本档不给出结论，保留未定。 -/
+五十以上五倍以下的罚款，但罚款不得低于二千元。不缴或者少缴是与
+列明行为并列的独立触发情形，不以列明行为成立为前提；该情形成立
+且不缴或者少缴税款为正数时，三项约束同时满足为幅度内；该情形
+未确认或者无不缴少缴税款时本档不给出结论，保留未定。 -/
 @[legal_model] def unpaidFine :
     LegalModel (FactStatus → Rat → Rat → FactStatus) :=
   ⟨{ source := baseFine.reading.source
      methods := [.literal]
      conclusion := "不缴或者少缴税款的，罚款为该税款百分之五十以上五倍以下且不低于二千元，含各端。"
      scopeNote := "不缴或者少缴税款低于四百元时三项约束无共同取值，如何处理待法学复核，本模型不虚构优先顺序。"
-     externalFacts := ["应税船舶是否有第18条列明行为之一",
+     externalFacts := ["是否不缴或者少缴应纳税款（第18条独立触发情形，不以列明行为为前提）",
        "不缴或者少缴税款金额（人民币元，精确有理数）",
        "拟处罚款金额（人民币元，精确有理数）"] },
-   fun violation unpaid fine =>
-     if violation = .established ∧ 0 < unpaid then
+   fun unpaidConduct unpaid fine =>
+     if unpaidConduct = .established ∧ 0 < unpaid then
        if 2000 ≤ fine ∧ unpaid / 2 ≤ fine ∧ fine ≤ 5 * unpaid
        then .established else .negated
      else .undetermined⟩
 
-theorem unpaidFine_established_iff (violation : FactStatus)
+theorem unpaidFine_established_iff (unpaidConduct : FactStatus)
     (unpaid fine : Rat) :
-    unpaidFine.expected violation unpaid fine = .established ↔
-      violation = .established ∧ 0 < unpaid ∧ 2000 ≤ fine ∧
+    unpaidFine.expected unpaidConduct unpaid fine = .established ↔
+      unpaidConduct = .established ∧ 0 < unpaid ∧ 2000 ≤ fine ∧
         unpaid / 2 ≤ fine ∧ fine ≤ 5 * unpaid := by
-  cases violation <;> simp [unpaidFine] <;> grind
+  cases unpaidConduct <;> simp [unpaidFine] <;> grind
 
 theorem unpaidFine_boundaries :
     unpaidFine.expected .established 10000 5000 = .established ∧
