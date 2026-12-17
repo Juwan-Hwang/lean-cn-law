@@ -64,11 +64,13 @@ theorem assessment_mono_rate (m : Method) (b r₁ r₂ : Nat) (h : r₁ ≤ r₂
     assessment.expected m b r₁ ≤ assessment.expected m b r₂ :=
   Nat.mul_le_mul_left b h
 
-/-- 未分别核算时「从高适用税率」的可比部分：同一计征方式内取两税率分子
-（同分母）之大者；跨从价/从量时税率量纲不同、无单价结构不能比较，
-显式返回 `none`，不虚构换算。 -/
+/-- 未分别核算时「从高适用税率」的可比部分：税率以规范化有理数 `Rat`
+输入（分母已约分，不再裸比分子），并须同时满足计征方式相同、适用单位
+标识相同（如从价的比例、从量的元每吨）才取高者；方式或单位任一不同，
+量纲不可比、无单价结构不能比较，显式返回 `none`，不虚构换算。单位标识
+须由调用方按税目税率表规范化填写，标识不同即按不可比处理。 -/
 @[legal_model] def higherRate :
-    LegalModel (Method → Method → Nat → Nat → Option Nat) :=
+    LegalModel (Method → Method → String → String → Rat → Rat → Option Rat) :=
   ⟨{ source := .inEdition ⟨"cn_05_056", "2020-09-01"⟩ 4 "1"
         "未分别核算或者不能准确提供不同税目应税产品的销售额或者销售数量的，从高适用税率。"
      supporting :=
@@ -76,20 +78,38 @@ theorem assessment_mono_rate (m : Method) (b r₁ r₂ : Nat) (h : r₁ ≤ r₂
           "纳税人开采或者生产不同税目应税产品的，应当分别核算不同税目应税产品的销售额或者销售数量；",
          .relatedProvision, "分别核算义务是触发从高的前提。"⟩]
      methods := [.literal, .systematic]
-     conclusion := "未分别核算触发从高适用税率；同计征方式内取高者，跨方式比较在本法内无换算口径，记为未定。"
-     scopeNote := "只核税率选择，不核分别核算义务本身的处罚；跨方式从高的实务口径待法学复核。"
-     externalFacts := ["是否分别核算或能否准确提供各税目销售额、销售数量", "各税目计征方式与具体适用税率"] },
-   fun m₁ m₂ r₁ r₂ => if m₁ = m₂ then some (max r₁ r₂) else none⟩
+     conclusion := "未分别核算触发从高适用税率；同计征方式且同适用单位时以规范化有理税率取高者，跨方式或跨单位比较在本法内无换算口径，记为未定。"
+     scopeNote := "只核税率选择，不核分别核算义务本身的处罚；跨方式从高的实务口径待法学复核。单位标识规范化由调用方负责。"
+     externalFacts := ["是否分别核算或能否准确提供各税目销售额、销售数量", "各税目计征方式、适用单位与具体适用税率"] },
+   fun m₁ m₂ u₁ u₂ r₁ r₂ =>
+     if m₁ = m₂ ∧ u₁ = u₂ then some (max r₁ r₂) else none⟩
 
-theorem higherRate_same (m : Method) (r₁ r₂ : Nat) :
-    higherRate.expected m m r₁ r₂ = some (max r₁ r₂) ∧
+theorem higherRate_same (m : Method) (u : String) (r₁ r₂ : Rat) :
+    higherRate.expected m m u u r₁ r₂ = some (max r₁ r₂) ∧
     r₁ ≤ max r₁ r₂ ∧ r₂ ≤ max r₁ r₂ := by
-  refine ⟨by simp [higherRate], Nat.le_max_left r₁ r₂, Nat.le_max_right r₁ r₂⟩
+  have key : r₁ ≤ max r₁ r₂ ∧ r₂ ≤ max r₁ r₂ := by
+    rcases Rat.le_total (a := r₁) (b := r₂) with h | h
+    · have hm : max r₁ r₂ = r₂ := by
+        by_cases h' : r₁ ≤ r₂
+        · simp [max, h']
+        · exact absurd h h'
+      rw [hm]; exact ⟨h, Rat.le_refl⟩
+    · have hm : max r₁ r₂ = r₁ := by
+        by_cases h' : r₁ ≤ r₂
+        · simp [max, h']
+          exact Rat.le_antisymm h h'
+        · simp [max, h']
+      rw [hm]; exact ⟨Rat.le_refl, h⟩
+  exact ⟨by simp [higherRate], key⟩
 
-theorem higherRate_cross (r₁ r₂ : Nat) :
-    higherRate.expected .adValorem .specific r₁ r₂ = none ∧
-    higherRate.expected .specific .adValorem r₁ r₂ = none := by
-  simp [higherRate]
+theorem higherRate_cross (u₁ u₂ : String) (r₁ r₂ : Rat) :
+    higherRate.expected .adValorem .specific u₁ u₂ r₁ r₂ = none ∧
+    higherRate.expected .specific .adValorem u₁ u₂ r₁ r₂ = none ∧
+    (u₁ ≠ u₂ →
+      higherRate.expected .adValorem .adValorem u₁ u₂ r₁ r₂ = none ∧
+      higherRate.expected .specific .specific u₁ u₂ r₁ r₂ = none) := by
+  refine ⟨by simp [higherRate], by simp [higherRate], fun h => ⟨?_, ?_⟩⟩ <;>
+    simp [higherRate, h]
 
 /-- 自用应税产品纳税，连续生产应税产品除外（第5条）。 -/
 @[legal_model] def selfUseTaxable : LegalModel (FactStatus → FactStatus → FactStatus) :=
@@ -176,8 +196,10 @@ theorem reductionPercent_mem (c : ReductionCase) :
 
 /-- 免减税后的应纳比例（百分点）：免征成立且单独核算为 0；减征成立且
 单独核算为 `100 - 减征百分点`；免减税项目未单独核算或不能准确提供的，
-依第8条不予免税或者减税，回到 100；单独核算状态未定且主张免减税时
-返回 `none`，不推定享受优惠。无免减税主张时恒为 100。 -/
+依第8条不予免税或者减税，回到 100（此时免征是否成立不影响结果）；
+单独核算状态未定且主张免减税时返回 `none`，不推定享受优惠。免征状态
+未定时，只要单独核算未被否定，免征可能把比例降为 0，结果未定返回
+`none`，不把未定当作不成立。无免减税主张时恒为 100。 -/
 @[legal_model] def payablePercent :
     LegalModel (FactStatus → Option ReductionCase → FactStatus → Option Nat) :=
   ⟨{ source := .inEdition ⟨"cn_05_056", "2020-09-01"⟩ 8 "1"
@@ -196,12 +218,15 @@ theorem reductionPercent_mem (c : ReductionCase) :
      match accounted with
      | .negated => some 100
      | .undetermined =>
-         if exempt = .established ∨ reduction.isSome then none else some 100
+         if exempt = .negated ∧ reduction.isNone then some 100 else none
      | .established =>
-         if exempt = .established then some 0
-         else match reduction with
-           | some c => some (100 - reductionPercent.expected c)
-           | none => some 100⟩
+         match exempt with
+         | .established => some 0
+         | .undetermined => none
+         | .negated =>
+             match reduction with
+             | some c => some (100 - reductionPercent.expected c)
+             | none => some 100⟩
 
 theorem payable_exempt (r : Option ReductionCase) :
     payablePercent.expected .established r .established = some 0 := by
@@ -227,7 +252,11 @@ theorem payable_not_accounted (e : FactStatus) (r : Option ReductionCase) :
 theorem payable_undetermined_accounting (c : ReductionCase) :
     payablePercent.expected .established none .undetermined = none ∧
     payablePercent.expected .negated (some c) .undetermined = none ∧
-    payablePercent.expected .negated none .undetermined = some 100 := by
+    payablePercent.expected .negated none .undetermined = some 100 ∧
+    payablePercent.expected .undetermined none .established = none ∧
+    payablePercent.expected .undetermined (some c) .established = none ∧
+    payablePercent.expected .undetermined none .undetermined = none ∧
+    payablePercent.expected .undetermined (some c) .negated = some 100 := by
   simp [payablePercent]
 
 theorem payable_no_relief (a : FactStatus) :
@@ -296,18 +325,21 @@ theorem highSulfur_boundary :
     isHighSulfur.expected 29 = false ∧ isHighSulfur.expected 30 = true := by
   decide
 
-/-- 深水油气田：水深超过三百米，不含本数（第16条第（四）项）。 -/
-@[legal_model] def isDeepwater : LegalModel (Nat → Bool) :=
+/-- 深水油气田：水深超过三百米，不含本数（第16条第（四）项）。
+水深以精确有理数米输入，可表示三百米与三百零一米之间的小数水深。 -/
+@[legal_model] def isDeepwater : LegalModel (Rat → Bool) :=
   ⟨{ source := .inEdition ⟨"cn_05_056", "2020-09-01"⟩ 16 "1.4"
         "（四）深水油气田，是指水深超过三百米的油气田。"
      methods := [.literal]
-     conclusion := "水深严格超过三百米，恰为三百米不属于深水。"
+     conclusion := "水深严格超过三百米，恰为三百米不属于深水，三百点五米属于深水。"
      scopeNote := "水深起算面与测定另核。" },
-   fun depthMeters => 300 < depthMeters⟩
+   fun depthMeters => decide (300 < depthMeters)⟩
 
 theorem deepwater_boundary :
-    isDeepwater.expected 300 = false ∧ isDeepwater.expected 301 = true := by
-  decide
+    isDeepwater.expected 300 = false ∧
+    isDeepwater.expected (601 / 2) = true ∧
+    isDeepwater.expected 301 = true := by
+  decide +kernel
 
 /-- 稠油：地层原油粘度大于或等于每秒五十毫帕，或原油密度大于或等于
 每立方厘米零点九二克（第16条第（五）项）。密度以百分之一克每立方厘米计。
@@ -326,18 +358,21 @@ theorem heavyOil_boundary :
     isHeavyOil.expected 0 92 = true := by
   decide
 
-/-- 高凝油：凝固点高于四十摄氏度，不含本数（第16条第（六）项）。 -/
-@[legal_model] def isHighPourPoint : LegalModel (Int → Bool) :=
+/-- 高凝油：凝固点高于四十摄氏度，不含本数（第16条第（六）项）。
+凝固点以精确有理数摄氏度输入，可表示四十度与四十一度之间的小数凝固点。 -/
+@[legal_model] def isHighPourPoint : LegalModel (Rat → Bool) :=
   ⟨{ source := .inEdition ⟨"cn_05_056", "2020-09-01"⟩ 16 "1.6"
         "（六）高凝油，是指凝固点高于四十摄氏度的原油。"
      methods := [.literal]
-     conclusion := "凝固点严格高于四十摄氏度，恰为四十度不属于高凝油。"
+     conclusion := "凝固点严格高于四十摄氏度，恰为四十度不属于高凝油，四十点一度属于高凝油。"
      scopeNote := "凝固点测定另核。" },
-   fun pourPointCelsius => 40 < pourPointCelsius⟩
+   fun pourPointCelsius => decide (40 < pourPointCelsius)⟩
 
 theorem highPourPoint_boundary :
-    isHighPourPoint.expected 40 = false ∧ isHighPourPoint.expected 41 = true := by
-  decide
+    isHighPourPoint.expected 40 = false ∧
+    isHighPourPoint.expected (401 / 10) = true ∧
+    isHighPourPoint.expected 41 = true := by
+  decide +kernel
 
 /-- 衰竭期矿山（第16条第（七）项）：设计开采年限超过十五年，且剩余可开采
 储量下降到原设计可开采储量的百分之二十以下（交叉相乘精确比较，
