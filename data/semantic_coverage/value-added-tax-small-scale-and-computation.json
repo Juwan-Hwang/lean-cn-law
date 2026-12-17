@@ -184,5 +184,29 @@
     "article": "23",
     "module": "CnLaw.Semantics.Economic.ValueAddedTax.SmallScaleAndComputation",
     "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.SmallScaleAndComputation.thresholdExemption_cliff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "8",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.SmallScaleAndComputation",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.SmallScaleAndComputation.simplifiedTax_requires_smallScale_and_applies"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "11",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.SmallScaleAndComputation",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.SmallScaleAndComputation.simplifiedTax_rate_three_percent"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "21",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.SmallScaleAndComputation",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.SmallScaleAndComputation.generalTax_excess_election_amount"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "12",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.SmallScaleAndComputation",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.SmallScaleAndComputation.mixedRate_equal_none"
   }
 ]
