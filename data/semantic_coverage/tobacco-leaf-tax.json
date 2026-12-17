@@ -63,7 +63,13 @@
     "law_id": "cn_05_050",
     "article": "7",
     "module": "CnLaw.Semantics.Economic.Taxation.TobaccoLeafTax",
-    "theorem": "CnLaw.Semantics.TobaccoLeafTax.competentAuthority_injective"
+    "theorem": "CnLaw.Semantics.TobaccoLeafTax.competentAuthority_none_iff"
+  },
+  {
+    "law_id": "cn_05_050",
+    "article": "7",
+    "module": "CnLaw.Semantics.Economic.Taxation.TobaccoLeafTax",
+    "theorem": "CnLaw.Semantics.TobaccoLeafTax.competentAuthority_same_authority_allowed"
   },
   {
     "law_id": "cn_05_050",

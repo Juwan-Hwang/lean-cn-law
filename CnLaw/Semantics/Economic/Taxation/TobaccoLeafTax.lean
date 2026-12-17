@@ -109,9 +109,14 @@ theorem taxDue_additive (p q : Nat) :
   omega
 
 /-- 申报缴纳管辖（第6、7条）：烟叶税由税务机关征收管理，纳税人向
-烟叶收购地的主管税务机关申报缴纳。收购地标识为空属非法输入返回
-`none`；收购地不同则主管机关标识不同。 -/
-@[legal_model] def competentAuthority : LegalModel (String → Option String) :=
+烟叶收购地的主管税务机关申报缴纳。收购地到主管税务机关的对应关系
+由外部配置映射 `authorityOf` 给定——条文只确定“向收购地的主管机关
+申报缴纳”，并不保证不同收购地对应不同机关，多个收购地可以同属一个
+主管机关，故不把收购地标识本身当作机关标识、也不主张单射性。
+收购地标识为空、或外部映射给出的机关标识为空，均属非法输入，
+返回 `none`。 -/
+@[legal_model] def competentAuthority :
+    LegalModel ((String → String) → String → Option String) :=
   ⟨{ source := .inEdition ⟨"cn_05_050", "2018-07-01"⟩ 7 "1"
         "纳税人应当向烟叶收购地的主管税务机关申报缴纳烟叶税。"
      supporting :=
@@ -119,25 +124,41 @@ theorem taxDue_additive (p q : Nat) :
           "烟叶税由税务机关依照本法和《中华人民共和国税收征收管理法》的有关规定征收管理。",
          .relatedProvision, "征收管理机关为税务机关，程序适用税收征收管理法。"⟩]
      methods := [.literal]
-     conclusion := "申报缴纳的主管税务机关由烟叶收购地确定；收购地未确定时无从确定主管机关。"
-     scopeNote := "收购地标识须由调用方规范化填写；跨地区收购的分别申报口径另核。"
-     externalFacts := ["烟叶收购地"] },
-   fun acquisitionPlace =>
-     if acquisitionPlace = "" then none else some acquisitionPlace⟩
+     conclusion := "申报缴纳的主管税务机关是外部配置映射为已确定的烟叶收购地所配置的机关；收购地未确定或未配置机关时无从确定主管机关。条文不保证不同收购地对应不同机关。"
+     scopeNote := "收购地到主管税务机关的对应关系由外部配置给定，本模型不预设其单射性；收购地与机关标识须由调用方规范化填写，跨地区收购的分别申报口径另核。"
+     externalFacts := ["烟叶收购地", "收购地到主管税务机关的外部配置映射"] },
+   fun authorityOf acquisitionPlace =>
+     if acquisitionPlace = "" ∨ authorityOf acquisitionPlace = "" then none
+     else some (authorityOf acquisitionPlace)⟩
 
-theorem competentAuthority_of_place (s : String) (h : s ≠ "") :
-    competentAuthority.expected s = some s := by
-  simp [competentAuthority, h]
+theorem competentAuthority_of_place (authorityOf : String → String)
+    (s : String) (hs : s ≠ "") (ha : authorityOf s ≠ "") :
+    competentAuthority.expected authorityOf s = some (authorityOf s) := by
+  simp [competentAuthority, hs, ha]
 
-theorem competentAuthority_empty_none :
-    competentAuthority.expected "" = none := rfl
+theorem competentAuthority_empty_none (authorityOf : String → String) :
+    competentAuthority.expected authorityOf "" = none := rfl
 
-theorem competentAuthority_injective (s t : String)
-    (hs : s ≠ "") (ht : t ≠ "")
-    (h : competentAuthority.expected s = competentAuthority.expected t) :
-    s = t := by
-  rw [competentAuthority_of_place s hs, competentAuthority_of_place t ht] at h
-  exact Option.some.inj h
+theorem competentAuthority_none_iff (authorityOf : String → String)
+    (s : String) :
+    competentAuthority.expected authorityOf s = none ↔
+      s = "" ∨ authorityOf s = "" := by
+  by_cases hs : s = ""
+  · simp [competentAuthority, hs]
+  · by_cases ha : authorityOf s = ""
+    · simp [competentAuthority, hs, ha]
+    · simp [competentAuthority, hs, ha]
+
+/-- 第7条不蕴含单射性：同一外部配置可以把两个不同收购地配置到
+同一个主管税务机关，两地解析结果相同而收购地不同。 -/
+theorem competentAuthority_same_authority_allowed :
+    ∃ (authorityOf : String → String) (s t : String),
+      s ≠ t ∧ s ≠ "" ∧ t ≠ "" ∧
+        competentAuthority.expected authorityOf s =
+          competentAuthority.expected authorityOf t ∧
+        competentAuthority.expected authorityOf s = some "authority" := by
+  refine ⟨fun _ => "authority", "place-a", "place-b", by decide, by decide,
+    by decide, rfl, rfl⟩
 
 /-- 纳税义务发生时间（第8条）：收购烟叶的当日。模型以收购日序号为
 输入，义务发生日恒等于收购日，且不早于收购日、不晚于收购日。 -/
@@ -166,8 +187,10 @@ example : taxpayerStatus.expected .established .established .negated
     = .negated := rfl
 example : taxDueNumerator.expected 10000 = 200000 := rfl
 example : taxDueNumerator.expected 1 = 20 := rfl
-example : competentAuthority.expected "acquisition-place"
-    = some "acquisition-place" := rfl
+example : competentAuthority.expected (fun _ => "authority")
+    "acquisition-place" = some "authority" := rfl
+example : competentAuthority.expected (fun _ => "") "acquisition-place"
+    = none := rfl
 example : obligationDay.expected 5 = 5 := rfl
 
 end CnLaw.Semantics.TobaccoLeafTax
