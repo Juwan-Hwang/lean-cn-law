@@ -274,12 +274,12 @@ theorem councilRelief_uncertain_report :
      let within : FactStatus :=
        match expiry, reclaim with
        | some e, some r =>
-         match e.addYearsClamped? 1 with
-         | some deadline =>
-           if e.valid && r.valid && e.le r && r.le deadline then
-             .established
-           else .negated
-         | none => .undetermined
+         if e.valid && r.valid then
+           match e.addYearsClamped? 1 with
+           | some deadline =>
+             if e.le r && r.le deadline then .established else .negated
+           | none => .undetermined
+         else .undetermined
        | _, _ => .undetermined
      let status := (temporary.and restored).and within
      (status, if status = .established then some paid else none)⟩
@@ -292,21 +292,30 @@ theorem temporaryRefund_established_iff
       t = .established ∧ s = .established ∧
         e.valid = true ∧ r.valid = true ∧
         e.le r = true ∧ r.le deadline = true := by
-  simp only [temporaryRefund, hdeadline]
-  by_cases h : e.valid && r.valid && e.le r && r.le deadline
-  · simp only [h, ite_true]
-    have h' : e.valid = true ∧ r.valid = true ∧
-        e.le r = true ∧ r.le deadline = true := by
-      simp only [Bool.and_eq_true] at h
-      exact ⟨h.1.1.1, h.1.1.2, h.1.2, h.2⟩
-    cases t <;> cases s <;> simp [FactStatus.and, h']
-  · simp only [h]
-    have h' : ¬ (e.valid = true ∧ r.valid = true ∧
-        e.le r = true ∧ r.le deadline = true) := by
+  by_cases hv : e.valid && r.valid
+  · have hv' : e.valid = true ∧ r.valid = true := by
+      simpa only [Bool.and_eq_true] using hv
+    simp only [temporaryRefund, hv, hdeadline]
+    by_cases h : e.le r && r.le deadline
+    · simp only [h, ite_true]
+      have h' : e.le r = true ∧ r.le deadline = true := by
+        simpa only [Bool.and_eq_true] using h
+      cases t <;> cases s <;> simp [FactStatus.and, hv', h']
+    · simp only [h]
+      have h' : ¬ (e.le r = true ∧ r.le deadline = true) := by
+        intro hh
+        apply h
+        simp [hh.1, hh.2]
+      cases t <;> cases s <;> simp [FactStatus.and, hv', h']
+  · have hv' : ¬ (e.valid = true ∧ r.valid = true) := by
       intro hh
-      apply h
-      simp [hh.1, hh.2.1, hh.2.2.1, hh.2.2.2]
-    cases t <;> cases s <;> simp [FactStatus.and, h']
+      apply hv
+      simp [hh.1, hh.2]
+    have hne : (temporaryRefund.expected t s (some e) (some r) paid).1 ≠
+        .established := by
+      cases t <;> cases s <;> simp [temporaryRefund, hv', FactStatus.and]
+    exact ⟨fun h => absurd h hne,
+      fun h => absurd ⟨h.2.2.1, h.2.2.2.1⟩ hv'⟩
 
 theorem temporaryRefund_full_amount
     (e r deadline : Ymd) (paid : Nat)
@@ -333,12 +342,24 @@ theorem temporaryRefund_missing_date_undetermined (paid : Nat) :
           (some ⟨2025, 1, 1⟩) none paid = (.undetermined, none) := by
   exact ⟨rfl, rfl⟩
 
+theorem temporaryRefund_invalid_date_undetermined
+    (e r : Ymd) (paid : Nat)
+    (hinvalid : e.valid = false ∨ r.valid = false) :
+    temporaryRefund.expected .established .established
+        (some e) (some r) paid = (.undetermined, none) := by
+  have hv' : ¬ (e.valid = true ∧ r.valid = true) := by
+    cases hinvalid with
+    | inl h => simp [h]
+    | inr h => simp [h]
+  simp [temporaryRefund, hv', FactStatus.and]
+
 theorem temporaryRefund_not_temporary_negated
     (e r : Ymd) (paid : Nat) :
     (temporaryRefund.expected .negated .established
       (some e) (some r) paid).1 = .negated := by
   simp only [temporaryRefund]
-  cases h : e.addYearsClamped? 1 <;> simp [FactStatus.and]
+  cases hv : e.valid && r.valid <;>
+    cases h : e.addYearsClamped? 1 <;> simp [FactStatus.and]
 
 /-! ## 回归断言 -/
 
@@ -366,5 +387,13 @@ example :
     temporaryRefund.expected .established .established
         (some ⟨2025, 3, 1⟩) (some ⟨2026, 3, 2⟩) 12345 =
       (.negated, none) := by decide
+example :
+    temporaryRefund.expected .established .established
+        (some ⟨2025, 3, 1⟩) (some ⟨2025, 2, 30⟩) 12345 =
+      (.undetermined, none) := by decide
+example :
+    temporaryRefund.expected .established .established
+        (some ⟨2025, 2, 30⟩) (some ⟨2025, 3, 1⟩) 12345 =
+      (.undetermined, none) := by decide
 
 end CnLaw.Semantics.Economic.FarmlandOccupation.ExemptionsAndSurcharge

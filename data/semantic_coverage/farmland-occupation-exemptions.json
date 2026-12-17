@@ -147,6 +147,12 @@
     "law_id": "cn_05_053",
     "article": "11",
     "module": "CnLaw.Semantics.Economic.FarmlandOccupation.ExemptionsAndSurcharge",
+    "theorem": "CnLaw.Semantics.Economic.FarmlandOccupation.ExemptionsAndSurcharge.temporaryRefund_invalid_date_undetermined"
+  },
+  {
+    "law_id": "cn_05_053",
+    "article": "11",
+    "module": "CnLaw.Semantics.Economic.FarmlandOccupation.ExemptionsAndSurcharge",
     "theorem": "CnLaw.Semantics.Economic.FarmlandOccupation.ExemptionsAndSurcharge.temporaryRefund_not_temporary_negated"
   }
 ]
