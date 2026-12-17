@@ -61,8 +61,9 @@ theorem taxpayer_negated_of_recipient_negated (a b : FactStatus) :
 （包括出售、赠与、互换）、房屋买卖、赠与、互换，以及第3款作价
 投资（入股）、偿还债务、划转、奖励等方式转移，应当征收契税；
 土地使用权转让不包括土地承包经营权和土地经营权的转移，该类转移
-被排除且恒定覆盖。行为归类未定时征税范围未定，不把未定当作
-不征税。 -/
+被排除且恒定覆盖。未定只在可能影响结果时传播：无已成立的列举
+或等方式行为、排除情形未成立而归类未定时征税范围未定，不把未定
+当作不征税；排除情形已成立时恒不征税。 -/
 @[legal_model] def taxableTransfer :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := ⟨⟨.registered "cn_05_058", "2021-09-01", 2, "1"⟩,
@@ -76,7 +77,7 @@ theorem taxpayer_negated_of_recipient_negated (a b : FactStatus) :
          .relatedProvision, "作价投资入股、偿还债务、划转、奖励等方式转移权属应当征收契税。"⟩]
      methods := [.literal]
      conclusion := "列举行为或者作价投资等方式转移属于征税范围；土地承包经营权和土地经营权转移被排除。"
-     scopeNote := "第1款三项列举的具体行为归类与第3款「等方式」的范围由外部核定；归类未定时不作征税或不征税结论。"
+     scopeNote := "第1款三项列举的具体行为归类与第3款「等方式」的范围由外部核定；未定只在可能影响结果时传播，排除情形已成立时恒不征税。"
      externalFacts := ["是否属于第1款列举的转移行为",
        "是否属于作价投资等方式转移",
        "是否为土地承包经营权或者土地经营权的转移"] },
@@ -153,7 +154,8 @@ theorem rateProcedure_undetermined_propagates :
 /-- 差别税率授权（第3条第3款）：省、自治区、直辖市可以依照第2款
 程序对不同主体、不同地区、不同类型的住房权属转移确定差别税率。
 差别税率地位须同时有程序履行与差别维度依据；未依照程序的
-差别安排不取得本款地位，程序或维度未定时地位未定。 -/
+差别安排不取得本款地位；未定只在可能影响结果时传播，另一要件
+已成立而一要件未定时地位未定，任一要件被否定时恒不成立。 -/
 @[legal_model] def differentialRate :
     LegalModel (FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := ⟨⟨.registered "cn_05_058", "2021-09-01", 3, "3"⟩,
@@ -224,15 +226,18 @@ theorem councilRelief_uncertain_report :
 
 /-- 省级决定免减征（第7条第1款）：因征收征用重新承受、因不可抗力
 灭失住房重新承受住房两类情形，省、自治区、直辖市可以决定免征
-或者减征。情形符合不自动产生免减征，须有省级决定；
-决定未定或情形未定时免减征地位未定。 -/
+或者减征。情形符合不自动产生免减征，须有省级决定。
+两类情形为强克莱尼析取：未定只在可能影响结果时传播——任一情形
+已成立且省级决定已成立时，即使另一情形未定，免减征地位仍成立；
+无已成立情形而有情形未定且决定已成立，或情形已成立而决定未定
+时，地位才未定。 -/
 @[legal_model] def provincialRelief :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := ⟨⟨.registered "cn_05_058", "2021-09-01", 7, "1"⟩,
         "省、自治区、直辖市可以决定对下列情形免征或者减征契税：（一）因土地、房屋被县级以上人民政府征收、征用，重新承受土地、房屋权属；（二）因不可抗力灭失住房，重新承受住房权属。"⟩
      methods := [.literal]
      conclusion := "两类情形之一符合且省级已决定免征或者减征的，才取得本款免减征地位。"
-     scopeNote := "免征与减征的具体选择按省级具体办法另核；情形符合本身不推出已免减征。"
+     scopeNote := "免征与减征的具体选择按省级具体办法另核；情形符合本身不推出已免减征；未定只在可能影响结果时传播，一情形与决定均已成立时另一情形未定不影响成立。"
      externalFacts := ["是否因征收征用重新承受土地房屋权属",
        "是否因不可抗力灭失住房重新承受住房权属",
        "省级是否已决定对该情形免征或者减征"] },
@@ -254,6 +259,15 @@ theorem provincialRelief_undetermined_propagates :
         .undetermined ∧
       provincialRelief.expected .undetermined .negated .established =
         .undetermined := by
+  exact ⟨rfl, rfl⟩
+
+/-- 强克莱尼析取锁定：一类情形与省级决定均已成立时，另一情形
+未定不影响免减征地位成立（未定只在可能影响结果时传播）。 -/
+theorem provincialRelief_established_despite_undetermined_other :
+    provincialRelief.expected .established .undetermined .established =
+        .established ∧
+      provincialRelief.expected .undetermined .established .established =
+        .established := by
   exact ⟨rfl, rfl⟩
 
 /-- 省级免减征具体办法程序的结果（第7条第2款）。 -/
@@ -298,21 +312,23 @@ theorem provincialProcedure_filingGap_iff
     decide
 
 /-- 改变用途等补缴（第8条）：改变有关土地、房屋的用途，或者有其他
-不再属于第6条规定的免征、减征情形的，应当缴纳已经免征、减征的
-税款。补缴地位三态与补缴金额分开返回：地位成立时补缴金额恒等于
-已免减金额（分），否则不给出补缴金额。 -/
+不再属于本法第六条规定的免征、减征契税情形的，应当缴纳已经
+免征、减征的税款。第二触发输入显式限定为第六条来源：不再属于
+第七条等其他减免情形本身不作为本条第二触发。补缴地位三态与
+补缴金额分开返回：地位成立时补缴金额恒等于依第六条已免减金额
+（分），否则不给出补缴金额。 -/
 @[legal_model] def clawback :
     LegalModel (FactStatus → FactStatus → Nat → FactStatus × Option Nat) :=
   ⟨{ source := ⟨⟨.registered "cn_05_058", "2021-09-01", 8, "1"⟩,
         "有关土地、房屋的用途，或者有其他不再属于本法第六条规定的免征、减征契税情形的，应当缴纳已经免征、减征的税款。"⟩
      methods := [.literal]
-     conclusion := "改变用途或者其他不再属于免减征情形的，应当缴纳已经免征、减征的税款。"
-     scopeNote := "原文首句在仓库镜像中首字损坏，本模型自「有关土地、房屋的用途」起引用，待法学复核；用途改变与情形变化的认定由外部核定，补缴的期限与滞纳口径不在本条内。"
+     conclusion := "改变用途或者有其他不再属于本法第六条规定的免征、减征契税情形的，应当缴纳已经免征、减征的税款。"
+     scopeNote := "原文首句在仓库镜像中首字损坏，本模型自「有关土地、房屋的用途」起引用，待法学复核；第二触发限于不再属于本法第六条规定的免征、减征契税情形，第七条等其他来源减免的终止本身不触发本条；用途改变与情形变化的认定由外部核定，补缴的期限与滞纳口径不在本条内。"
      externalFacts := ["是否改变有关土地房屋的用途",
-       "是否有其他不再属于免征减征情形的情形",
-       "已经免征减征的税款（分）"] },
-   fun changedUse noLongerExempt relieved =>
-     let status := changedUse.or noLongerExempt
+       "是否有其他不再属于本法第六条规定的免征、减征契税情形的情形",
+       "依本法第六条已经免征、减征的税款（分）"] },
+   fun changedUse noLongerArticle6Exempt relieved =>
+     let status := changedUse.or noLongerArticle6Exempt
      (status, if status = .established then some relieved else none)⟩
 
 theorem clawback_established_amount (relieved : Nat) :

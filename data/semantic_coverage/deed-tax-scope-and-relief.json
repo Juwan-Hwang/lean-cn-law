@@ -111,6 +111,12 @@
     "law_id": "cn_05_058",
     "article": "7",
     "module": "CnLaw.Semantics.Economic.Taxation.DeedTaxScopeAndRelief",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.DeedTaxScopeAndRelief.provincialRelief_established_despite_undetermined_other"
+  },
+  {
+    "law_id": "cn_05_058",
+    "article": "7",
+    "module": "CnLaw.Semantics.Economic.Taxation.DeedTaxScopeAndRelief",
     "theorem": "CnLaw.Semantics.Economic.Taxation.DeedTaxScopeAndRelief.provincialProcedure_decided_iff"
   },
   {
