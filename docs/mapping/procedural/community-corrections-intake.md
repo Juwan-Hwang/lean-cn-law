@@ -1,0 +1,19 @@
+---
+
+## 社区矫正决定机关、执行地与接收
+
+[《中华人民共和国社区矫正法》](https://mzt.fujian.gov.cn/gk/zcfg/flfggz/202004/t20200401_5227017.htm) · cn_04_072 · 通过 2019-12-28 · 施行 2020-07-01 · 核对 2026-12-17
+
+模块 `CnLaw.Semantics.Procedural.CommunityCorrections.Intake` · 命名空间 `CnLaw.Semantics.CommunityCorrections.Intake`
+
+| 条款 | 条件与边界 | 证明 |
+| --- | --- | --- |
+| 17.1、17.4 | 管制、缓刑、假释、暂予监外执行四类决定作出时均须确定执行地。决定机关限人民法院、监狱管理机关、公安机关；后两者仅批准暂予监外执行，不能判处管制、宣告缓刑或裁定假释。 | `court_decides_all`, `noncourt_only_outside_prison`, `police_cannot_impose_control` |
+| 17.2–3 | 执行地以居住地为原则，多地居住时可以确定经常居住地；居住地、经常居住地无法确定或不适宜时，改按有利于接受矫正、融入社会的原则确定。无法确定或不适宜是否成立未核实时，依据判断保留未定。 | `fallback_forces_principle`, `habitual_requires_multiple`, `single_residence_route`, `unknown_fallback_stays_open` |
+| 18 | 决定机关根据需要可以委托社区矫正机构或有关社会组织调查评估，须同时覆盖社会危险性与对所居住社区的影响；评估进行时居民委员会、村民委员会等组织应当提供必要协助；所提意见仅供决定时参考，不取得决定效力。未委托不当然构成违反本条。 | `assessment_complete_iff`, `assistance_required_when_conducted`, `opinion_is_reference_only` |
+| 19 | 决定须按照刑法、刑事诉讼法等法律规定的条件和程序进行，两项缺一不可；决定机关还须教育告知应当遵守的规定、违反规定的法律后果，并责令按时报到。 | `decision_basis_iff`, `notice_complete_iff`, `notice_missing_consequences` |
+| 22 | 执行地社区矫正机构接收时须核对法律文书、核实身份、办理接收登记、建立档案，并宣告犯罪事实、执行社区矫正的期限与应当遵守的规定；任一项确定缺失即不通过，身份核实未明时保留未定。 | `intake_complete_iff`, `intake_missing_archive` |
+
+所引分句已逐字核对福建省民政厅公布的法律全文。各项判断限于同一对象的一次决定或一次接收；证据冲突或未核实的事实记为未定，已确定缺失的必要项仍可否定合取。本专题与同法第20、21条的通知、报到与移送时限衔接，不重复建模。
+
+刑法、刑事诉讼法规定的具体实体条件与程序、居住地与经常居住地的认定标准、受托社会组织的资格，须另行核对。原文抽取结果与模型的独立对照、法学复核均待开展，未主张立法缺陷。

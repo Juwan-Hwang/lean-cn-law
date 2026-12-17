@@ -1,0 +1,370 @@
+import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Kernel.Organization
+import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
+
+/-!
+# 《中华人民共和国社区矫正法》决定机关、执行地与接收
+2019-12-28 通过，2020-07-01 施行。第17、18、19、22条。
+https://mzt.fujian.gov.cn/gk/zcfg/flfggz/202004/t20200401_5227017.htm
+
+与同专题 `Execution`（第20、21、27、29、46至48条）衔接：本模块核对
+决定作出时确定执行地的依据、调查评估的地位、决定机关的教育告知，
+以及执行地社区矫正机构接收时的核对、登记与宣告。每次核对同一对象、
+同一决定。未核实或证据冲突的单项事实记为未定，不推定成立或不成立。
+刑法、刑事诉讼法规定的具体条件和程序不在本模块展开。
+-/
+
+namespace CnLaw.Semantics.CommunityCorrections.Intake
+open CnLaw CnLaw.Organization
+
+/-- 触发社区矫正的四类决定。暂予监外执行含决定与批准两种作出方式，
+作出主体在 `authority` 中区分。 -/
+@[legal_model, legal_non_action] inductive DecisionKind where
+  | control | probation | parole | outsidePrison
+  deriving DecidableEq
+
+@[legal_model] def decisions : LegalModel (List DecisionKind) :=
+  ⟨{ source := .inEdition ⟨"cn_04_072", "2020-07-01"⟩ 17 "1"
+        "社区矫正决定机关判处管制、宣告缓刑、裁定假释、决定或者批准暂予监外执行时应当确定社区矫正执行地。"
+     methods := [.literal]
+     conclusion := "四类决定作出时均须同时确定执行地，不待报到或移送后再定。"
+     scopeNote := "只列决定种类与确定执行地的时点，各决定的实体条件另按刑法、刑事诉讼法核对。" },
+   [.control, .probation, .parole, .outsidePrison]⟩
+
+@[legal_model] def decisionsMapping : LegalModel.EnumerationMapping decisions where
+  entries := [("判处管制", [.control]),
+              ("宣告缓刑", [.probation]),
+              ("裁定假释", [.parole]),
+              ("决定或者批准暂予监外执行", [.outsidePrison])]
+
+/-- 本法所称社区矫正决定机关的三类主体。 -/
+@[legal_model, legal_non_action] inductive Organ where
+  | court | prisonAdministration | police
+  deriving DecidableEq
+
+@[legal_model] def organs : LegalModel (List Organ) :=
+  ⟨{ source := .inEdition ⟨"cn_04_072", "2020-07-01"⟩ 17 "4"
+        "本法所称社区矫正决定机关，是指依法判处管制、宣告缓刑、裁定假释、决定暂予监外执行的人民法院和依法批准暂予监外执行的监狱管理机关、公安机关。"
+     methods := [.literal]
+     conclusion := "决定机关限于人民法院、监狱管理机关与公安机关三类。"
+     scopeNote := "只定主体范围，各主体能作出的决定种类见 authority。" },
+   [.court, .prisonAdministration, .police]⟩
+
+@[legal_model] def organsMapping : LegalModel.EnumerationMapping organs where
+  entries := [("人民法院", [.court]),
+              ("监狱管理机关", [.prisonAdministration]),
+              ("公安机关", [.police])]
+
+/-- 人民法院与公安机关引用已登记的机关类别；监狱管理机关在本专题
+不另设类别引用。 -/
+@[legal_model, legal_organization_use] def organRefs :
+    OrganizationReferences organsMapping :=
+  ⟨fun
+    | .court => some (.organizationType
+        CnLaw.Semantics.OrganizationAuthority.peopleCourtType)
+    | .police => some (.organizationType
+        CnLaw.Semantics.OrganizationAuthority.publicSecurityType)
+    | .prisonAdministration => none⟩
+
+/-- 主体与决定种类的对应：人民法院可判处管制、宣告缓刑、裁定假释、
+决定暂予监外执行；监狱管理机关与公安机关仅批准暂予监外执行。 -/
+@[legal_model] def authority : LegalModel (Organ → DecisionKind → FactStatus) :=
+  ⟨{ source := organs.reading.source
+     supporting := [⟨decisions.reading.source, .relatedProvision,
+       "四类决定作出时均须确定执行地。"⟩]
+     methods := [.literal]
+     conclusion := "非人民法院主体作出管制、缓刑或假释决定，不属于本法所称决定机关的权限对应。"
+     scopeNote := "只核主体与决定种类的对应，不判断个案决定是否符合刑法、刑事诉讼法的条件和程序。"
+     externalFacts := ["作出决定的机关类别与决定种类。"] },
+   fun organ kind => match organ, kind with
+     | .court, _ => .established
+     | _, .outsidePrison => .established
+     | _, _ => .negated⟩
+
+theorem court_decides_all (k : DecisionKind) :
+    authority.expected .court k = .established := by cases k <;> rfl
+
+theorem noncourt_only_outside_prison (o : Organ) (k : DecisionKind)
+    (h : o ≠ .court) :
+    authority.expected o k = .established ↔ k = .outsidePrison := by
+  cases o <;> cases k <;> simp_all [authority]
+
+theorem police_cannot_impose_control :
+    authority.expected .police .control = .negated ∧
+    authority.expected .prisonAdministration .parole = .negated := ⟨rfl, rfl⟩
+
+/-- 执行地的确定依据：居住地、多地居住时的经常居住地，
+以及居住地与经常居住地无法确定或不适宜时的原则确定。 -/
+@[legal_model, legal_non_action] inductive PlaceRoute where
+  | residence | habitualResidence | principleBased
+  deriving DecidableEq
+
+@[legal_model] def residenceRoutes : LegalModel (List PlaceRoute) :=
+  ⟨{ source := .inEdition ⟨"cn_04_072", "2020-07-01"⟩ 17 "2"
+        "社区矫正执行地为社区矫正对象的居住地。社区矫正对象在多个地方居住的，可以确定经常居住地为执行地。"
+     methods := [.literal]
+     conclusion := "执行地以居住地为原则；多地居住时经常居住地是可选择的确定依据，非强制改定。"
+     scopeNote := "居住地与经常居住地的认定标准不在本条展开，须外核。" },
+   [.residence, .habitualResidence]⟩
+
+@[legal_model] def residenceRoutesMapping :
+    LegalModel.EnumerationMapping residenceRoutes where
+  entries := [("居住地", [.residence]),
+              ("经常居住地", [.habitualResidence])]
+
+@[legal_model] def principleRoute : LegalModel (List PlaceRoute) :=
+  ⟨{ source := .inEdition ⟨"cn_04_072", "2020-07-01"⟩ 17 "3"
+        "社区矫正对象的居住地、经常居住地无法确定或者不适宜执行社区矫正的，社区矫正决定机关应当根据有利于社区矫正对象接受矫正、更好地融入社会的原则，确定执行地。"
+     methods := [.literal]
+     conclusion := "居住地、经常居住地无法确定或不适宜时，改按有利于接受矫正、融入社会的原则确定执行地。"
+     scopeNote := "无法确定与不适宜是两个并列触发情形，任一成立即进入本款；原则的具体适用须个案判断。" },
+   [.principleBased]⟩
+
+@[legal_model] def principleRouteMapping :
+    LegalModel.EnumerationMapping principleRoute where
+  entries := [("有利于社区矫正对象接受矫正、更好地融入社会的原则",
+    [.principleBased])]
+
+/-- 核对一次执行地确定所援引的依据是否成立。`multiple` 为是否在多个
+地方居住，`fallback` 为居住地、经常居住地是否无法确定或不适宜。 -/
+@[legal_model] def placeCheck :
+    LegalModel (PlaceRoute → FactStatus → FactStatus → FactStatus) :=
+  ⟨{ source := residenceRoutes.reading.source
+     supporting := [⟨principleRoute.reading.source, .relatedProvision,
+       "无法确定或不适宜时改按原则确定。"⟩]
+     methods := [.literal, .systematic]
+     conclusion := "原则确定只在无法确定或不适宜时成立；经常居住地依据还须以多地居住为前提。"
+     scopeNote := "只核依据与前提的对应，不判断所定地点本身是否适当；前提未核实时保留未定。"
+     externalFacts := ["是否多地居住，居住地与经常居住地能否确定及是否适宜。"] },
+   fun route multiple fallback => match route with
+     | .residence => fallback.not
+     | .habitualResidence => multiple.and fallback.not
+     | .principleBased => fallback⟩
+
+theorem fallback_forces_principle (multiple : FactStatus) :
+    placeCheck.expected .principleBased multiple .established = .established ∧
+    placeCheck.expected .residence multiple .established = .negated ∧
+    placeCheck.expected .habitualResidence multiple .established = .negated := by
+  cases multiple <;> decide
+
+theorem habitual_requires_multiple (fallback : FactStatus) :
+    placeCheck.expected .habitualResidence .negated fallback = .negated ∧
+    placeCheck.expected .habitualResidence .established .negated = .established := by
+  cases fallback <;> decide
+
+theorem single_residence_route :
+    placeCheck.expected .residence .negated .negated = .established ∧
+    placeCheck.expected .principleBased .negated .negated = .negated := ⟨rfl, rfl⟩
+
+theorem unknown_fallback_stays_open (multiple : FactStatus) :
+    placeCheck.expected .residence multiple .undetermined = .undetermined ∧
+    placeCheck.expected .principleBased multiple .undetermined = .undetermined := by
+  cases multiple <;> decide
+
+/-- 调查评估的受托主体。 -/
+@[legal_model, legal_non_action] inductive Assessor where
+  | correctionInstitution | socialOrganization
+  deriving DecidableEq
+
+@[legal_model] def assessors : LegalModel (List Assessor) :=
+  ⟨{ source := .inEdition ⟨"cn_04_072", "2020-07-01"⟩ 18 "1"
+        "社区矫正决定机关根据需要，可以委托社区矫正机构或者有关社会组织对被告人或者罪犯的社会危险性和对所居住社区的影响，进行调查评估，提出意见，供决定社区矫正时参考。居民委员会、村民委员会等组织应当提供必要的协助。"
+     methods := [.literal]
+     conclusion := "委托对象限于社区矫正机构或有关社会组织，且以根据需要、可以委托的裁量方式进行。"
+     scopeNote := "未委托不当然构成违反本条；受托组织的具体资格另核。" },
+   [.correctionInstitution, .socialOrganization]⟩
+
+@[legal_model] def assessorsMapping : LegalModel.EnumerationMapping assessors where
+  entries := [("社区矫正机构", [.correctionInstitution]),
+              ("有关社会组织", [.socialOrganization])]
+
+/-- 调查评估须覆盖的两个方面。 -/
+@[legal_model, legal_non_action] inductive Aspect where
+  | socialDanger | communityImpact
+  deriving DecidableEq
+
+@[legal_model] def aspects : LegalModel (List Aspect) :=
+  ⟨{ source := assessors.reading.source
+     methods := [.literal]
+     conclusion := "评估同时指向社会危险性与对所居住社区的影响，缺一方面即不完整。"
+     scopeNote := "只核评估覆盖面，不判断评估结论本身是否正确。" },
+   [.socialDanger, .communityImpact]⟩
+
+@[legal_model] def aspectsMapping : LegalModel.EnumerationMapping aspects where
+  entries := [("社会危险性", [.socialDanger]),
+              ("对所居住社区的影响", [.communityImpact])]
+
+/-- 一次调查评估的三项独立判断：覆盖是否完整、居民委员会与村民委员会
+等组织的必要协助是否提供、所提意见的地位。意见仅供决定时参考，
+不因评估完成而取得决定效力。 -/
+@[legal_model] def assessment :
+    LegalModel (FactStatus → (Aspect → FactStatus) → FactStatus →
+      FactStatus × FactStatus × FactStatus) :=
+  ⟨{ source := assessors.reading.source
+     methods := [.literal, .systematic]
+     conclusion := "评估进行时协助义务随之触发；意见始终只是参考，不替代决定机关的决定。"
+     scopeNote := "未进行评估时协助一项不触发；是否根据需要委托由决定机关裁量，本模型不强制委托。"
+     externalFacts := ["评估是否进行、两方面是否均已评估、必要协助是否提供。"] },
+   fun conducted covered assistance =>
+     (FactStatus.all (aspects.expected.map covered),
+      conducted.not.or assistance,
+      .established)⟩
+
+theorem assessment_complete_iff (c h : FactStatus) (a : Aspect → FactStatus) :
+    (assessment.expected c a h).1 = .established ↔
+      a .socialDanger = .established ∧ a .communityImpact = .established := by
+  simp [assessment, aspects, FactStatus.all, FactStatus.and_eq_established_iff]
+
+theorem assistance_required_when_conducted (a : Aspect → FactStatus)
+    (h : FactStatus) :
+    (assessment.expected .established a h).2.1 = h ∧
+    (assessment.expected .negated a h).2.1 = .established := by
+  simp [assessment]
+  cases h <;> decide
+
+theorem opinion_is_reference_only (c h : FactStatus) (a : Aspect → FactStatus) :
+    (assessment.expected c a h).2.2 = .established := rfl
+
+/-- 决定作出须依照的外部法源条件与程序。 -/
+@[legal_model] def decisionBasis : LegalModel (FactStatus → FactStatus → FactStatus) :=
+  ⟨{ source := .inEdition ⟨"cn_04_072", "2020-07-01"⟩ 19 "1"
+        "社区矫正决定机关判处管制、宣告缓刑、裁定假释、决定或者批准暂予监外执行，应当按照刑法、刑事诉讼法等法律规定的条件和程序进行。"
+     methods := [.literal]
+     conclusion := "条件与程序两项均须符合刑法、刑事诉讼法等法律的规定。"
+     scopeNote := "具体条件和程序在刑法、刑事诉讼法中核对，本模型只保留两项的合取结构。"
+     externalFacts := ["个案是否符合相应实体条件与法定程序。"] },
+   fun conditions procedure => conditions.and procedure⟩
+
+theorem decision_basis_iff (c p : FactStatus) :
+    decisionBasis.expected c p = .established ↔
+      c = .established ∧ p = .established :=
+  FactStatus.and_eq_established_iff c p
+
+/-- 决定机关教育告知的三项内容。 -/
+@[legal_model, legal_non_action] inductive NoticeItem where
+  | rulesToObey | legalConsequences | reportOrder
+  deriving DecidableEq
+
+@[legal_model] def noticeItems : LegalModel (List NoticeItem) :=
+  ⟨{ source := .inEdition ⟨"cn_04_072", "2020-07-01"⟩ 19 "2"
+        "社区矫正决定机关应当对社区矫正对象进行教育，告知其在社区矫正期间应当遵守的规定以及违反规定的法律后果，责令其按时报到。"
+     methods := [.literal]
+     conclusion := "教育告知须含应当遵守的规定、违反规定的法律后果，并责令按时报到。"
+     scopeNote := "只核告知内容是否齐全，不判断对象是否实际理解。" },
+   [.rulesToObey, .legalConsequences, .reportOrder]⟩
+
+@[legal_model] def noticeItemsMapping :
+    LegalModel.EnumerationMapping noticeItems where
+  entries := [("应当遵守的规定", [.rulesToObey]),
+              ("违反规定的法律后果", [.legalConsequences]),
+              ("责令其按时报到", [.reportOrder])]
+
+@[legal_model] def noticeCheck :
+    LegalModel ((NoticeItem → FactStatus) → FactStatus) :=
+  ⟨{ source := noticeItems.reading.source
+     methods := [.literal]
+     conclusion := "三项齐全才通过本款检查，任一确定缺失即可否定。"
+     scopeNote := "限决定机关在决定环节的教育告知；接收时的宣告另按第22条核对。"
+     externalFacts := ["三项内容是否均已告知或责令。"] },
+   fun done => FactStatus.all (noticeItems.expected.map done)⟩
+
+theorem notice_complete_iff (done : NoticeItem → FactStatus) :
+    noticeCheck.expected done = .established ↔
+      done .rulesToObey = .established ∧
+      done .legalConsequences = .established ∧
+      done .reportOrder = .established := by
+  simp [noticeCheck, noticeItems, FactStatus.all,
+    FactStatus.and_eq_established_iff]
+
+theorem notice_missing_consequences (done : NoticeItem → FactStatus)
+    (h : done .legalConsequences = .negated) :
+    noticeCheck.expected done = .negated := by
+  simp [noticeCheck, noticeItems, FactStatus.all, h]
+  cases done .rulesToObey <;> rfl
+
+/-- 接收时的四项核对与登记步骤。 -/
+@[legal_model, legal_non_action] inductive IntakeStep where
+  | checkDocuments | verifyIdentity | register | createArchive
+  deriving DecidableEq
+
+@[legal_model] def intakeSteps : LegalModel (List IntakeStep) :=
+  ⟨{ source := .inEdition ⟨"cn_04_072", "2020-07-01"⟩ 22 "1"
+        "社区矫正机构应当依法接收社区矫正对象，核对法律文书、核实身份、办理接收登记、建立档案，并宣告社区矫正对象的犯罪事实、执行社区矫正的期限以及应当遵守的规定。"
+     methods := [.literal]
+     conclusion := "接收须依次完成核对法律文书、核实身份、办理接收登记与建立档案。"
+     scopeNote := "只核四项是否完成，不判断文书或身份核对的结论是否正确。" },
+   [.checkDocuments, .verifyIdentity, .register, .createArchive]⟩
+
+@[legal_model] def intakeStepsMapping :
+    LegalModel.EnumerationMapping intakeSteps where
+  entries := [("核对法律文书", [.checkDocuments]),
+              ("核实身份", [.verifyIdentity]),
+              ("办理接收登记", [.register]),
+              ("建立档案", [.createArchive])]
+
+/-- 接收时宣告的三项内容。 -/
+@[legal_model, legal_non_action] inductive DeclarationItem where
+  | crimeFacts | correctionPeriod | rulesToObey
+  deriving DecidableEq
+
+@[legal_model] def declarationItems : LegalModel (List DeclarationItem) :=
+  ⟨{ source := intakeSteps.reading.source
+     methods := [.literal]
+     conclusion := "宣告须含犯罪事实、执行社区矫正的期限与应当遵守的规定。"
+     scopeNote := "与第19条决定环节的告知分开核对，两处内容不互相替代。" },
+   [.crimeFacts, .correctionPeriod, .rulesToObey]⟩
+
+@[legal_model] def declarationItemsMapping :
+    LegalModel.EnumerationMapping declarationItems where
+  entries := [("犯罪事实", [.crimeFacts]),
+              ("执行社区矫正的期限", [.correctionPeriod]),
+              ("应当遵守的规定", [.rulesToObey])]
+
+@[legal_model] def intakeCheck :
+    LegalModel ((IntakeStep → FactStatus) → (DeclarationItem → FactStatus) →
+      FactStatus) :=
+  ⟨{ source := intakeSteps.reading.source
+     methods := [.literal, .systematic]
+     conclusion := "四项步骤与三项宣告全部完成，接收才通过本条检查。"
+     scopeNote := "限执行地社区矫正机构的一次接收；报到与移送时限按第21条另核。"
+     externalFacts := ["四项步骤与三项宣告是否均已完成。"] },
+   fun step declared =>
+     (FactStatus.all (intakeSteps.expected.map step)).and
+       (FactStatus.all (declarationItems.expected.map declared))⟩
+
+theorem intake_complete_iff (step : IntakeStep → FactStatus)
+    (declared : DeclarationItem → FactStatus) :
+    intakeCheck.expected step declared = .established ↔
+      (step .checkDocuments = .established ∧
+       step .verifyIdentity = .established ∧
+       step .register = .established ∧
+       step .createArchive = .established) ∧
+      (declared .crimeFacts = .established ∧
+       declared .correctionPeriod = .established ∧
+       declared .rulesToObey = .established) := by
+  simp [intakeCheck, intakeSteps, declarationItems, FactStatus.all,
+    FactStatus.and_eq_established_iff, and_assoc]
+
+theorem intake_missing_archive (step : IntakeStep → FactStatus)
+    (declared : DeclarationItem → FactStatus)
+    (h : step .createArchive = .negated) :
+    intakeCheck.expected step declared = .negated := by
+  simp [intakeCheck, intakeSteps, declarationItems, FactStatus.all, h]
+  cases step .checkDocuments <;> cases step .verifyIdentity <;>
+    cases step .register <;> rfl
+
+-- 法源条号回归：各模型绑定的条号不得漂移。
+example : decisions.reading.source.provision.article = 17 ∧
+    organs.reading.source.provision.article = 17 ∧
+    residenceRoutes.reading.source.provision.article = 17 ∧
+    principleRoute.reading.source.provision.article = 17 ∧
+    assessors.reading.source.provision.article = 18 ∧
+    decisionBasis.reading.source.provision.article = 19 ∧
+    noticeItems.reading.source.provision.article = 19 ∧
+    intakeSteps.reading.source.provision.article = 22 := by decide
+
+example : intakeCheck.expected
+    (fun s => if s = .verifyIdentity then .undetermined else .established)
+    (fun _ => .established) = .undetermined := by decide
+
+end CnLaw.Semantics.CommunityCorrections.Intake
