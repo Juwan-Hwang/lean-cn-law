@@ -194,25 +194,26 @@ theorem unknown_fallback_stays_open (multiple : FactStatus) :
   entries := [("社会危险性", [.socialDanger]),
               ("对所居住社区的影响", [.communityImpact])]
 
-/-- 一次调查评估的三项独立判断：覆盖是否完整、居民委员会与村民委员会
-等组织的必要协助是否提供、所提意见的地位。意见仅供决定时参考，
-不因评估完成而取得决定效力。 -/
+/-- 一次调查评估的三项判断：覆盖是否完整、居民委员会与村民委员会
+等组织的必要协助是否提供、所提意见的地位。完整性与意见均以评估
+实际进行为前提；意见仅供决定时参考，不因评估完成而取得决定效力。 -/
 @[legal_model] def assessment :
     LegalModel (FactStatus → (Aspect → FactStatus) → FactStatus →
       FactStatus × FactStatus × FactStatus) :=
   ⟨{ source := assessors.reading.source
      methods := [.literal, .systematic]
-     conclusion := "评估进行时协助义务随之触发；意见始终只是参考，不替代决定机关的决定。"
-     scopeNote := "未进行评估时协助一项不触发；是否根据需要委托由决定机关裁量，本模型不强制委托。"
+     conclusion := "评估实际进行且两方面均覆盖才完整，所提意见仅供参考；评估进行时协助义务随之触发。"
+     scopeNote := "未进行评估时不产生完整评估或参考意见，协助一项亦不触发；是否进行未定时完整性与意见保留未定。是否根据需要委托由决定机关裁量，本模型不强制委托。"
      externalFacts := ["评估是否进行、两方面是否均已评估、必要协助是否提供。"] },
    fun conducted covered assistance =>
-     (FactStatus.all (aspects.expected.map covered),
+     (conducted.and (FactStatus.all (aspects.expected.map covered)),
       conducted.not.or assistance,
-      .established)⟩
+      conducted)⟩
 
 theorem assessment_complete_iff (c h : FactStatus) (a : Aspect → FactStatus) :
     (assessment.expected c a h).1 = .established ↔
-      a .socialDanger = .established ∧ a .communityImpact = .established := by
+      c = .established ∧ a .socialDanger = .established ∧
+        a .communityImpact = .established := by
   simp [assessment, aspects, FactStatus.all, FactStatus.and_eq_established_iff]
 
 theorem assistance_required_when_conducted (a : Aspect → FactStatus)
@@ -223,7 +224,14 @@ theorem assistance_required_when_conducted (a : Aspect → FactStatus)
   cases h <;> decide
 
 theorem opinion_is_reference_only (c h : FactStatus) (a : Aspect → FactStatus) :
-    (assessment.expected c a h).2.2 = .established := rfl
+    (assessment.expected c a h).2.2 = c := rfl
+
+theorem unconducted_assessment_not_complete (h : FactStatus)
+    (a : Aspect → FactStatus) :
+    (assessment.expected .negated a h).1 = .negated ∧
+    (assessment.expected .negated a h).2.2 = .negated ∧
+    (assessment.expected .undetermined a h).2.2 = .undetermined :=
+  ⟨rfl, rfl, rfl⟩
 
 /-- 决定作出须依照的外部法源条件与程序。 -/
 @[legal_model] def decisionBasis : LegalModel (FactStatus → FactStatus → FactStatus) :=

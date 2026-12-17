@@ -61,6 +61,12 @@
   },
   {
     "law_id": "cn_04_072",
+    "article": "18",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.Intake",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.Intake.unconducted_assessment_not_complete"
+  },
+  {
+    "law_id": "cn_04_072",
     "article": "19",
     "module": "CnLaw.Semantics.Procedural.CommunityCorrections.Intake",
     "theorem": "CnLaw.Semantics.CommunityCorrections.Intake.decision_basis_iff"
