@@ -117,6 +117,18 @@
     "law_id": "cn_05_049",
     "article": "13",
     "module": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling.reducedRateAmount_below_half_none"
+  },
+  {
+    "law_id": "cn_05_049",
+    "article": "13",
+    "module": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling.reducedRateAmount_half_boundary"
+  },
+  {
+    "law_id": "cn_05_049",
+    "article": "13",
+    "module": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling",
     "theorem": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling.reducedRateAmount_boundary"
   },
   {

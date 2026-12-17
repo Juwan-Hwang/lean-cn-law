@@ -17,8 +17,12 @@ import CnLaw.Kernel.Organization
 以及按季与按次申报的十五日期限及其起算锚点。第2条纳税人、
 第4条不属于直接排放、第5条集中处理场所与固体废物、第12条
 暂予免征、第20条数据比对复核、第26条损害责任已有既有模块
-登记（EnvironmentalTaxDischarge），本专题不重证。第13条只建模
-镜像所载减按百分之七十五一档，不主张该条全部档次。情形是否
+登记（EnvironmentalTaxDischarge），本专题不重证。第13条法定
+两档：低于排放标准百分之三十减按百分之七十五、低于百分之
+五十减按百分之五十；仓库镜像 S049 只载第一句（语料缺陷，
+另开 issue 报告），本专题只建模减按百分之七十五一档，浓度
+严格低于标准值百分之五十（法定减按百分之五十区间）返回
+none 待定，不在未建模区间输出百分之七十五档金额。情形是否
 符合、程序是否履行均作为外部核定事实三态输入；未定只在可能
 影响结果时传播，不把未定当作不成立，也不无条件污染已成立结果。
 -/
@@ -271,21 +275,26 @@ theorem increaseItemsProcedure_filingGap_iff
 地方规定的污染物排放标准百分之三十的，减按百分之七十五
 征收。浓度值与排放标准均以精确有理数输入（同单位），
 「低于标准百分之三十」按浓度值严格小于排放标准的百分之
-七十核定，恰为百分之七十不减征；浓度为负、标准非正或
-减征前税额为负的非法输入返回 none。 -/
+七十核定，恰为百分之七十不减征。法定第二档为低于排放
+标准百分之五十减按百分之五十（浓度严格小于标准值的百分
+之五十），镜像 S049 缺该句、本专题不建模该档，故该区间
+返回 none 待定，不输出百分之七十五档金额；恰为标准值
+百分之五十未低于百分之五十，仍属百分之七十五档。浓度为
+负、标准非正或减征前税额为负的非法输入返回 none。 -/
 @[legal_model] def reducedRateAmount :
     LegalModel (Rat → Rat → Rat → Option Rat) :=
   ⟨{ source := ⟨⟨.registered "cn_05_049", "2025-10-28", 13, "1"⟩,
         "纳税人排放应税大气污染物或者水污染物的浓度值低于国家和地方规定的污染物排放标准百分之三十的，减按百分之七十五征收环境保护税。"⟩
      methods := [.literal]
-     conclusion := "浓度值严格低于排放标准的百分之七十时，应纳税额减按百分之七十五；否则按减征前税额征收。"
-     scopeNote := "只建模镜像所载减按百分之七十五一档，不主张第13条全部档次；浓度值与排放标准须同单位且属同一污染物，由外部核定；减征前税额的计算另核。"
+     conclusion := "浓度值严格低于排放标准的百分之七十、且不严格低于标准值百分之五十时，应纳税额减按百分之七十五；浓度不低于标准值百分之七十时按减征前税额征收；严格低于标准值百分之五十属法定减按百分之五十档，本模型不给出金额（none）。"
+     scopeNote := "第13条法定两档：低于排放标准百分之三十（浓度严格小于标准值百分之七十）减按百分之七十五，低于百分之五十（浓度严格小于标准值百分之五十）减按百分之五十。仓库镜像 S049 只载第一句、缺第二句，属语料缺陷已另开 issue #2704；本专题只建模百分之七十五档，严格低于标准值百分之五十的区间返回 none 待定，不输出百分之七十五档金额，恰为标准值百分之五十仍属百分之七十五档。浓度值与排放标准须同单位且属同一污染物，由外部核定；减征前税额的计算另核。"
      externalFacts := ["应税大气污染物或者水污染物的浓度值（精确有理数）",
        "国家和地方规定的污染物排放标准（精确有理数，与浓度值同单位）",
        "减征前应纳税额（精确有理数）"] },
    fun concentration standard taxBefore =>
      if 0 ≤ concentration ∧ 0 < standard ∧ 0 ≤ taxBefore then
-       some (if concentration * 10 < standard * 7 then
+       if concentration * 2 < standard then none
+       else some (if concentration * 10 < standard * 7 then
          taxBefore * (75 / 100) else taxBefore)
      else none⟩
 
@@ -295,14 +304,41 @@ theorem reducedRateAmount_reduced_iff
     (h₃ : 0 ≤ taxBefore) :
     reducedRateAmount.expected concentration standard taxBefore =
         some (taxBefore * (75 / 100)) ↔
-      concentration * 10 < standard * 7 ∨
-        taxBefore * (75 / 100) = taxBefore := by
+      standard ≤ concentration * 2 ∧
+        (concentration * 10 < standard * 7 ∨
+          taxBefore * (75 / 100) = taxBefore) := by
   have hcond : 0 ≤ concentration ∧ 0 < standard ∧ 0 ≤ taxBefore :=
     ⟨h₁, h₂, h₃⟩
   simp only [reducedRateAmount, hcond]
-  by_cases hc : concentration * 10 < standard * 7
-  · simp [hc]
-  · simp [hc, eq_comm]
+  by_cases hlow : concentration * 2 < standard
+  · simp [hlow, Rat.not_le.mpr hlow]
+  · have hle : standard ≤ concentration * 2 := by grind
+    by_cases hc : concentration * 10 < standard * 7
+    · simp [hlow, hc, hle]
+    · simp [hlow, hc, hle, eq_comm]
+
+theorem reducedRateAmount_below_half_none
+    (concentration standard taxBefore : Rat)
+    (h₁ : 0 ≤ concentration) (h₂ : 0 < standard)
+    (h₃ : 0 ≤ taxBefore) (hlow : concentration * 2 < standard) :
+    reducedRateAmount.expected concentration standard taxBefore =
+      none := by
+  have hcond : 0 ≤ concentration ∧ 0 < standard ∧ 0 ≤ taxBefore :=
+    ⟨h₁, h₂, h₃⟩
+  simp only [reducedRateAmount, hcond]
+  simp [hlow]
+
+theorem reducedRateAmount_half_boundary (standard taxBefore : Rat)
+    (h₂ : 0 < standard) (h₃ : 0 ≤ taxBefore) :
+    reducedRateAmount.expected (standard / 2) standard taxBefore =
+      some (taxBefore * (75 / 100)) := by
+  have h₁ : 0 ≤ standard / 2 := by grind
+  have hcond : 0 ≤ standard / 2 ∧ 0 < standard ∧ 0 ≤ taxBefore :=
+    ⟨h₁, h₂, h₃⟩
+  simp only [reducedRateAmount, hcond]
+  have hlow : ¬ (standard / 2) * 2 < standard := by grind
+  have hc : (standard / 2) * 10 < standard * 7 := by grind
+  simp [hlow, hc]
 
 theorem reducedRateAmount_boundary (standard taxBefore : Rat)
     (h₂ : 0 < standard) (h₃ : 0 ≤ taxBefore) :
@@ -318,7 +354,8 @@ theorem reducedRateAmount_boundary (standard taxBefore : Rat)
       rw [Rat.mul_assoc, show (7 / 10 : Rat) * 10 = 7 by decide +kernel]
     rw [heq]
     exact Rat.not_lt.mpr (Rat.le_refl)
-  simp [hc]
+  have hlow : ¬ (standard * (7 / 10)) * 2 < standard := by grind
+  simp [hlow, hc]
 
 theorem reducedRateAmount_invalid
     (concentration standard taxBefore : Rat)
@@ -337,20 +374,21 @@ theorem reducedRateAmount_invalid
 theorem reducedRateAmount_not_above_taxBefore
     (concentration standard taxBefore : Rat)
     (h₁ : 0 ≤ concentration) (h₂ : 0 < standard)
-    (h₃ : 0 ≤ taxBefore) :
+    (h₃ : 0 ≤ taxBefore) (h₄ : standard ≤ concentration * 2) :
     ∃ amount : Rat,
       reducedRateAmount.expected concentration standard taxBefore =
         some amount ∧ amount ≤ taxBefore := by
   have hcond : 0 ≤ concentration ∧ 0 < standard ∧ 0 ≤ taxBefore :=
     ⟨h₁, h₂, h₃⟩
   simp only [reducedRateAmount, hcond]
+  have hlow : ¬ concentration * 2 < standard := Rat.not_lt.mpr h₄
   by_cases hc : concentration * 10 < standard * 7
-  · refine ⟨taxBefore * (75 / 100), by simp [hc], ?_⟩
+  · refine ⟨taxBefore * (75 / 100), by simp [hlow, hc], ?_⟩
     have h75 : (75 / 100 : Rat) ≤ 1 := by decide +kernel
     calc taxBefore * (75 / 100) ≤ taxBefore * 1 :=
           Rat.mul_le_mul_of_nonneg_left h75 h₃
       _ = taxBefore := Rat.mul_one _
-  · exact ⟨taxBefore, by simp [hc], Rat.le_refl⟩
+  · exact ⟨taxBefore, by simp [hlow, hc], Rat.le_refl⟩
 
 /-- 申报期限结果（第18条、第19条第1款）：期限天数与起算锚点
 分开返回。按季申报自季度终了之日起十五日内，按次申报自
@@ -418,6 +456,10 @@ example : pollutionEquivalent.expected 10 0 = none := by decide +kernel
 example : reducedRateAmount.expected 69 100 200 = some 150 := by
   decide +kernel
 example : reducedRateAmount.expected 70 100 200 = some 200 := by
+  decide +kernel
+example : reducedRateAmount.expected 49 100 200 = none := by
+  decide +kernel
+example : reducedRateAmount.expected 50 100 200 = some 150 := by
   decide +kernel
 example : rankedItemLimit.expected .established = some 5 := rfl
 
