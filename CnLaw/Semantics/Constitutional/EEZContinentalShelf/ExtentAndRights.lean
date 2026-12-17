@@ -221,7 +221,7 @@ theorem jurisdictionMatters_count_nodup :
       jurisdictionMatters.expected.Nodup := by decide
 
 /-- 主管机关养护和管理对象（第6条第1款）：跨界种群、高度洄游鱼种、
-海洋哺乳动物、溯河产卵种群、降河产卵鱼种五类。 -/
+海洋哺乳动物、源自中华人民共和国河流的溯河产卵种群、在中华人民共和国水域内度过大部分生命周期的降河产卵鱼种五类。 -/
 @[legal_model, legal_non_action] inductive ManagedSpecies where
   | transboundaryStocks
   | highlyMigratoryFish
@@ -238,7 +238,7 @@ theorem jurisdictionMatters_count_nodup :
           "中华人民共和国对源自本国河流的溯河产卵种群，享有主要利益。",
          .relatedProvision, "对源自本国河流的溯河产卵种群享有主要利益。"⟩]
      methods := [.literal]
-     conclusion := "主管机关养护和管理对象为跨界种群、高度洄游鱼种、海洋哺乳动物、溯河产卵种群、降河产卵鱼种五类。"
+     conclusion := "主管机关养护和管理对象为跨界种群、高度洄游鱼种、海洋哺乳动物、源自中华人民共和国河流的溯河产卵种群、在中华人民共和国水域内度过大部分生命周期的降河产卵鱼种五类。"
      scopeNote := "溯河产卵种群限源自中华人民共和国河流者、降河产卵鱼种限在中华人民共和国水域内度过大部分生命周期者，种群归类由外部事实核定。" },
    [.transboundaryStocks, .highlyMigratoryFish, .marineMammals,
     .anadromousStocks, .catadromousSpecies]⟩
@@ -248,8 +248,9 @@ theorem jurisdictionMatters_count_nodup :
   entries := [("跨界种群", [.transboundaryStocks]),
     ("高度洄游鱼种", [.highlyMigratoryFish]),
     ("海洋哺乳动物", [.marineMammals]),
-    ("溯河产卵种群", [.anadromousStocks]),
-    ("降河产卵鱼种", [.catadromousSpecies])]
+    ("源自中华人民共和国河流的溯河产卵种群", [.anadromousStocks]),
+    ("在中华人民共和国水域内度过大部分生命周期的降河产卵鱼种",
+      [.catadromousSpecies])]
 
 theorem managedSpecies_count_nodup :
     managedSpecies.expected.length = 5 ∧
