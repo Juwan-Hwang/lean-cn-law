@@ -19,7 +19,9 @@ cn_05_054。原文逐字核对仓库固定镜像的逐条规范层
 中间价、满年数与车辆状态均作为外部核定事实输入；金额与汇率用精确
 有理数，负金额、非正汇率等非法输入不产生金额，未定不推定为成立或
 不成立。第14、15条扣减在满十年后是否归零、满一年起算日口径待法学
-复核，本模型对满年数超过十年的情形不给出金额，不虚构下限。
+复核，本模型对满年数超过十年的情形不给出计税价格或退税额，不虚构下限。第14条结果字段明示为补缴
+计税价格而非应补税额，应补税额须再按第4、5条以计税价格乘以
+百分之十确定，已缴税款抵扣不在本条模型内。
 -/
 
 namespace CnLaw.Semantics.Economic.Taxation.VehiclePurchaseTaxAmountAndRefund
@@ -157,20 +159,28 @@ theorem councilRelief_undetermined_propagates :
         .undetermined).filingGap = .undetermined := by
   exact ⟨rfl, rfl⟩
 
-/-- 补缴或退税的核定结果：地位三态与金额。地位未定或被否定时不给出
-金额；金额缺失不编码为零。 -/
-@[legal_model] structure SettlementResult where
+/-- 补缴核定结果（第14条）：地位三态与补缴计税价格。字段明示为
+计税价格而非应补税额；应补税额须再按第4、5条乘以百分之十，
+已缴抵扣不在本模型内。地位未定或被否定时不给出计税价格，
+缺失不编码为零。 -/
+@[legal_model] structure ClawbackResult where
   status : FactStatus
-  amount : Option Rat
+  taxablePrice : Option Rat
+
+/-- 退税核定结果（第15条）：地位三态与退税额。地位未定或被
+否定时不给出退税额；缺失不编码为零。 -/
+@[legal_model] structure RefundResult where
+  status : FactStatus
+  refundAmount : Option Rat
 
 /-- 免减车辆补缴（第14条）：免税、减税车辆因转让、改变用途等原因
 不再属于免税、减税范围的，纳税人应当在办理车辆转移登记或者变更
 登记前缴纳车辆购置税；计税价格以初次办理纳税申报时确定的计税价格
 为基准，每满一年扣减百分之十。补缴计税价格为基准价格乘以
 （1 − 满年数/10）；满年数超过十年时扣减口径待法学复核，本模型
-不给出金额。基准价格为负属非法输入，不给出金额。 -/
+不给出计税价格。基准价格为负属非法输入，不给出计税价格。 -/
 @[legal_model] def reliefClawback :
-    LegalModel (FactStatus → Rat → Nat → SettlementResult) :=
+    LegalModel (FactStatus → Rat → Nat → ClawbackResult) :=
   ⟨{ source := ⟨⟨.registered "cn_05_054", "2019-07-01", 14, "1"⟩,
         "免税、减税车辆因转让、改变用途等原因不再属于免税、减税范围的，纳税人应当在办理车辆转移登记或者变更登记前缴纳车辆购置税。"⟩
      supporting :=
@@ -180,7 +190,7 @@ theorem councilRelief_undetermined_propagates :
          "补缴计税价格以初次申报计税价格为基准，每满一年扣减百分之十。"⟩]
      methods := [.literal]
      conclusion := "免减车辆不再属于免减范围时，须在转移或变更登记前补缴，计税价格按每满一年扣减百分之十确定。"
-     scopeNote := "是否因转让、改变用途等原因不再属于免减范围由外部核定；满一年起算日与满十年后扣减口径待法学复核，满年数超过十年时不给出金额。"
+     scopeNote := "是否因转让、改变用途等原因不再属于免减范围由外部核定；满一年起算日与满十年后扣减口径待法学复核，满年数超过十年时不给出计税价格；结果为计税价格而非应补税额，应补税额按第4、5条为其十分之一，已缴抵扣另核。"
      externalFacts := ["是否因转让、改变用途等原因不再属于免税、减税范围",
        "初次办理纳税申报时确定的计税价格（人民币元）",
        "自初次申报起已满年数"] },
@@ -189,7 +199,7 @@ theorem councilRelief_undetermined_propagates :
        if outOfScope = .established ∧ 0 ≤ initialPrice ∧ fullYears ≤ 10
        then some (initialPrice * (1 - fullYears / 10)) else none⟩⟩
 
-theorem clawback_established_amount (price : Rat) (years : Nat)
+theorem clawback_established_taxablePrice (price : Rat) (years : Nat)
     (hp : 0 ≤ price) (hy : years ≤ 10) :
     reliefClawback.expected .established price years =
       ⟨.established, some (price * (1 - years / 10))⟩ := by
@@ -197,7 +207,7 @@ theorem clawback_established_amount (price : Rat) (years : Nat)
 
 theorem clawback_no_deduction_at_zero_years (price : Rat)
     (hp : 0 ≤ price) :
-    (reliefClawback.expected .established price 0).amount = some price := by
+    (reliefClawback.expected .established price 0).taxablePrice = some price := by
   simp only [reliefClawback]
   rw [ite_eq_left ⟨trivial, hp, by omega⟩]
   congr 1
@@ -205,7 +215,7 @@ theorem clawback_no_deduction_at_zero_years (price : Rat)
 
 theorem clawback_full_deduction_at_ten_years (price : Rat)
     (hp : 0 ≤ price) :
-    (reliefClawback.expected .established price 10).amount = some 0 := by
+    (reliefClawback.expected .established price 10).taxablePrice = some 0 := by
   simp only [reliefClawback]
   rw [ite_eq_left ⟨trivial, hp, by omega⟩]
   congr 1
@@ -213,7 +223,7 @@ theorem clawback_full_deduction_at_ten_years (price : Rat)
 
 theorem clawback_beyond_ten_years_none (price : Rat) (years : Nat)
     (hy : 10 < years) :
-    (reliefClawback.expected .established price years).amount = none := by
+    (reliefClawback.expected .established price years).taxablePrice = none := by
   simp [reliefClawback, show ¬ years ≤ 10 by omega]
 
 theorem clawback_unestablished_none (status : FactStatus)
@@ -221,11 +231,11 @@ theorem clawback_unestablished_none (status : FactStatus)
     reliefClawback.expected status price years = ⟨status, none⟩ := by
   simp [reliefClawback, h]
 
-theorem clawback_amount_antitone (price : Rat) (a b : Nat)
+theorem clawback_taxablePrice_antitone (price : Rat) (a b : Nat)
     (hp : 0 ≤ price) (hab : a ≤ b) (hb : b ≤ 10) :
-    ∃ x y, (reliefClawback.expected .established price a).amount =
+    ∃ x y, (reliefClawback.expected .established price a).taxablePrice =
         some x ∧
-      (reliefClawback.expected .established price b).amount =
+      (reliefClawback.expected .established price b).taxablePrice =
         some y ∧ y ≤ x := by
   refine ⟨price * (1 - a / 10), price * (1 - b / 10), ?_, ?_, ?_⟩
   · simp [reliefClawback, hp, show a ≤ 10 by omega]
@@ -236,14 +246,26 @@ theorem clawback_amount_antitone (price : Rat) (a b : Nat)
       Rat.mul_nonneg hp (by grind)
     grind
 
+
+theorem clawback_tax_is_tenth_of_taxablePrice (price : Rat) (years : Nat)
+    (hp : 0 ≤ price) (hy : years ≤ 10) :
+    ∃ p, (reliefClawback.expected .established price years).taxablePrice =
+        some p ∧ taxPayable.expected p = some (p / 10) := by
+  refine ⟨price * (1 - years / 10), ?_, ?_⟩
+  · simp [reliefClawback, hp, hy]
+  · apply taxPayable_of_nonneg
+    have hy' : (years : Rat) ≤ 10 := by exact_mod_cast hy
+    have h : 0 ≤ (1 : Rat) - years / 10 := by grind
+    exact Rat.mul_nonneg hp h
+
 /-- 退回车辆退税（第15条）：纳税人将已征车辆购置税的车辆退回车辆
 生产企业或者销售企业的，可以向主管税务机关申请退还车辆购置税；
 退税额以已缴税款为基准，自缴纳税款之日至申请退税之日，每满一年
 扣减百分之十。退税额为已缴税款乘以（1 − 满年数/10）；满年数超过
-十年时扣减口径待法学复核，本模型不给出金额。已缴税款为负属非法
-输入，不给出金额。 -/
+十年时扣减口径待法学复核，本模型不给出退税额。已缴税款为负属非法
+输入，不给出退税额。 -/
 @[legal_model] def returnRefund :
-    LegalModel (FactStatus → Rat → Nat → SettlementResult) :=
+    LegalModel (FactStatus → Rat → Nat → RefundResult) :=
   ⟨{ source := ⟨⟨.registered "cn_05_054", "2019-07-01", 15, "1"⟩,
         "纳税人将已征车辆购置税的车辆退回车辆生产企业或者销售企业的，可以向主管税务机关申请退还车辆购置税。"⟩
      supporting :=
@@ -253,7 +275,7 @@ theorem clawback_amount_antitone (price : Rat) (a b : Nat)
          "退税额以已缴税款为基准，每满一年扣减百分之十。"⟩]
      methods := [.literal]
      conclusion := "已征税车辆退回生产或销售企业时可以申请退税，退税额按每满一年扣减百分之十确定。"
-     scopeNote := "车辆是否已征税并退回生产企业或者销售企业由外部核定；满一年起算口径与满十年后扣减口径待法学复核，满年数超过十年时不给出金额。"
+     scopeNote := "车辆是否已征税并退回生产企业或者销售企业由外部核定；满一年起算口径与满十年后扣减口径待法学复核，满年数超过十年时不给出计税价格；结果为计税价格而非应补税额，应补税额按第4、5条为其十分之一，已缴抵扣另核。"
      externalFacts := ["是否将已征车辆购置税的车辆退回车辆生产企业或者销售企业",
        "已缴车辆购置税税款（人民币元）",
        "自缴纳税款之日至申请退税之日已满年数"] },
@@ -262,7 +284,7 @@ theorem clawback_amount_antitone (price : Rat) (a b : Nat)
        if returned = .established ∧ 0 ≤ paidTax ∧ fullYears ≤ 10
        then some (paidTax * (1 - fullYears / 10)) else none⟩⟩
 
-theorem refund_established_amount (paid : Rat) (years : Nat)
+theorem refund_established_refundAmount (paid : Rat) (years : Nat)
     (hp : 0 ≤ paid) (hy : years ≤ 10) :
     returnRefund.expected .established paid years =
       ⟨.established, some (paid * (1 - years / 10))⟩ := by
@@ -270,7 +292,7 @@ theorem refund_established_amount (paid : Rat) (years : Nat)
 
 theorem refund_no_deduction_at_zero_years (paid : Rat)
     (hp : 0 ≤ paid) :
-    (returnRefund.expected .established paid 0).amount = some paid := by
+    (returnRefund.expected .established paid 0).refundAmount = some paid := by
   simp only [returnRefund]
   rw [ite_eq_left ⟨trivial, hp, by omega⟩]
   congr 1
@@ -278,7 +300,7 @@ theorem refund_no_deduction_at_zero_years (paid : Rat)
 
 theorem refund_full_deduction_at_ten_years (paid : Rat)
     (hp : 0 ≤ paid) :
-    (returnRefund.expected .established paid 10).amount = some 0 := by
+    (returnRefund.expected .established paid 10).refundAmount = some 0 := by
   simp only [returnRefund]
   rw [ite_eq_left ⟨trivial, hp, by omega⟩]
   congr 1
@@ -286,7 +308,7 @@ theorem refund_full_deduction_at_ten_years (paid : Rat)
 
 theorem refund_beyond_ten_years_none (paid : Rat) (years : Nat)
     (hy : 10 < years) :
-    (returnRefund.expected .established paid years).amount = none := by
+    (returnRefund.expected .established paid years).refundAmount = none := by
   simp [returnRefund, show ¬ years ≤ 10 by omega]
 
 theorem refund_unestablished_none (status : FactStatus)
@@ -294,11 +316,11 @@ theorem refund_unestablished_none (status : FactStatus)
     returnRefund.expected status paid years = ⟨status, none⟩ := by
   simp [returnRefund, h]
 
-theorem refund_amount_antitone (paid : Rat) (a b : Nat)
+theorem refund_refundAmount_antitone (paid : Rat) (a b : Nat)
     (hp : 0 ≤ paid) (hab : a ≤ b) (hb : b ≤ 10) :
-    ∃ x y, (returnRefund.expected .established paid a).amount =
+    ∃ x y, (returnRefund.expected .established paid a).refundAmount =
         some x ∧
-      (returnRefund.expected .established paid b).amount =
+      (returnRefund.expected .established paid b).refundAmount =
         some y ∧ y ≤ x := by
   refine ⟨paid * (1 - a / 10), paid * (1 - b / 10), ?_, ?_, ?_⟩
   · simp [returnRefund, hp, show a ≤ 10 by omega]
