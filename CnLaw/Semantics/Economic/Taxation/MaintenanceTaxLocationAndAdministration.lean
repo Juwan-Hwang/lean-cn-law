@@ -3,19 +3,21 @@ import CnLaw.Kernel.Organization
 
 /-!
 # 《中华人民共和国城市维护建设税法》第2条第3款、第4条第2款、
-第9条、第10条、第11条 · 纳税人所在地确定、计税依据办法授权、
-征收管理、法律责任与施行废止
+第9条、第10条 · 纳税人所在地确定、计税依据办法授权、
+征收管理与法律责任
 
 2020-08-11 通过，2021-09-01 施行，全法共11条。原文逐字核对
 仓库固定镜像的逐条规范层（CnLawNational.N.Economic.S057）。
 
-本专题只核五处：第2条第3款计税依据具体确定办法由国务院规定
+本专题只核四处：第2条第3款计税依据具体确定办法由国务院规定
 并报全国人民代表大会常务委员会备案；第4条第2款纳税人所在地
 为住所地或者与生产经营活动相关的其他地点、具体地点由省、
 自治区、直辖市确定，并据此衔接第4条第1款三档税率；第9条由
 税务机关依照本法和税收征收管理法征收管理；第10条纳税人、
-税务机关及其工作人员三类主体违反本法规定追究法律责任；
-第11条本法施行与暂行条例同时废止的时间边界。
+税务机关及其工作人员三类主体违反本法规定追究法律责任。
+第11条施行与同时废止属明示效力条款，按仓库规范应经共享效力
+事件登记建模，本法尚未登记入共享登记，本专题不另设本地日期
+比较，待登记后另行绑定。
 
 既有登记第1、6、7、8条（主体、减免授权、纳税义务发生时间、
 扣缴）与第2条计税依据登记不重证；第2条第1、2款计税依据与
@@ -23,8 +25,8 @@ import CnLaw.Kernel.Organization
 计算已有既有模块，本专题仅以第4条第1款为支撑条款核对省级
 确定地点所对应的适用税率，不重证其计算。
 
-省级具体地点属外部配置：配置键含省级行政区与年度两个维度，
-条文不保证同一省级行政区各年度确定结果恒同；配置给出的税率
+省级具体地点属外部配置：配置键含省级行政区、纳税人具体地点与年度三个维度，
+条文不保证同一省级行政区各年度、各具体地点确定结果恒同，市区、县城或者镇、其他地区三档可并存；配置给出的税率
 只接受第4条第1款三档（百分之七、百分之五、百分之一），
 档外数值属非法配置，不产生结果。资格或者事实未定时按强
 克莱尼三值语义传播：未定只在可能影响结果时使结果未定，
@@ -126,13 +128,13 @@ theorem taxpayerLocation_undetermined :
   exact ⟨rfl, rfl, rfl⟩
 
 /-- 第4条第2款省级确定具体地点衔接第4条第1款三档税率：
-外部配置以（省级行政区，年度）为键给出该年度确定的
-适用税率；所在地条件确立且配置税率恰为百分之七、
+外部配置以（省级行政区，具体地点，年度）为键给出该
+年度该具体地点确定的适用税率；所在地条件确立且配置税率恰为百分之七、
 百分之五、百分之一三档之一时给出该税率。所在地未定
 或者被否定、配置缺失、配置税率在三档之外时均不产生
 结果，不编码为零税率。 -/
 @[legal_model] def applicableRate :
-    LegalModel ((Nat → Nat → Option Rat) → Nat → Nat →
+    LegalModel ((Nat → Nat → Nat → Option Rat) → Nat → Nat → Nat →
       FactStatus → Option Rat) :=
   ⟨{ source := ⟨⟨.registered "cn_05_057", "2021-09-01", 4, "2"⟩,
         "前款所称纳税人所在地，是指纳税人住所地或者与纳税人生产经营活动相关的其他地点，具体地点由省、自治区、直辖市确定"⟩
@@ -141,13 +143,13 @@ theorem taxpayerLocation_undetermined :
        "城市维护建设税税率如下：（一）纳税人所在地在市区的，税率为百分之七；（二）纳税人所在地在县城、镇的，税率为百分之五；（三）纳税人所在地不在市区、县城或者镇的，税率为百分之一"⟩,
        .relatedProvision, "省级确定具体地点后，适用税率只能是市区百分之七、县城或者镇百分之五、其他地区百分之一三档之一。"⟩]
      conclusion := "所在地条件确立且省级配置在该年度给出的税率为法定三档之一时，适用税率即该档税率。"
-     scopeNote := "只核省级确定地点与三档税率的衔接；配置键含省级行政区与年度，条文不保证各年度确定结果恒同；应纳税额计算不在本模型内。"
-     externalFacts := ["省、自治区、直辖市在该年度确定的具体地点及其对应的适用税率档次",
+     scopeNote := "只核省级确定地点与三档税率的衔接；配置键含省级行政区、具体地点与年度，条文不保证各年度、各具体地点确定结果恒同；应纳税额计算不在本模型内。"
+     externalFacts := ["省、自治区、直辖市在该年度为该具体地点确定的适用税率档次",
        "纳税人所在地条件是否确立"] },
-   fun config province year location =>
+   fun config province place year location =>
      match location with
      | .established =>
-       match config province year with
+       match config province place year with
        | some rate =>
          if rate = 7 / 100 ∨ rate = 5 / 100 ∨ rate = 1 / 100 then
            some rate
@@ -156,18 +158,18 @@ theorem taxpayerLocation_undetermined :
      | .negated => none
      | .undetermined => none⟩
 
-theorem applicableRate_formula (config : Nat → Nat → Option Rat)
-    (province year : Nat) (rate : Rat)
-    (hconfig : config province year = some rate)
+theorem applicableRate_formula (config : Nat → Nat → Nat → Option Rat)
+    (province place year : Nat) (rate : Rat)
+    (hconfig : config province place year = some rate)
     (hrate : rate = 7 / 100 ∨ rate = 5 / 100 ∨ rate = 1 / 100) :
-    applicableRate.expected config province year .established =
+    applicableRate.expected config province place year .established =
       some rate := by
   simp [applicableRate, hconfig, hrate]
 
 theorem applicableRate_is_statutory_tier
-    (config : Nat → Nat → Option Rat) (province year : Nat)
+    (config : Nat → Nat → Nat → Option Rat) (province place year : Nat)
     (rate : Rat)
-    (h : applicableRate.expected config province year .established =
+    (h : applicableRate.expected config province place year .established =
       some rate) :
     rate = 7 / 100 ∨ rate = 5 / 100 ∨ rate = 1 / 100 := by
   simp only [applicableRate] at h
@@ -177,45 +179,59 @@ theorem applicableRate_is_statutory_tier
     · simp at h
   · simp at h
 
-theorem applicableRate_bounds (config : Nat → Nat → Option Rat)
-    (province year : Nat) (rate : Rat)
-    (h : applicableRate.expected config province year .established =
+theorem applicableRate_bounds (config : Nat → Nat → Nat → Option Rat)
+    (province place year : Nat) (rate : Rat)
+    (h : applicableRate.expected config province place year .established =
       some rate) :
     1 / 100 ≤ rate ∧ rate ≤ 7 / 100 := by
-  rcases applicableRate_is_statutory_tier config province year rate h with
+  rcases applicableRate_is_statutory_tier config province place year rate h with
     rfl | rfl | rfl <;> grind
 
 theorem applicableRate_invalid_config_none
-    (config : Nat → Nat → Option Rat) (province year : Nat)
-    (rate : Rat) (hconfig : config province year = some rate)
+    (config : Nat → Nat → Nat → Option Rat) (province place year : Nat)
+    (rate : Rat) (hconfig : config province place year = some rate)
     (hrate : ¬ (rate = 7 / 100 ∨ rate = 5 / 100 ∨ rate = 1 / 100)) :
-    applicableRate.expected config province year .established =
+    applicableRate.expected config province place year .established =
       none := by
   simp [applicableRate, hconfig, hrate]
 
 theorem applicableRate_missing_or_unlocated_none
-    (config : Nat → Nat → Option Rat) (province year : Nat)
-    (hconfig : config province year = none) :
-    applicableRate.expected config province year .established = none ∧
-      applicableRate.expected config province year .undetermined =
+    (config : Nat → Nat → Nat → Option Rat) (province place year : Nat)
+    (hconfig : config province place year = none) :
+    applicableRate.expected config province place year .established = none ∧
+      applicableRate.expected config province place year .undetermined =
         none ∧
-      applicableRate.expected config province year .negated = none := by
+      applicableRate.expected config province place year .negated = none := by
   simp [applicableRate, hconfig]
 
 theorem applicableRate_years_may_differ :
-    ∃ config : Nat → Nat → Option Rat,
-      applicableRate.expected config 1 2024 .established =
+    ∃ config : Nat → Nat → Nat → Option Rat,
+      applicableRate.expected config 1 1 2024 .established =
           some (7 / 100) ∧
-        applicableRate.expected config 1 2025 .established =
+        applicableRate.expected config 1 1 2025 .established =
           some (5 / 100) := by
-  refine ⟨fun _ year => if year = 2024 then some (7 / 100)
+  refine ⟨fun _ _ year => if year = 2024 then some (7 / 100)
     else some (5 / 100), ?_, ?_⟩ <;> simp [applicableRate]
 
+theorem applicableRate_locations_may_differ :
+    ∃ config : Nat → Nat → Nat → Option Rat,
+      applicableRate.expected config 1 1 2024 .established =
+          some (7 / 100) ∧
+        applicableRate.expected config 1 2 2024 .established =
+          some (5 / 100) ∧
+        applicableRate.expected config 1 3 2024 .established =
+          some (1 / 100) := by
+  refine ⟨fun _ place _ =>
+    if place = 1 then some (7 / 100)
+    else if place = 2 then some (5 / 100)
+    else some (1 / 100), ?_, ?_, ?_⟩ <;> simp [applicableRate]
+
 theorem applicableRate_same_config_recurrence
-    (config : Nat → Nat → Option Rat) (province yearA yearB : Nat)
-    (h : config province yearA = config province yearB) :
-    applicableRate.expected config province yearA .established =
-      applicableRate.expected config province yearB .established := by
+    (config : Nat → Nat → Nat → Option Rat)
+    (province place yearA yearB : Nat)
+    (h : config province place yearA = config province place yearB) :
+    applicableRate.expected config province place yearA .established =
+      applicableRate.expected config province place yearB .established := by
   simp only [applicableRate, h]
 
 /-- 第9条征收管理：由税务机关征收管理、依照本法、
@@ -288,78 +304,5 @@ theorem liabilityTrigger_independent_subjects :
       liabilityTrigger.expected .undetermined .negated .negated =
         .undetermined := by
   exact ⟨rfl, rfl, rfl⟩
-
-/-- 第11条施行与废止的时间边界：本法自2021年9月1日起
-施行，暂行条例同时废止。日期以年、月、日给出，月份
-不在1至12、日不在1至31的非法日期不产生结果；施行日
-当日两项均成立，施行日前一日两项均不成立。 -/
-@[legal_model] structure EffectivenessResult where
-  lawInForce : FactStatus
-  formerRegulationRepealed : FactStatus
-
-@[legal_model] def effectiveness :
-    LegalModel (Nat → Nat → Nat → Option EffectivenessResult) :=
-  ⟨{ source := ⟨⟨.registered "cn_05_057", "2021-09-01", 11, "1"⟩,
-        "本法自2021年9月1日起施行。"⟩
-     methods := [.literal]
-     supporting := [⟨⟨⟨.registered "cn_05_057", "2021-09-01", 11, "1"⟩,
-       "1985年2月8日国务院发布的《中华人民共和国城市维护建设税暂行条例》同时废止。"⟩,
-       .relatedProvision, "暂行条例与本法施行同时废止，同一时间边界。"⟩]
-     conclusion := "2021年9月1日起本法施行且暂行条例同时废止；该日之前本法未施行、暂行条例未废止。"
-     scopeNote := "只核第11条施行与同时废止的时间边界；施行前已发生纳税义务的过渡处理不在本模型内，日期按公历年月日给出。"
-     externalFacts := ["所核日期的年、月、日（公历）"] },
-   fun year month day =>
-     if month < 1 ∨ 12 < month ∨ day < 1 ∨ 31 < day then none
-     else
-       let inForce : FactStatus :=
-         if 2021 < year ∨ (year = 2021 ∧ 9 < month) ∨
-             (year = 2021 ∧ month = 9 ∧ 1 ≤ day) then
-           .established
-         else .negated
-       some ⟨inForce, inForce⟩⟩
-
-theorem effectiveness_boundary :
-    effectiveness.expected 2021 9 1 =
-        some ⟨.established, .established⟩ ∧
-      effectiveness.expected 2021 8 31 =
-        some ⟨.negated, .negated⟩ ∧
-      effectiveness.expected 2021 9 2 =
-        some ⟨.established, .established⟩ := by
-  exact ⟨rfl, rfl, rfl⟩
-
-theorem effectiveness_invalid_date_none (year month day : Nat)
-    (h : month < 1 ∨ 12 < month ∨ day < 1 ∨ 31 < day) :
-    effectiveness.expected year month day = none := by
-  simp only [effectiveness]
-  rw [ite_eq_left h]
-
-theorem effectiveness_same_boundary (year month day : Nat)
-    (result : EffectivenessResult)
-    (h : effectiveness.expected year month day = some result) :
-    result.lawInForce = result.formerRegulationRepealed := by
-  simp only [effectiveness] at h
-  split at h
-  · simp at h
-  · injection h with h'; rw [← h']
-
-theorem effectiveness_after_boundary (year month day : Nat)
-    (hmonth : 1 ≤ month ∧ month ≤ 12)
-    (hday : 1 ≤ day ∧ day ≤ 31)
-    (hafter : 2021 < year ∨ (year = 2021 ∧ 9 < month) ∨
-      (year = 2021 ∧ month = 9 ∧ 1 ≤ day)) :
-    effectiveness.expected year month day =
-      some ⟨.established, .established⟩ := by
-  simp only [effectiveness]
-  rw [ite_eq_right (by grind), ite_eq_left hafter]
-
-theorem effectiveness_before_boundary (year month day : Nat)
-    (hmonth : 1 ≤ month ∧ month ≤ 12)
-    (hday : 1 ≤ day ∧ day ≤ 31)
-    (hbefore : ¬ (2021 < year ∨ (year = 2021 ∧ 9 < month) ∨
-      (year = 2021 ∧ month = 9 ∧ 1 ≤ day))) :
-    effectiveness.expected year month day =
-      some ⟨.negated, .negated⟩ := by
-  simp only [effectiveness]
-  rw [ite_eq_right (by grind), ite_eq_right hbefore]
 
 end CnLaw.Semantics.Economic.Taxation.MaintenanceTaxLocationAndAdministration
