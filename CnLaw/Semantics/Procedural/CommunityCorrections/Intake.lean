@@ -17,8 +17,8 @@ https://mzt.fujian.gov.cn/gk/zcfg/flfggz/202004/t20200401_5227017.htm
 namespace CnLaw.Semantics.CommunityCorrections.Intake
 open CnLaw CnLaw.Organization
 
-/-- 触发社区矫正的四类决定。暂予监外执行含决定与批准两种作出方式，
-作出主体在 `authority` 中区分。 -/
+/-- 触发社区矫正的四类决定。暂予监外执行含决定与批准两种作出方式：
+人民法院决定、监狱管理机关与公安机关批准，主体对应见 `authority`。 -/
 @[legal_model, legal_non_action] inductive DecisionKind where
   | control | probation | parole | outsidePrison
   deriving DecidableEq
@@ -194,21 +194,33 @@ theorem unknown_fallback_stays_open (multiple : FactStatus) :
   entries := [("社会危险性", [.socialDanger]),
               ("对所居住社区的影响", [.communityImpact])]
 
-/-- 一次调查评估的三项判断：覆盖是否完整、居民委员会与村民委员会
-等组织的必要协助是否提供、所提意见的地位。完整性与意见均以评估
-实际进行为前提；意见仅供决定时参考，不因评估完成而取得决定效力。 -/
+theorem assessor_eligible (a : Assessor) : a ∈ assessors.expected := by
+  cases a <;> decide
+
+/-- 一次调查评估的三项判断：覆盖是否完整、必要协助的触发与提供状态、
+所提意见是否取得决定效力。协助以 `Option FactStatus` 表达：未进行评估时
+为 `none`（义务未触发，与已提供严格区分），进行时为协助提供状态，
+是否进行未定时为 `some .undetermined`。意见效力以 `Option Bool` 表达：
+评估进行时为 `some false`（仅供参考、不取得决定效力），未进行时为
+`none`（无意见），是否进行未定时亦为 `none`（意见存在与否未定，
+不推定其效力）。 -/
 @[legal_model] def assessment :
     LegalModel (FactStatus → (Aspect → FactStatus) → FactStatus →
-      FactStatus × FactStatus × FactStatus) :=
+      FactStatus × Option FactStatus × Option Bool) :=
   ⟨{ source := assessors.reading.source
      methods := [.literal, .systematic]
-     conclusion := "评估实际进行且两方面均覆盖才完整，所提意见仅供参考；评估进行时协助义务随之触发。"
-     scopeNote := "未进行评估时不产生完整评估或参考意见，协助一项亦不触发；是否进行未定时完整性与意见保留未定。是否根据需要委托由决定机关裁量，本模型不强制委托。"
+     conclusion := "评估实际进行且两方面均覆盖才完整；协助义务随评估进行而触发，未进行时未触发；所提意见仅供决定时参考，永不取得决定效力。"
+     scopeNote := "未进行评估时不产生完整评估或参考意见，协助义务亦不触发；是否进行未定时完整性保留未定。是否根据需要委托由决定机关裁量，本模型不强制委托。"
      externalFacts := ["评估是否进行、两方面是否均已评估、必要协助是否提供。"] },
    fun conducted covered assistance =>
      (conducted.and (FactStatus.all (aspects.expected.map covered)),
-      conducted.not.or assistance,
-      conducted)⟩
+      match conducted with
+      | .established => some assistance
+      | .negated => none
+      | .undetermined => some .undetermined,
+      match conducted with
+      | .established => some false
+      | _ => none)⟩
 
 theorem assessment_complete_iff (c h : FactStatus) (a : Aspect → FactStatus) :
     (assessment.expected c a h).1 = .established ↔
@@ -218,20 +230,30 @@ theorem assessment_complete_iff (c h : FactStatus) (a : Aspect → FactStatus) :
 
 theorem assistance_required_when_conducted (a : Aspect → FactStatus)
     (h : FactStatus) :
-    (assessment.expected .established a h).2.1 = h ∧
-    (assessment.expected .negated a h).2.1 = .established := by
+    (assessment.expected .established a h).2.1 = some h ∧
+    (assessment.expected .negated a h).2.1 = none ∧
+    (assessment.expected .undetermined a h).2.1 = some .undetermined := by
   simp [assessment]
-  cases h <;> decide
 
-theorem opinion_is_reference_only (c h : FactStatus) (a : Aspect → FactStatus) :
-    (assessment.expected c a h).2.2 = c := rfl
+theorem opinion_is_reference_only (h : FactStatus) (a : Aspect → FactStatus)
+    (o : Organ) (k : DecisionKind) :
+    (assessment.expected .established a h).2.2 = some false ∧
+    (assessment.expected .established a h).2.2 ≠ some true ∧
+    authority.expected o k =
+      (match o, k with
+       | .court, _ => .established
+       | _, .outsidePrison => .established
+       | _, _ => .negated) := by
+  refine ⟨rfl, by simp [assessment], ?_⟩
+  cases o <;> cases k <;> rfl
 
 theorem unconducted_assessment_not_complete (h : FactStatus)
     (a : Aspect → FactStatus) :
     (assessment.expected .negated a h).1 = .negated ∧
-    (assessment.expected .negated a h).2.2 = .negated ∧
-    (assessment.expected .undetermined a h).2.2 = .undetermined :=
-  ⟨rfl, rfl, rfl⟩
+    (assessment.expected .negated a h).2.1 = none ∧
+    (assessment.expected .negated a h).2.2 = none ∧
+    (assessment.expected .undetermined a h).2.2 = none :=
+  ⟨rfl, rfl, rfl, rfl⟩
 
 /-- 决定作出须依照的外部法源条件与程序。 -/
 @[legal_model] def decisionBasis : LegalModel (FactStatus → FactStatus → FactStatus) :=
@@ -248,22 +270,23 @@ theorem decision_basis_iff (c p : FactStatus) :
       c = .established ∧ p = .established :=
   FactStatus.and_eq_established_iff c p
 
-/-- 决定机关教育告知的三项内容。 -/
+/-- 决定机关教育告知的四项内容。 -/
 @[legal_model, legal_non_action] inductive NoticeItem where
-  | rulesToObey | legalConsequences | reportOrder
+  | education | rulesToObey | legalConsequences | reportOrder
   deriving DecidableEq
 
 @[legal_model] def noticeItems : LegalModel (List NoticeItem) :=
   ⟨{ source := .inEdition ⟨"cn_04_072", "2020-07-01"⟩ 19 "2"
         "社区矫正决定机关应当对社区矫正对象进行教育，告知其在社区矫正期间应当遵守的规定以及违反规定的法律后果，责令其按时报到。"
      methods := [.literal]
-     conclusion := "教育告知须含应当遵守的规定、违反规定的法律后果，并责令按时报到。"
+     conclusion := "教育告知须含进行教育、应当遵守的规定、违反规定的法律后果，并责令按时报到。"
      scopeNote := "只核告知内容是否齐全，不判断对象是否实际理解。" },
-   [.rulesToObey, .legalConsequences, .reportOrder]⟩
+   [.education, .rulesToObey, .legalConsequences, .reportOrder]⟩
 
 @[legal_model] def noticeItemsMapping :
     LegalModel.EnumerationMapping noticeItems where
-  entries := [("应当遵守的规定", [.rulesToObey]),
+  entries := [("进行教育", [.education]),
+              ("应当遵守的规定", [.rulesToObey]),
               ("违反规定的法律后果", [.legalConsequences]),
               ("责令其按时报到", [.reportOrder])]
 
@@ -271,13 +294,14 @@ theorem decision_basis_iff (c p : FactStatus) :
     LegalModel ((NoticeItem → FactStatus) → FactStatus) :=
   ⟨{ source := noticeItems.reading.source
      methods := [.literal]
-     conclusion := "三项齐全才通过本款检查，任一确定缺失即可否定。"
+     conclusion := "四项齐全才通过本款检查，任一确定缺失即可否定。"
      scopeNote := "限决定机关在决定环节的教育告知；接收时的宣告另按第22条核对。"
-     externalFacts := ["三项内容是否均已告知或责令。"] },
+     externalFacts := ["四项内容是否均已进行、告知或责令。"] },
    fun done => FactStatus.all (noticeItems.expected.map done)⟩
 
 theorem notice_complete_iff (done : NoticeItem → FactStatus) :
     noticeCheck.expected done = .established ↔
+      done .education = .established ∧
       done .rulesToObey = .established ∧
       done .legalConsequences = .established ∧
       done .reportOrder = .established := by
@@ -288,7 +312,7 @@ theorem notice_missing_consequences (done : NoticeItem → FactStatus)
     (h : done .legalConsequences = .negated) :
     noticeCheck.expected done = .negated := by
   simp [noticeCheck, noticeItems, FactStatus.all, h]
-  cases done .rulesToObey <;> rfl
+  cases done .education <;> cases done .rulesToObey <;> rfl
 
 /-- 接收时的四项核对与登记步骤。 -/
 @[legal_model, legal_non_action] inductive IntakeStep where
@@ -360,6 +384,14 @@ theorem intake_missing_archive (step : IntakeStep → FactStatus)
   simp [intakeCheck, intakeSteps, declarationItems, FactStatus.all, h]
   cases step .checkDocuments <;> cases step .verifyIdentity <;>
     cases step .register <;> rfl
+
+example : organRefs.referent .court =
+      some (.organizationType
+        CnLaw.Semantics.OrganizationAuthority.peopleCourtType) ∧
+    organRefs.referent .police =
+      some (.organizationType
+        CnLaw.Semantics.OrganizationAuthority.publicSecurityType) ∧
+    organRefs.referent .prisonAdministration = none := ⟨rfl, rfl, rfl⟩
 
 -- 法源条号回归：各模型绑定的条号不得漂移。
 example : decisions.reading.source.provision.article = 17 ∧
