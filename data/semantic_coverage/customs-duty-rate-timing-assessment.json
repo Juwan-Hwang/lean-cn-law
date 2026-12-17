@@ -123,7 +123,19 @@
     "law_id": "cn_05_066",
     "article": "23",
     "module": "CnLaw.Semantics.Economic.CustomsDuty.RateTimingAndAssessment",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.RateTimingAndAssessment.taxAssessment_adValorem_irrelevant_inputs"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "23",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.RateTimingAndAssessment",
     "theorem": "CnLaw.Semantics.Economic.CustomsDuty.RateTimingAndAssessment.taxAssessment_specific"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "23",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.RateTimingAndAssessment",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.RateTimingAndAssessment.taxAssessment_specific_irrelevant_inputs"
   },
   {
     "law_id": "cn_05_066",

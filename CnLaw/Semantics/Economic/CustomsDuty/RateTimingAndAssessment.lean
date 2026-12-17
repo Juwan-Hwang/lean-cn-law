@@ -17,7 +17,7 @@ import CnLaw.Kernel.Organization
 锚点（第22条）；从价、从量、复合三种计征公式（第23条）。第11至
 14条原产地与税率选择、第44、50、51、66条已有既有模块登记，本专题
 不重证。税率、计税价格、货物数量均为外部核定事实输入，用精确有理数；
-比例税率与定额税率量纲不同、分别命名，负数属非法输入不产生结论，
+比例税率与定额税率量纲不同、分别命名，参与所选计征公式的输入为负属非法输入不产生结论、不参与公式的无关输入不影响结果，
 未定只在可能影响结果时传播。
 -/
 
@@ -350,8 +350,10 @@ theorem recoveryRateAnchor_undetermined_none
 
 /-- 应纳税额计征公式（第23条）：从价计征为计税价格乘以比例税率，
 从量计征为货物数量乘以定额税率，复合计征为两者之和。计税价格、
-货物数量、比例税率、定额税率量纲不同、分别输入；任一为负属非法
-输入，不产生应纳税额。 -/
+货物数量、比例税率、定额税率量纲不同、分别输入。只校验参与
+所选公式的输入：从价仅校验计税价格与比例税率，从量仅校验货物
+数量与定额税率，复合校验四项；参与输入为负属非法输入不产生
+应纳税额，不参与公式的无关输入（含负数）不影响结果。 -/
 @[legal_model] def taxAssessment :
     LegalModel (AssessmentMethod → Rat → Rat → Rat → Rat → Option Rat) :=
   ⟨{ source := ⟨⟨.registered "cn_05_066", "2024-12-01", 23, "1"⟩,
@@ -368,33 +370,54 @@ theorem recoveryRateAnchor_undetermined_none
          .relatedProvision, "复合计征应纳税额为从价部分与从量部分之和。"⟩]
      methods := [.literal]
      conclusion := "从价、从量、复合三种计征方式的应纳税额公式分别为计税价格乘比例税率、货物数量乘定额税率、两者之和。"
-     scopeNote := "计税价格按第24至30条另核，税率按第10至19条另核，货物数量的计量单位与定额税率单位须一致并由外部核定；本模型只核公式与非负输入。"
+     scopeNote := "计税价格按第24至30条另核，税率按第10至19条另核，货物数量的计量单位与定额税率单位须一致并由外部核定；本模型只核公式与参与输入的非负性，从价不校验货物数量与定额税率、从量不校验计税价格与比例税率，无关输入不影响结果。"
      externalFacts := ["计征方式（从价计征、从量计征或者复合计征）",
        "计税价格（人民币元，精确有理数）",
        "比例税率（规范化有理数）",
        "货物数量（与定额税率单位一致，精确有理数）",
        "定额税率（每单位货物税额，人民币元）"] },
    fun method taxablePrice adValoremRate quantity specificRate =>
-     if 0 ≤ taxablePrice ∧ 0 ≤ adValoremRate ∧ 0 ≤ quantity ∧
-         0 ≤ specificRate then
-       some (match method with
-         | .adValorem => taxablePrice * adValoremRate
-         | .specific => quantity * specificRate
-         | .compound =>
-             taxablePrice * adValoremRate + quantity * specificRate)
-     else none⟩
+     match method with
+     | .adValorem =>
+         if 0 ≤ taxablePrice ∧ 0 ≤ adValoremRate then
+           some (taxablePrice * adValoremRate) else none
+     | .specific =>
+         if 0 ≤ quantity ∧ 0 ≤ specificRate then
+           some (quantity * specificRate) else none
+     | .compound =>
+         if 0 ≤ taxablePrice ∧ 0 ≤ adValoremRate ∧ 0 ≤ quantity ∧
+             0 ≤ specificRate then
+           some (taxablePrice * adValoremRate +
+             quantity * specificRate)
+         else none⟩
 
 theorem taxAssessment_adValorem (price rate qty srate : Rat)
-    (hp : 0 ≤ price) (hr : 0 ≤ rate) (hq : 0 ≤ qty) (hs : 0 ≤ srate) :
+    (hp : 0 ≤ price) (hr : 0 ≤ rate) :
     taxAssessment.expected .adValorem price rate qty srate =
       some (price * rate) := by
-  simp [taxAssessment, hp, hr, hq, hs]
+  simp [taxAssessment, hp, hr]
+
+theorem taxAssessment_adValorem_irrelevant_inputs
+    (price rate qty₁ srate₁ qty₂ srate₂ : Rat)
+    (hp : 0 ≤ price) (hr : 0 ≤ rate) :
+    taxAssessment.expected .adValorem price rate qty₁ srate₁ =
+      taxAssessment.expected .adValorem price rate qty₂ srate₂ := by
+  rw [taxAssessment_adValorem price rate qty₁ srate₁ hp hr,
+    taxAssessment_adValorem price rate qty₂ srate₂ hp hr]
 
 theorem taxAssessment_specific (price rate qty srate : Rat)
-    (hp : 0 ≤ price) (hr : 0 ≤ rate) (hq : 0 ≤ qty) (hs : 0 ≤ srate) :
+    (hq : 0 ≤ qty) (hs : 0 ≤ srate) :
     taxAssessment.expected .specific price rate qty srate =
       some (qty * srate) := by
-  simp [taxAssessment, hp, hr, hq, hs]
+  simp [taxAssessment, hq, hs]
+
+theorem taxAssessment_specific_irrelevant_inputs
+    (price₁ rate₁ price₂ rate₂ qty srate : Rat)
+    (hq : 0 ≤ qty) (hs : 0 ≤ srate) :
+    taxAssessment.expected .specific price₁ rate₁ qty srate =
+      taxAssessment.expected .specific price₂ rate₂ qty srate := by
+  rw [taxAssessment_specific price₁ rate₁ qty srate hq hs,
+    taxAssessment_specific price₂ rate₂ qty srate hq hs]
 
 theorem taxAssessment_compound (price rate qty srate : Rat)
     (hp : 0 ≤ price) (hr : 0 ≤ rate) (hq : 0 ≤ qty) (hs : 0 ≤ srate) :
@@ -410,8 +433,8 @@ theorem taxAssessment_compound_eq_sum (price rate qty srate : Rat)
         taxAssessment.expected .compound price rate qty srate = some z ∧
         z = x + y := by
   exact ⟨price * rate, qty * srate, price * rate + qty * srate,
-    taxAssessment_adValorem price rate qty srate hp hr hq hs,
-    taxAssessment_specific price rate qty srate hp hr hq hs,
+    taxAssessment_adValorem price rate qty srate hp hr,
+    taxAssessment_specific price rate qty srate hq hs,
     taxAssessment_compound price rate qty srate hp hr hq hs, rfl⟩
 
 theorem taxAssessment_compound_ge_components (price rate qty srate : Rat)
@@ -446,12 +469,26 @@ theorem taxAssessment_monotone_price (p₁ p₂ rate qty srate : Rat)
 
 theorem taxAssessment_negative_none (method : AssessmentMethod)
     (price rate qty srate : Rat)
-    (h : price < 0 ∨ rate < 0 ∨ qty < 0 ∨ srate < 0) :
+    (h : match method with
+      | .adValorem => price < 0 ∨ rate < 0
+      | .specific => qty < 0 ∨ srate < 0
+      | .compound => price < 0 ∨ rate < 0 ∨ qty < 0 ∨ srate < 0) :
     taxAssessment.expected method price rate qty srate = none := by
-  simp only [taxAssessment]
-  split
-  · rename_i hc
-    rcases h with h | h | h | h <;> grind
-  · rfl
+  cases method
+  · simp only [taxAssessment]
+    split
+    · rename_i hc
+      rcases h with h | h <;> grind
+    · rfl
+  · simp only [taxAssessment]
+    split
+    · rename_i hc
+      rcases h with h | h <;> grind
+    · rfl
+  · simp only [taxAssessment]
+    split
+    · rename_i hc
+      rcases h with h | h | h | h <;> grind
+    · rfl
 
 end CnLaw.Semantics.Economic.CustomsDuty.RateTimingAndAssessment
