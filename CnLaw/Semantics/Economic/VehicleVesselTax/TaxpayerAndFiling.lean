@@ -29,7 +29,9 @@ import CnLaw.Kernel.TimePeriod
 时合取即被否定。第9条省级具体期限是外部配置：以
 申报年度内的日序数（1月1日为1）编码该期限的最后一日，
 不同省、自治区、直辖市可以规定相同期限，本模型不
-假定省份与期限一一对应。
+假定省份与期限一一对应；配置按地区与申报年度给出，
+条文未要求同一地区各年度期限不变，本模型亦不假定
+同一地区各申报年度期限相同。
 -/
 
 namespace CnLaw.Semantics.Economic.VehicleVesselTax.TaxpayerAndFiling
@@ -223,26 +225,20 @@ private theorem daysInYear_ge_365 (y : Nat) :
   unfold CnLaw.TimePeriod.daysInYear
   split <;> omega
 
-/-- 第9条按年申报缴纳与省级期限：车船税按年申报
-缴纳，具体申报纳税期限由省、自治区、直辖市人民
-政府规定。省级期限是外部配置映射：入参函数给出
-各省、自治区、直辖市规定的期限最后一日在申报
-年度内的日序数，未规定或期限日序数超出该年度
-天数的，不产生结果；结果为申报年度与期限日序数
-二元组。不同地区可以规定相同期限。 -/
+/-- 第9条按年申报缴纳与省级期限：车船税按年申报缴纳，具体申报纳税期限由省、自治区、直辖市人民政府规定。省级期限是外部配置映射：入参函数按地区与申报年度给出该地区该年度规定的期限最后一日在申报年度内的日序数，条文未要求同一地区各年度期限不变，故配置键含申报年度；未规定或期限日序数超出该年度天数的，不产生结果；结果为申报年度与期限日序数二元组。不同地区可以规定相同期限，同一地区不同年度亦可规定不同期限。 -/
 @[legal_model] def annualFilingDeadline :
-    LegalModel ((Nat → Option Nat) → Nat → Nat →
+    LegalModel ((Nat → Nat → Option Nat) → Nat → Nat →
       Option (Nat × Nat)) :=
   ⟨{ source := ⟨⟨.registered "cn_05_044", "2019-04-23", 9, "1"⟩,
         "车船税按年申报缴纳。具体申报纳税期限由省、自治区、直辖市人民政府规定。"⟩
      methods := [.literal]
      conclusion := "车船税按年申报缴纳，每一申报年度的期限最后一日由所在省、自治区、直辖市人民政府规定。"
-     scopeNote := "省级期限以申报年度内的日序数编码其最后一日（1月1日为1），期限的起止期间、顺延与节假日处理不在本模型内；地区标识与期限的对应由外部配置给出，本模型不假定不同地区期限不同。申报年度以公元年份编码。"
-     externalFacts := ["各省、自治区、直辖市人民政府规定的具体申报纳税期限最后一日在申报年度内的日序数（未规定时无值）",
+     scopeNote := "省级期限以申报年度内的日序数编码其最后一日（1月1日为1），期限的起止期间、顺延与节假日处理不在本模型内；地区与申报年度到期限的对应由外部配置给出，本模型不假定不同地区期限不同，也不假定同一地区各申报年度期限相同。申报年度以公元年份编码。"
+     externalFacts := ["各省、自治区、直辖市人民政府对该申报年度规定的具体申报纳税期限最后一日在申报年度内的日序数（未规定时无值）",
        "车船所在省、自治区、直辖市的标识",
        "申报年度（公元年份）"] },
    fun deadlineOrdinalOf province filingYear =>
-     match deadlineOrdinalOf province with
+     match deadlineOrdinalOf province filingYear with
      | none => none
      | some deadlineOrdinal =>
        if 1 ≤ filingYear ∧ 1 ≤ deadlineOrdinal ∧
@@ -253,8 +249,8 @@ private theorem daysInYear_ge_365 (y : Nat) :
          none⟩
 
 theorem annualFilingDeadline_resolves
-    (deadlineOrdinalOf : Nat → Option Nat) (province year d : Nat)
-    (hDeadline : deadlineOrdinalOf province = some d)
+    (deadlineOrdinalOf : Nat → Nat → Option Nat) (province year d : Nat)
+    (hDeadline : deadlineOrdinalOf province year = some d)
     (hValid : 1 ≤ year ∧ 1 ≤ d ∧
       d ≤ CnLaw.TimePeriod.daysInYear year) :
     annualFilingDeadline.expected deadlineOrdinalOf province year =
@@ -262,15 +258,15 @@ theorem annualFilingDeadline_resolves
   simp [annualFilingDeadline, hDeadline, hValid]
 
 theorem annualFilingDeadline_missing_none
-    (deadlineOrdinalOf : Nat → Option Nat) (province year : Nat)
-    (hDeadline : deadlineOrdinalOf province = none) :
+    (deadlineOrdinalOf : Nat → Nat → Option Nat) (province year : Nat)
+    (hDeadline : deadlineOrdinalOf province year = none) :
     annualFilingDeadline.expected deadlineOrdinalOf province year =
       none := by
   simp [annualFilingDeadline, hDeadline]
 
 theorem annualFilingDeadline_invalid_none
-    (deadlineOrdinalOf : Nat → Option Nat) (province year d : Nat)
-    (hDeadline : deadlineOrdinalOf province = some d)
+    (deadlineOrdinalOf : Nat → Nat → Option Nat) (province year d : Nat)
+    (hDeadline : deadlineOrdinalOf province year = some d)
     (hInvalid : year = 0 ∨ d = 0 ∨
       CnLaw.TimePeriod.daysInYear year < d) :
     annualFilingDeadline.expected deadlineOrdinalOf province year =
@@ -279,13 +275,13 @@ theorem annualFilingDeadline_invalid_none
   rw [ite_eq_right (by omega)]
 
 theorem annualFilingDeadline_result_bounds
-    (deadlineOrdinalOf : Nat → Option Nat) (province year y d : Nat)
+    (deadlineOrdinalOf : Nat → Nat → Option Nat) (province year y d : Nat)
     (h : annualFilingDeadline.expected deadlineOrdinalOf province
       year = some (y, d)) :
-    y = year ∧ deadlineOrdinalOf province = some d ∧
+    y = year ∧ deadlineOrdinalOf province year = some d ∧
       1 ≤ y ∧ 1 ≤ d ∧ d ≤ CnLaw.TimePeriod.daysInYear y := by
   simp only [annualFilingDeadline] at h
-  cases hDeadline : deadlineOrdinalOf province with
+  cases hDeadline : deadlineOrdinalOf province year with
   | none => simp [hDeadline] at h
   | some d' =>
     simp only [hDeadline] at h
@@ -297,10 +293,10 @@ theorem annualFilingDeadline_result_bounds
     · simp at h
 
 theorem annualFilingDeadline_same_deadline_allowed
-    (deadlineOrdinalOf : Nat → Option Nat)
+    (deadlineOrdinalOf : Nat → Nat → Option Nat)
     (provinceA provinceB year d : Nat)
-    (hA : deadlineOrdinalOf provinceA = some d)
-    (hB : deadlineOrdinalOf provinceB = some d)
+    (hA : deadlineOrdinalOf provinceA year = some d)
+    (hB : deadlineOrdinalOf provinceB year = some d)
     (hValid : 1 ≤ year ∧ 1 ≤ d ∧
       d ≤ CnLaw.TimePeriod.daysInYear year) :
     annualFilingDeadline.expected deadlineOrdinalOf provinceA year =
@@ -311,9 +307,10 @@ theorem annualFilingDeadline_same_deadline_allowed
    annualFilingDeadline_resolves _ _ _ _ hB hValid⟩
 
 theorem annualFilingDeadline_annual_recurrence
-    (deadlineOrdinalOf : Nat → Option Nat)
+    (deadlineOrdinalOf : Nat → Nat → Option Nat)
     (province yearA yearB d : Nat)
-    (hDeadline : deadlineOrdinalOf province = some d)
+    (hDeadlineA : deadlineOrdinalOf province yearA = some d)
+    (hDeadlineB : deadlineOrdinalOf province yearB = some d)
     (hYearA : 1 ≤ yearA) (hYearB : 1 ≤ yearB)
     (hd : 1 ≤ d ∧ d ≤ 365) :
     annualFilingDeadline.expected deadlineOrdinalOf province yearA =
@@ -321,21 +318,33 @@ theorem annualFilingDeadline_annual_recurrence
       annualFilingDeadline.expected deadlineOrdinalOf province yearB =
         some (yearB, d) := by
   constructor
-  · exact annualFilingDeadline_resolves _ _ _ _ hDeadline
+  · exact annualFilingDeadline_resolves _ _ _ _ hDeadlineA
       ⟨hYearA, hd.1, by have h := daysInYear_ge_365 yearA; omega⟩
-  · exact annualFilingDeadline_resolves _ _ _ _ hDeadline
+  · exact annualFilingDeadline_resolves _ _ _ _ hDeadlineB
       ⟨hYearB, hd.1, by have h := daysInYear_ge_365 yearB; omega⟩
 
+theorem annualFilingDeadline_years_may_differ
+    (province : Nat) :
+    annualFilingDeadline.expected
+        (fun _ y => if y = 2024 then some 100 else some 200)
+        province 2024 = some (2024, 100) ∧
+      annualFilingDeadline.expected
+        (fun _ y => if y = 2024 then some 100 else some 200)
+        province 2025 = some (2025, 200) := by
+  exact ⟨annualFilingDeadline_resolves _ _ _ _ rfl (by decide),
+    annualFilingDeadline_resolves _ _ _ _ rfl (by decide)⟩
+
 theorem annualFilingDeadline_leap_boundary
-    (deadlineOrdinalOf : Nat → Option Nat) (province : Nat)
-    (hDeadline : deadlineOrdinalOf province = some 366) :
+    (deadlineOrdinalOf : Nat → Nat → Option Nat) (province : Nat)
+    (h2024 : deadlineOrdinalOf province 2024 = some 366)
+    (h2023 : deadlineOrdinalOf province 2023 = some 366) :
     annualFilingDeadline.expected deadlineOrdinalOf province 2024 =
         some (2024, 366) ∧
       annualFilingDeadline.expected deadlineOrdinalOf province 2023 =
         none := by
   constructor
-  · exact annualFilingDeadline_resolves _ _ _ _ hDeadline (by decide)
-  · exact annualFilingDeadline_invalid_none _ _ _ _ hDeadline
+  · exact annualFilingDeadline_resolves _ _ _ _ h2024 (by decide)
+  · exact annualFilingDeadline_invalid_none _ _ _ _ h2023
       (by decide)
 
 /-- 第10条第1款协助征收管理：公安、交通运输、农业、

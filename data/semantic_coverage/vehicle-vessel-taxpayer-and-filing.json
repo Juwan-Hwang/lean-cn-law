@@ -123,6 +123,12 @@
     "law_id": "cn_05_044",
     "article": "9",
     "module": "CnLaw.Semantics.Economic.VehicleVesselTax.TaxpayerAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.VehicleVesselTax.TaxpayerAndFiling.annualFilingDeadline_years_may_differ"
+  },
+  {
+    "law_id": "cn_05_044",
+    "article": "9",
+    "module": "CnLaw.Semantics.Economic.VehicleVesselTax.TaxpayerAndFiling",
     "theorem": "CnLaw.Semantics.Economic.VehicleVesselTax.TaxpayerAndFiling.annualFilingDeadline_leap_boundary"
   },
   {
