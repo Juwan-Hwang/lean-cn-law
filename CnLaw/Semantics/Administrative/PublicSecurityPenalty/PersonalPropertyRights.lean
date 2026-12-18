@@ -197,7 +197,9 @@ theorem article49Paragraph2_characterization (repeatedEntanglement : FactStatus)
 
 theorem article50Paragraph1_established :
     article50Paragraph1.expected .established .established .established .established .established .established .negated = ⟨.established, 0, 5, 0, 100000, .negated, .established, .negated, .negated, .negated, .negated⟩ ∧
-    article50Paragraph1.expected .established .established .established .established .established .established .established = ⟨.established, 5, 10, 0, 100000, .negated, .negated, .established, .negated, .negated, .negated⟩ := by
+    article50Paragraph1.expected .established .established .established .established .established .established .established = ⟨.established, 5, 10, 0, 100000, .negated, .negated, .established, .negated, .negated, .negated⟩ ∧
+    article50Paragraph1.expected .negated .negated .negated .negated .negated .established .negated = ⟨.established, 0, 5, 0, 100000, .negated, .established, .negated, .negated, .negated, .negated⟩ ∧
+    article50Paragraph1.expected .negated .negated .negated .negated .negated .established .established = ⟨.established, 5, 10, 0, 100000, .negated, .negated, .established, .negated, .negated, .negated⟩ := by
   decide
 
 theorem article50Paragraph1_gates :
