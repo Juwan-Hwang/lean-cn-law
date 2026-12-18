@@ -18,6 +18,7 @@
 | 9 | 因民间纠纷引起的打架斗殴、损毁他人财物等违反治安管理行为情节较轻的，公安机关可以调解处理。 | `article9Mediation_established`, `article9Mediation_gates`, `article9Mediation_characterization` |
 | 9 | 调解处理治安案件应当查明事实，遵循合法公正与自愿及时原则，注重教育和疏导促进化解矛盾纠纷。 | `article9Principles_established`, `article9Principles_gates`, `article9Principles_characterization` |
 | 9 | 经调解未达成协议或者达成协议后不履行的，公安机关应当依照本法作出处理，并告知当事人可以就民事争议依法提起民事诉讼。 | `article9NoAgreement_established`, `article9NoAgreement_gates`, `article9NoAgreement_characterization` |
+| 9 | 经公安机关调解，当事人达成协议的，不予处罚；不以自行和解、人民调解、书面申请或者公安机关认可为条件，与第4款分列，达成协议后不履行另依第三款后句。 | `article9PoliceMediationAgreement_established`, `article9PoliceMediationAgreement_gates`, `article9PoliceMediationAgreement_characterization` |
 | 9 | 属于调解范围的治安案件在处理决定前自行和解，或者经人民调解达成协议并履行，书面申请经公安机关认可的，不予处罚。 | `article9Settlement_established`, `article9Settlement_gates`, `article9Settlement_characterization` |
 | 10 | 治安管理处罚种类为警告、罚款、行政拘留、吊销公安机关发放的许可证件四种，拟作处罚属于其中任一种的即为法定种类。 | `article10Kinds_established`, `article10Kinds_gates`, `article10Kinds_characterization` |
 | 10 | 对违反治安管理的外国人，可以附加适用限期出境或者驱逐出境，两项附加适用资格并列。 | `article10Foreign_established`, `article10Foreign_gates`, `article10Foreign_characterization` |

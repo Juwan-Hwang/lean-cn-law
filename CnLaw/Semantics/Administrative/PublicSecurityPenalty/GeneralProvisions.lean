@@ -14,8 +14,8 @@ import CnLaw.Kernel.Organization
 治理；第3条治安处罚与刑事责任分流；第4条程序适用
 分流；第5条地域与船舶航空器适用；第6条处罚原则；
 第7条职责与管辖规定；第8条民事责任与不得以治安
-处罚代替刑事处罚；第9条调解资格、原则、未达成协议
-处理与和解不予处罚；第10条处罚种类与外国人附加
+处罚代替刑事处罚；第9条调解资格、原则、公安机关调解达成协议
+不予处罚、未达成协议处理与和解不予处罚；第10条处罚种类与外国人附加
 适用；第11条收缴与所得财物追缴处置；第24条未成年
 人矫治教育转致。第12条起责任能力与分则、程序章
 不在本专题内。
@@ -340,6 +340,30 @@ theorem article9NoAgreement_characterization (noAgreement : FactStatus) (notPerf
     ((article9NoAgreement.expected noAgreement notPerformed).firstTrigger = .established ↔ noAgreement = .established ∨ notPerformed = .established) ∧
       ((article9NoAgreement.expected noAgreement notPerformed).secondTrigger = .established ↔ noAgreement = .established ∨ notPerformed = .established) := by
   simp [article9NoAgreement, factStatus_or_established_iff]
+
+@[legal_model] def article9PoliceMediationAgreement :
+    LegalModel (FactStatus → FactStatus → FactStatus) :=
+  ⟨{ source := ⟨⟨.registered "cn_04_046", "2026-01-01", 9, "3"⟩, "经公安机关调解，当事人达成协议的，不予处罚。"⟩
+     methods := [.literal]
+     conclusion := "经公安机关调解，当事人达成协议的，不予处罚。"
+     scopeNote := "只核第9条第三款前句公安机关调解达成协议不予处罚；经公安机关调解与当事人达成协议逐项独立入参、须同时确立，不以自行和解、人民调解、书面申请或者公安机关认可为条件，与第四款分列；达成协议后不履行时依照本法处理与告知另依第三款后句模型，两句衔接待法学复核。"
+     externalFacts := ["是否经公安机关调解", "当事人是否达成协议"] },
+   fun policeMediation agreementReached => (policeMediation.and agreementReached)⟩
+
+theorem article9PoliceMediationAgreement_established :
+    article9PoliceMediationAgreement.expected .established .established = .established ∧
+    article9NoAgreement.expected .negated .established = ⟨.established, .established⟩ := by
+  decide
+
+theorem article9PoliceMediationAgreement_gates :
+    article9PoliceMediationAgreement.expected .undetermined .established = .undetermined ∧
+    article9PoliceMediationAgreement.expected .established .negated = .negated ∧
+    article9PoliceMediationAgreement.expected .negated .undetermined = .negated := by
+  decide
+
+theorem article9PoliceMediationAgreement_characterization (policeMediation : FactStatus) (agreementReached : FactStatus) :
+    (article9PoliceMediationAgreement.expected policeMediation agreementReached = .established ↔ policeMediation = .established ∧ agreementReached = .established) := by
+  simp [article9PoliceMediationAgreement, factStatus_and_established_iff]
 
 @[legal_model] def article9Settlement :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus → FactStatus → FactStatus) :=

@@ -18,6 +18,7 @@ Module `CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions` 
 | 9 | See the Chinese mapping for the statutory conditions and boundaries of this article. | `article9Mediation_established`, `article9Mediation_gates`, `article9Mediation_characterization` |
 | 9 | See the Chinese mapping for the statutory conditions and boundaries of this article. | `article9Principles_established`, `article9Principles_gates`, `article9Principles_characterization` |
 | 9 | See the Chinese mapping for the statutory conditions and boundaries of this article. | `article9NoAgreement_established`, `article9NoAgreement_gates`, `article9NoAgreement_characterization` |
+| 9 | See the Chinese mapping for the statutory conditions and boundaries of this article. | `article9PoliceMediationAgreement_established`, `article9PoliceMediationAgreement_gates`, `article9PoliceMediationAgreement_characterization` |
 | 9 | See the Chinese mapping for the statutory conditions and boundaries of this article. | `article9Settlement_established`, `article9Settlement_gates`, `article9Settlement_characterization` |
 | 10 | See the Chinese mapping for the statutory conditions and boundaries of this article. | `article10Kinds_established`, `article10Kinds_gates`, `article10Kinds_characterization` |
 | 10 | See the Chinese mapping for the statutory conditions and boundaries of this article. | `article10Foreign_established`, `article10Foreign_gates`, `article10Foreign_characterization` |

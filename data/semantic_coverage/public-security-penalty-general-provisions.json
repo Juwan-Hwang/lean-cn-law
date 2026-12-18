@@ -322,5 +322,23 @@
     "article": "24",
     "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions",
     "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions.article24_characterization"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions.article9PoliceMediationAgreement_established"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions.article9PoliceMediationAgreement_gates"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions.article9PoliceMediationAgreement_characterization"
   }
 ]
