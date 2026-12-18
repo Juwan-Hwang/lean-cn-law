@@ -217,7 +217,11 @@ theorem article126Paragraph2_characterization (currentlyDetained : FactStatus) (
 theorem article127_established :
     article127.expected .established .established .established .established .established .established = ⟨.established, .negated, .negated, .negated⟩ ∧
     article127.expected .established .established .established .established .established .undetermined = ⟨.undetermined, .negated, .negated, .negated⟩ ∧
-    article127.expected .established .established .negated .established .established .established = ⟨.negated, .negated, .negated, .negated⟩ := by
+    article127.expected .established .established .negated .established .established .established = ⟨.negated, .negated, .negated, .negated⟩ ∧
+    article127.expected .established .established .established .established .negated .established = ⟨.negated, .negated, .negated, .negated⟩ ∧
+    article127.expected .established .established .established .established .undetermined .established = ⟨.undetermined, .negated, .negated, .negated⟩ ∧
+    article127.expected .established .established .established .negated .established .established = ⟨.negated, .negated, .negated, .negated⟩ ∧
+    article127.expected .established .established .established .undetermined .established .established = ⟨.undetermined, .negated, .negated, .negated⟩ := by
   decide
 
 theorem article127_gates :
