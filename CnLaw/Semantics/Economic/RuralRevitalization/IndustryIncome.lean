@@ -50,7 +50,7 @@ open CnLaw CnLaw.Organization
   ⟨{ source := ⟨⟨.registered "cn_05_060", "2021-04-29", 19, "2"⟩, "发展乡村产业应当符合国土空间规划和产业政策、环境保护的要求。"⟩
      methods := [.literal]
      conclusion := "发展乡村产业应当符合国土空间规划和产业政策、环境保护的要求。"
-     scopeNote := "只核第19条第2款：第一项为发展乡村产业的主体与符合国土空间规划、符合产业政策、符合环境保护的要求的合取，第二项为发展乡村产业的主体与符合国土空间规划的合取，第三项为发展乡村产业的主体与3项任一的合取，第四项为发展乡村产业的主体与符合环境保护的要求的合取；主体类别为独立入参门控，逐项仅切换该项的固定对照见门控定理。"
+     scopeNote := "只核第19条第2款：第一项为发展乡村产业的主体与符合国土空间规划、符合产业政策、符合环境保护的要求的合取，第二项为发展乡村产业的主体与符合国土空间规划的合取，第三项为发展乡村产业的主体与3项任一的合取，第四项为发展乡村产业的主体与符合环境保护的要求的合取；主体类别为独立入参门控，完整四元组刻画与主体、首项、中间项、末项及仅首项或仅末项成立的混合固定对照见刻画与门控定理。"
      externalFacts := ["主体是否为发展乡村产业的主体", "是否符合国土空间规划", "是否符合产业政策", "是否符合环境保护的要求"] },
    fun subject complySpatialPlanning complyIndustrialPolicy complyEnvironmentalProtection => ⟨(((subject.and complySpatialPlanning).and complyIndustrialPolicy).and complyEnvironmentalProtection), (subject.and complySpatialPlanning), (subject.and ((complySpatialPlanning.or complyIndustrialPolicy).or complyEnvironmentalProtection)), (subject.and complyEnvironmentalProtection)⟩⟩
 
@@ -71,11 +71,19 @@ theorem article19Paragraph2_gates :
     (article19Paragraph2.expected .established .negated .established .negated).first = .negated ∧ (article19Paragraph2.expected .established .negated .established .negated).third = .established ∧
     (article19Paragraph2.expected .established .established .established .negated).first = .negated ∧ (article19Paragraph2.expected .established .established .established .negated).third = .established ∧
     (article19Paragraph2.expected .established .established .established .undetermined).first = .undetermined ∧ (article19Paragraph2.expected .established .established .established .undetermined).third = .established ∧
-    (article19Paragraph2.expected .established .negated .negated .established).first = .negated ∧ (article19Paragraph2.expected .established .negated .negated .established).third = .established := by
+    (article19Paragraph2.expected .established .negated .negated .established).first = .negated ∧ (article19Paragraph2.expected .established .negated .negated .established).third = .established ∧
+    article19Paragraph2.expected .negated .established .established .established = ⟨.negated, .negated, .negated, .negated⟩ ∧
+    article19Paragraph2.expected .undetermined .established .established .established = ⟨.undetermined, .undetermined, .undetermined, .undetermined⟩ ∧
+    article19Paragraph2.expected .established .established .negated .established = ⟨.negated, .established, .established, .established⟩ ∧
+    article19Paragraph2.expected .established .established .established .negated = ⟨.negated, .established, .established, .negated⟩ ∧
+    article19Paragraph2.expected .established .negated .established .established = ⟨.negated, .negated, .established, .established⟩ ∧
+    article19Paragraph2.expected .established .established .established .undetermined = ⟨.undetermined, .established, .established, .undetermined⟩ ∧
+    article19Paragraph2.expected .established .established .negated .negated = ⟨.negated, .established, .established, .negated⟩ ∧
+    article19Paragraph2.expected .established .negated .negated .established = ⟨.negated, .negated, .established, .established⟩ := by
   decide
 
 theorem article19Paragraph2_characterization (subject : FactStatus) (complySpatialPlanning : FactStatus) (complyIndustrialPolicy : FactStatus) (complyEnvironmentalProtection : FactStatus) :
-    (article19Paragraph2.expected subject complySpatialPlanning complyIndustrialPolicy complyEnvironmentalProtection).first = (((subject.and complySpatialPlanning).and complyIndustrialPolicy).and complyEnvironmentalProtection) :=
+    article19Paragraph2.expected subject complySpatialPlanning complyIndustrialPolicy complyEnvironmentalProtection = ⟨(((subject.and complySpatialPlanning).and complyIndustrialPolicy).and complyEnvironmentalProtection), (subject.and complySpatialPlanning), (subject.and ((complySpatialPlanning.or complyIndustrialPolicy).or complyEnvironmentalProtection)), (subject.and complyEnvironmentalProtection)⟩ :=
   rfl
 
 
@@ -84,7 +92,7 @@ theorem article19Paragraph2_characterization (subject : FactStatus) (complySpati
   ⟨{ source := ⟨⟨.registered "cn_05_060", "2021-04-29", 20, "1"⟩, "各级人民政府应当完善扶持政策，加强指导服务，支持农民、返乡入乡人员在乡村创业创新，促进乡村产业发展和农民就业。"⟩
      methods := [.literal]
      conclusion := "各级人民政府应当完善扶持政策，加强指导服务，支持农民、返乡入乡人员在乡村创业创新，促进乡村产业发展和农民就业。"
-     scopeNote := "只核第20条第1款：第一项为各级人民政府与完善扶持政策、加强指导服务、支持农民、返乡入乡人员在乡村创业创新、促进乡村产业发展和农民就业的合取，第二项为各级人民政府与完善扶持政策的合取，第三项为各级人民政府与4项任一的合取，第四项为各级人民政府与促进乡村产业发展和农民就业的合取；主体类别为独立入参门控，逐项仅切换该项的固定对照见门控定理。"
+     scopeNote := "只核第20条第1款：第一项为各级人民政府与完善扶持政策、加强指导服务、支持农民、返乡入乡人员在乡村创业创新、促进乡村产业发展和农民就业的合取，第二项为各级人民政府与完善扶持政策的合取，第三项为各级人民政府与4项任一的合取，第四项为各级人民政府与促进乡村产业发展和农民就业的合取；主体类别为独立入参门控，完整四元组刻画与主体、首项、中间项、末项及仅首项或仅末项成立的混合固定对照见刻画与门控定理。"
      externalFacts := ["主体是否为各级人民政府", "是否完善扶持政策", "是否加强指导服务", "是否支持农民、返乡入乡人员在乡村创业创新", "是否促进乡村产业发展和农民就业"] },
    fun subject improveSupportPolicies strengthenGuidanceServices supportRuralEntrepreneurship promoteIndustryAndEmployment => ⟨((((subject.and improveSupportPolicies).and strengthenGuidanceServices).and supportRuralEntrepreneurship).and promoteIndustryAndEmployment), (subject.and improveSupportPolicies), (subject.and (((improveSupportPolicies.or strengthenGuidanceServices).or supportRuralEntrepreneurship).or promoteIndustryAndEmployment)), (subject.and promoteIndustryAndEmployment)⟩⟩
 
@@ -108,11 +116,19 @@ theorem article20Paragraph1_gates :
     (article20Paragraph1.expected .established .negated .negated .established .negated).first = .negated ∧ (article20Paragraph1.expected .established .negated .negated .established .negated).third = .established ∧
     (article20Paragraph1.expected .established .established .established .established .negated).first = .negated ∧ (article20Paragraph1.expected .established .established .established .established .negated).third = .established ∧
     (article20Paragraph1.expected .established .established .established .established .undetermined).first = .undetermined ∧ (article20Paragraph1.expected .established .established .established .established .undetermined).third = .established ∧
-    (article20Paragraph1.expected .established .negated .negated .negated .established).first = .negated ∧ (article20Paragraph1.expected .established .negated .negated .negated .established).third = .established := by
+    (article20Paragraph1.expected .established .negated .negated .negated .established).first = .negated ∧ (article20Paragraph1.expected .established .negated .negated .negated .established).third = .established ∧
+    article20Paragraph1.expected .negated .established .established .established .established = ⟨.negated, .negated, .negated, .negated⟩ ∧
+    article20Paragraph1.expected .undetermined .established .established .established .established = ⟨.undetermined, .undetermined, .undetermined, .undetermined⟩ ∧
+    article20Paragraph1.expected .established .established .negated .established .established = ⟨.negated, .established, .established, .established⟩ ∧
+    article20Paragraph1.expected .established .established .established .established .negated = ⟨.negated, .established, .established, .negated⟩ ∧
+    article20Paragraph1.expected .established .negated .established .established .established = ⟨.negated, .negated, .established, .established⟩ ∧
+    article20Paragraph1.expected .established .established .established .established .undetermined = ⟨.undetermined, .established, .established, .undetermined⟩ ∧
+    article20Paragraph1.expected .established .established .negated .negated .negated = ⟨.negated, .established, .established, .negated⟩ ∧
+    article20Paragraph1.expected .established .negated .negated .negated .established = ⟨.negated, .negated, .established, .established⟩ := by
   decide
 
 theorem article20Paragraph1_characterization (subject : FactStatus) (improveSupportPolicies : FactStatus) (strengthenGuidanceServices : FactStatus) (supportRuralEntrepreneurship : FactStatus) (promoteIndustryAndEmployment : FactStatus) :
-    (article20Paragraph1.expected subject improveSupportPolicies strengthenGuidanceServices supportRuralEntrepreneurship promoteIndustryAndEmployment).first = ((((subject.and improveSupportPolicies).and strengthenGuidanceServices).and supportRuralEntrepreneurship).and promoteIndustryAndEmployment) :=
+    article20Paragraph1.expected subject improveSupportPolicies strengthenGuidanceServices supportRuralEntrepreneurship promoteIndustryAndEmployment = ⟨((((subject.and improveSupportPolicies).and strengthenGuidanceServices).and supportRuralEntrepreneurship).and promoteIndustryAndEmployment), (subject.and improveSupportPolicies), (subject.and (((improveSupportPolicies.or strengthenGuidanceServices).or supportRuralEntrepreneurship).or promoteIndustryAndEmployment)), (subject.and promoteIndustryAndEmployment)⟩ :=
   rfl
 
 
@@ -121,7 +137,7 @@ theorem article20Paragraph1_characterization (subject : FactStatus) (improveSupp
   ⟨{ source := ⟨⟨.registered "cn_05_060", "2021-04-29", 21, "1"⟩, "各级人民政府应当建立健全有利于农民收入稳定增长的机制，鼓励支持农民拓宽增收渠道，促进农民增加收入。"⟩
      methods := [.literal]
      conclusion := "各级人民政府应当建立健全有利于农民收入稳定增长的机制，鼓励支持农民拓宽增收渠道，促进农民增加收入。"
-     scopeNote := "只核第21条第1款：第一项为各级人民政府与建立健全有利于农民收入稳定增长的机制、鼓励支持农民拓宽增收渠道、促进农民增加收入的合取，第二项为各级人民政府与建立健全有利于农民收入稳定增长的机制的合取，第三项为各级人民政府与3项任一的合取，第四项为各级人民政府与促进农民增加收入的合取；主体类别为独立入参门控，逐项仅切换该项的固定对照见门控定理。"
+     scopeNote := "只核第21条第1款：第一项为各级人民政府与建立健全有利于农民收入稳定增长的机制、鼓励支持农民拓宽增收渠道、促进农民增加收入的合取，第二项为各级人民政府与建立健全有利于农民收入稳定增长的机制的合取，第三项为各级人民政府与3项任一的合取，第四项为各级人民政府与促进农民增加收入的合取；主体类别为独立入参门控，完整四元组刻画与主体、首项、中间项、末项及仅首项或仅末项成立的混合固定对照见刻画与门控定理。"
      externalFacts := ["主体是否为各级人民政府", "是否建立健全有利于农民收入稳定增长的机制", "是否鼓励支持农民拓宽增收渠道", "是否促进农民增加收入"] },
    fun subject buildIncomeGrowthMechanism encourageIncomeChannels promoteFarmerIncomeIncrease => ⟨(((subject.and buildIncomeGrowthMechanism).and encourageIncomeChannels).and promoteFarmerIncomeIncrease), (subject.and buildIncomeGrowthMechanism), (subject.and ((buildIncomeGrowthMechanism.or encourageIncomeChannels).or promoteFarmerIncomeIncrease)), (subject.and promoteFarmerIncomeIncrease)⟩⟩
 
@@ -142,11 +158,19 @@ theorem article21Paragraph1_gates :
     (article21Paragraph1.expected .established .negated .established .negated).first = .negated ∧ (article21Paragraph1.expected .established .negated .established .negated).third = .established ∧
     (article21Paragraph1.expected .established .established .established .negated).first = .negated ∧ (article21Paragraph1.expected .established .established .established .negated).third = .established ∧
     (article21Paragraph1.expected .established .established .established .undetermined).first = .undetermined ∧ (article21Paragraph1.expected .established .established .established .undetermined).third = .established ∧
-    (article21Paragraph1.expected .established .negated .negated .established).first = .negated ∧ (article21Paragraph1.expected .established .negated .negated .established).third = .established := by
+    (article21Paragraph1.expected .established .negated .negated .established).first = .negated ∧ (article21Paragraph1.expected .established .negated .negated .established).third = .established ∧
+    article21Paragraph1.expected .negated .established .established .established = ⟨.negated, .negated, .negated, .negated⟩ ∧
+    article21Paragraph1.expected .undetermined .established .established .established = ⟨.undetermined, .undetermined, .undetermined, .undetermined⟩ ∧
+    article21Paragraph1.expected .established .established .negated .established = ⟨.negated, .established, .established, .established⟩ ∧
+    article21Paragraph1.expected .established .established .established .negated = ⟨.negated, .established, .established, .negated⟩ ∧
+    article21Paragraph1.expected .established .negated .established .established = ⟨.negated, .negated, .established, .established⟩ ∧
+    article21Paragraph1.expected .established .established .established .undetermined = ⟨.undetermined, .established, .established, .undetermined⟩ ∧
+    article21Paragraph1.expected .established .established .negated .negated = ⟨.negated, .established, .established, .negated⟩ ∧
+    article21Paragraph1.expected .established .negated .negated .established = ⟨.negated, .negated, .established, .established⟩ := by
   decide
 
 theorem article21Paragraph1_characterization (subject : FactStatus) (buildIncomeGrowthMechanism : FactStatus) (encourageIncomeChannels : FactStatus) (promoteFarmerIncomeIncrease : FactStatus) :
-    (article21Paragraph1.expected subject buildIncomeGrowthMechanism encourageIncomeChannels promoteFarmerIncomeIncrease).first = (((subject.and buildIncomeGrowthMechanism).and encourageIncomeChannels).and promoteFarmerIncomeIncrease) :=
+    article21Paragraph1.expected subject buildIncomeGrowthMechanism encourageIncomeChannels promoteFarmerIncomeIncrease = ⟨(((subject.and buildIncomeGrowthMechanism).and encourageIncomeChannels).and promoteFarmerIncomeIncrease), (subject.and buildIncomeGrowthMechanism), (subject.and ((buildIncomeGrowthMechanism.or encourageIncomeChannels).or promoteFarmerIncomeIncrease)), (subject.and promoteFarmerIncomeIncrease)⟩ :=
   rfl
 
 
@@ -155,7 +179,7 @@ theorem article21Paragraph1_characterization (subject : FactStatus) (buildIncome
   ⟨{ source := ⟨⟨.registered "cn_05_060", "2021-04-29", 21, "3"⟩, "国家支持农民专业合作社、家庭农场和涉农企业、电子商务企业、农业专业化社会化服务组织等以多种方式与农民建立紧密型利益联结机制，让农民共享全产业链增值收益。"⟩
      methods := [.literal]
      conclusion := "国家支持农民专业合作社、家庭农场和涉农企业、电子商务企业、农业专业化社会化服务组织等以多种方式与农民建立紧密型利益联结机制，让农民共享全产业链增值收益。"
-     scopeNote := "只核第21条第3款：第一项为国家与支持农民专业合作社、家庭农场和涉农企业、电子商务企业、农业专业化社会化服务组织等以多种方式与农民建立紧密型利益联结机制、让农民共享全产业链增值收益的合取，第二项为国家与支持农民专业合作社、家庭农场和涉农企业、电子商务企业、农业专业化社会化服务组织等以多种方式与农民建立紧密型利益联结机制的合取，第三项为国家与2项任一的合取，第四项为国家与让农民共享全产业链增值收益的合取；等主体列举不穷尽，主体类别为独立入参门控，逐项仅切换该项的固定对照见门控定理。"
+     scopeNote := "只核第21条第3款：第一项为国家与支持农民专业合作社、家庭农场和涉农企业、电子商务企业、农业专业化社会化服务组织等以多种方式与农民建立紧密型利益联结机制、让农民共享全产业链增值收益的合取，第二项为国家与支持农民专业合作社、家庭农场和涉农企业、电子商务企业、农业专业化社会化服务组织等以多种方式与农民建立紧密型利益联结机制的合取，第三项为国家与2项任一的合取，第四项为国家与让农民共享全产业链增值收益的合取；等主体列举不穷尽，主体类别为独立入参门控，完整四元组刻画与主体、首项、中间项、末项及仅首项或仅末项成立的混合固定对照见刻画与门控定理。"
      externalFacts := ["主体是否为国家", "是否支持农民专业合作社、家庭农场和涉农企业、电子商务企业、农业专业化社会化服务组织等以多种方式与农民建立紧密型利益联结机制", "是否让农民共享全产业链增值收益"] },
    fun subject supportInterestLinkage shareValueAddedGains => ⟨((subject.and supportInterestLinkage).and shareValueAddedGains), (subject.and supportInterestLinkage), (subject.and (supportInterestLinkage.or shareValueAddedGains)), (subject.and shareValueAddedGains)⟩⟩
 
@@ -173,11 +197,16 @@ theorem article21Paragraph3_gates :
     (article21Paragraph3.expected .established .established .negated).first = .negated ∧ (article21Paragraph3.expected .established .established .negated).third = .established ∧
     (article21Paragraph3.expected .established .established .negated).first = .negated ∧ (article21Paragraph3.expected .established .established .negated).third = .established ∧
     (article21Paragraph3.expected .established .established .undetermined).first = .undetermined ∧ (article21Paragraph3.expected .established .established .undetermined).third = .established ∧
-    (article21Paragraph3.expected .established .negated .established).first = .negated ∧ (article21Paragraph3.expected .established .negated .established).third = .established := by
+    (article21Paragraph3.expected .established .negated .established).first = .negated ∧ (article21Paragraph3.expected .established .negated .established).third = .established ∧
+    article21Paragraph3.expected .negated .established .established = ⟨.negated, .negated, .negated, .negated⟩ ∧
+    article21Paragraph3.expected .undetermined .established .established = ⟨.undetermined, .undetermined, .undetermined, .undetermined⟩ ∧
+    article21Paragraph3.expected .established .established .negated = ⟨.negated, .established, .established, .negated⟩ ∧
+    article21Paragraph3.expected .established .negated .established = ⟨.negated, .negated, .established, .established⟩ ∧
+    article21Paragraph3.expected .established .established .undetermined = ⟨.undetermined, .established, .established, .undetermined⟩ := by
   decide
 
 theorem article21Paragraph3_characterization (subject : FactStatus) (supportInterestLinkage : FactStatus) (shareValueAddedGains : FactStatus) :
-    (article21Paragraph3.expected subject supportInterestLinkage shareValueAddedGains).first = ((subject.and supportInterestLinkage).and shareValueAddedGains) :=
+    article21Paragraph3.expected subject supportInterestLinkage shareValueAddedGains = ⟨((subject.and supportInterestLinkage).and shareValueAddedGains), (subject.and supportInterestLinkage), (subject.and (supportInterestLinkage.or shareValueAddedGains)), (subject.and shareValueAddedGains)⟩ :=
   rfl
 
 
@@ -186,7 +215,7 @@ theorem article21Paragraph3_characterization (subject : FactStatus) (supportInte
   ⟨{ source := ⟨⟨.registered "cn_05_060", "2021-04-29", 22, "1"⟩, "各级人民政府应当加强国有农（林、牧、渔）场规划建设，推进国有农（林、牧、渔）场现代农业发展，鼓励国有农（林、牧、渔）场在农业农村现代化建设中发挥示范引领作用。"⟩
      methods := [.literal]
      conclusion := "各级人民政府应当加强国有农（林、牧、渔）场规划建设，推进国有农（林、牧、渔）场现代农业发展，鼓励国有农（林、牧、渔）场在农业农村现代化建设中发挥示范引领作用。"
-     scopeNote := "只核第22条第1款：第一项为各级人民政府与加强国有农（林、牧、渔）场规划建设、推进国有农（林、牧、渔）场现代农业发展、鼓励国有农（林、牧、渔）场在农业农村现代化建设中发挥示范引领作用的合取，第二项为各级人民政府与加强国有农（林、牧、渔）场规划建设的合取，第三项为各级人民政府与3项任一的合取，第四项为各级人民政府与鼓励国有农（林、牧、渔）场在农业农村现代化建设中发挥示范引领作用的合取；主体类别为独立入参门控，逐项仅切换该项的固定对照见门控定理。"
+     scopeNote := "只核第22条第1款：第一项为各级人民政府与加强国有农（林、牧、渔）场规划建设、推进国有农（林、牧、渔）场现代农业发展、鼓励国有农（林、牧、渔）场在农业农村现代化建设中发挥示范引领作用的合取，第二项为各级人民政府与加强国有农（林、牧、渔）场规划建设的合取，第三项为各级人民政府与3项任一的合取，第四项为各级人民政府与鼓励国有农（林、牧、渔）场在农业农村现代化建设中发挥示范引领作用的合取；主体类别为独立入参门控，完整四元组刻画与主体、首项、中间项、末项及仅首项或仅末项成立的混合固定对照见刻画与门控定理。"
      externalFacts := ["主体是否为各级人民政府", "是否加强国有农（林、牧、渔）场规划建设", "是否推进国有农（林、牧、渔）场现代农业发展", "是否鼓励国有农（林、牧、渔）场在农业农村现代化建设中发挥示范引领作用"] },
    fun subject strengthenStateFarmPlanning promoteStateFarmModernAgriculture encourageStateFarmDemonstration => ⟨(((subject.and strengthenStateFarmPlanning).and promoteStateFarmModernAgriculture).and encourageStateFarmDemonstration), (subject.and strengthenStateFarmPlanning), (subject.and ((strengthenStateFarmPlanning.or promoteStateFarmModernAgriculture).or encourageStateFarmDemonstration)), (subject.and encourageStateFarmDemonstration)⟩⟩
 
@@ -207,11 +236,19 @@ theorem article22Paragraph1_gates :
     (article22Paragraph1.expected .established .negated .established .negated).first = .negated ∧ (article22Paragraph1.expected .established .negated .established .negated).third = .established ∧
     (article22Paragraph1.expected .established .established .established .negated).first = .negated ∧ (article22Paragraph1.expected .established .established .established .negated).third = .established ∧
     (article22Paragraph1.expected .established .established .established .undetermined).first = .undetermined ∧ (article22Paragraph1.expected .established .established .established .undetermined).third = .established ∧
-    (article22Paragraph1.expected .established .negated .negated .established).first = .negated ∧ (article22Paragraph1.expected .established .negated .negated .established).third = .established := by
+    (article22Paragraph1.expected .established .negated .negated .established).first = .negated ∧ (article22Paragraph1.expected .established .negated .negated .established).third = .established ∧
+    article22Paragraph1.expected .negated .established .established .established = ⟨.negated, .negated, .negated, .negated⟩ ∧
+    article22Paragraph1.expected .undetermined .established .established .established = ⟨.undetermined, .undetermined, .undetermined, .undetermined⟩ ∧
+    article22Paragraph1.expected .established .established .negated .established = ⟨.negated, .established, .established, .established⟩ ∧
+    article22Paragraph1.expected .established .established .established .negated = ⟨.negated, .established, .established, .negated⟩ ∧
+    article22Paragraph1.expected .established .negated .established .established = ⟨.negated, .negated, .established, .established⟩ ∧
+    article22Paragraph1.expected .established .established .established .undetermined = ⟨.undetermined, .established, .established, .undetermined⟩ ∧
+    article22Paragraph1.expected .established .established .negated .negated = ⟨.negated, .established, .established, .negated⟩ ∧
+    article22Paragraph1.expected .established .negated .negated .established = ⟨.negated, .negated, .established, .established⟩ := by
   decide
 
 theorem article22Paragraph1_characterization (subject : FactStatus) (strengthenStateFarmPlanning : FactStatus) (promoteStateFarmModernAgriculture : FactStatus) (encourageStateFarmDemonstration : FactStatus) :
-    (article22Paragraph1.expected subject strengthenStateFarmPlanning promoteStateFarmModernAgriculture encourageStateFarmDemonstration).first = (((subject.and strengthenStateFarmPlanning).and promoteStateFarmModernAgriculture).and encourageStateFarmDemonstration) :=
+    article22Paragraph1.expected subject strengthenStateFarmPlanning promoteStateFarmModernAgriculture encourageStateFarmDemonstration = ⟨(((subject.and strengthenStateFarmPlanning).and promoteStateFarmModernAgriculture).and encourageStateFarmDemonstration), (subject.and strengthenStateFarmPlanning), (subject.and ((strengthenStateFarmPlanning.or promoteStateFarmModernAgriculture).or encourageStateFarmDemonstration)), (subject.and encourageStateFarmDemonstration)⟩ :=
   rfl
 
 
@@ -220,7 +257,7 @@ theorem article22Paragraph1_characterization (subject : FactStatus) (strengthenS
   ⟨{ source := ⟨⟨.registered "cn_05_060", "2021-04-29", 23, "1"⟩, "各级人民政府应当深化供销合作社综合改革，鼓励供销合作社加强与农民利益联结，完善市场运作机制，强化为农服务功能，发挥其为农服务综合性合作经济组织的作用。"⟩
      methods := [.literal]
      conclusion := "各级人民政府应当深化供销合作社综合改革，鼓励供销合作社加强与农民利益联结，完善市场运作机制，强化为农服务功能，发挥其为农服务综合性合作经济组织的作用。"
-     scopeNote := "只核第23条第1款：第一项为各级人民政府与深化供销合作社综合改革、鼓励供销合作社加强与农民利益联结、完善市场运作机制、强化为农服务功能、发挥其为农服务综合性合作经济组织的作用的合取，第二项为各级人民政府与深化供销合作社综合改革的合取，第三项为各级人民政府与5项任一的合取，第四项为各级人民政府与发挥其为农服务综合性合作经济组织的作用的合取；主体类别为独立入参门控，逐项仅切换该项的固定对照见门控定理。"
+     scopeNote := "只核第23条第1款：第一项为各级人民政府与深化供销合作社综合改革、鼓励供销合作社加强与农民利益联结、完善市场运作机制、强化为农服务功能、发挥其为农服务综合性合作经济组织的作用的合取，第二项为各级人民政府与深化供销合作社综合改革的合取，第三项为各级人民政府与5项任一的合取，第四项为各级人民政府与发挥其为农服务综合性合作经济组织的作用的合取；主体类别为独立入参门控，完整四元组刻画与主体、首项、中间项、末项及仅首项或仅末项成立的混合固定对照见刻画与门控定理。"
      externalFacts := ["主体是否为各级人民政府", "是否深化供销合作社综合改革", "是否鼓励供销合作社加强与农民利益联结", "是否完善市场运作机制", "是否强化为农服务功能", "是否发挥其为农服务综合性合作经济组织的作用"] },
    fun subject deepenSupplyMarketingReform encourageCooperativeFarmerLinkage improveMarketOperationMechanism strengthenFarmerServiceFunction exertCooperativeRole => ⟨(((((subject.and deepenSupplyMarketingReform).and encourageCooperativeFarmerLinkage).and improveMarketOperationMechanism).and strengthenFarmerServiceFunction).and exertCooperativeRole), (subject.and deepenSupplyMarketingReform), (subject.and ((((deepenSupplyMarketingReform.or encourageCooperativeFarmerLinkage).or improveMarketOperationMechanism).or strengthenFarmerServiceFunction).or exertCooperativeRole)), (subject.and exertCooperativeRole)⟩⟩
 
@@ -247,11 +284,19 @@ theorem article23Paragraph1_gates :
     (article23Paragraph1.expected .established .negated .negated .negated .established .negated).first = .negated ∧ (article23Paragraph1.expected .established .negated .negated .negated .established .negated).third = .established ∧
     (article23Paragraph1.expected .established .established .established .established .established .negated).first = .negated ∧ (article23Paragraph1.expected .established .established .established .established .established .negated).third = .established ∧
     (article23Paragraph1.expected .established .established .established .established .established .undetermined).first = .undetermined ∧ (article23Paragraph1.expected .established .established .established .established .established .undetermined).third = .established ∧
-    (article23Paragraph1.expected .established .negated .negated .negated .negated .established).first = .negated ∧ (article23Paragraph1.expected .established .negated .negated .negated .negated .established).third = .established := by
+    (article23Paragraph1.expected .established .negated .negated .negated .negated .established).first = .negated ∧ (article23Paragraph1.expected .established .negated .negated .negated .negated .established).third = .established ∧
+    article23Paragraph1.expected .negated .established .established .established .established .established = ⟨.negated, .negated, .negated, .negated⟩ ∧
+    article23Paragraph1.expected .undetermined .established .established .established .established .established = ⟨.undetermined, .undetermined, .undetermined, .undetermined⟩ ∧
+    article23Paragraph1.expected .established .established .negated .established .established .established = ⟨.negated, .established, .established, .established⟩ ∧
+    article23Paragraph1.expected .established .established .established .established .established .negated = ⟨.negated, .established, .established, .negated⟩ ∧
+    article23Paragraph1.expected .established .negated .established .established .established .established = ⟨.negated, .negated, .established, .established⟩ ∧
+    article23Paragraph1.expected .established .established .established .established .established .undetermined = ⟨.undetermined, .established, .established, .undetermined⟩ ∧
+    article23Paragraph1.expected .established .established .negated .negated .negated .negated = ⟨.negated, .established, .established, .negated⟩ ∧
+    article23Paragraph1.expected .established .negated .negated .negated .negated .established = ⟨.negated, .negated, .established, .established⟩ := by
   decide
 
 theorem article23Paragraph1_characterization (subject : FactStatus) (deepenSupplyMarketingReform : FactStatus) (encourageCooperativeFarmerLinkage : FactStatus) (improveMarketOperationMechanism : FactStatus) (strengthenFarmerServiceFunction : FactStatus) (exertCooperativeRole : FactStatus) :
-    (article23Paragraph1.expected subject deepenSupplyMarketingReform encourageCooperativeFarmerLinkage improveMarketOperationMechanism strengthenFarmerServiceFunction exertCooperativeRole).first = (((((subject.and deepenSupplyMarketingReform).and encourageCooperativeFarmerLinkage).and improveMarketOperationMechanism).and strengthenFarmerServiceFunction).and exertCooperativeRole) :=
+    article23Paragraph1.expected subject deepenSupplyMarketingReform encourageCooperativeFarmerLinkage improveMarketOperationMechanism strengthenFarmerServiceFunction exertCooperativeRole = ⟨(((((subject.and deepenSupplyMarketingReform).and encourageCooperativeFarmerLinkage).and improveMarketOperationMechanism).and strengthenFarmerServiceFunction).and exertCooperativeRole), (subject.and deepenSupplyMarketingReform), (subject.and ((((deepenSupplyMarketingReform.or encourageCooperativeFarmerLinkage).or improveMarketOperationMechanism).or strengthenFarmerServiceFunction).or exertCooperativeRole)), (subject.and exertCooperativeRole)⟩ :=
   rfl
 
 
