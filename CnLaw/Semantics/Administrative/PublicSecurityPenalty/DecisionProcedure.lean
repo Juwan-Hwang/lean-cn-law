@@ -108,7 +108,9 @@ theorem article112Paragraph1_characterization (beforeDecision : FactStatus) :
 
 theorem article112Paragraph2_established :
     article112Paragraph2.expected .established .established .undetermined = ⟨.established, .established, .established, .undetermined⟩ ∧
-    article112Paragraph2.expected .established .negated .negated = ⟨.established, .established, .negated, .negated⟩ := by
+    article112Paragraph2.expected .established .negated .negated = ⟨.established, .established, .negated, .negated⟩ ∧
+    article112Paragraph2.expected .established .established .established = ⟨.established, .established, .established, .established⟩ ∧
+    article112Paragraph2.expected .established .established .negated = ⟨.established, .established, .established, .negated⟩ := by
   decide
 
 theorem article112Paragraph2_gates :
