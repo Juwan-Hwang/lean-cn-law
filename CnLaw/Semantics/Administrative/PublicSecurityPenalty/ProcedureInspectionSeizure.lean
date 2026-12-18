@@ -175,8 +175,8 @@ theorem article104_characterization (inspectionConducted : FactStatus) (checkedP
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus → ProcedureOutcome) :=
   ⟨{ source := ⟨⟨.registered "cn_04_046", "2026-01-01", 105, "1"⟩, "公安机关办理治安案件，对与案件有关的需要作为证据的物品，可以扣押；对被侵害人或者善意第三人合法占有的财产，不得扣押，应当予以登记，但是对其中与案件有关的必须鉴定的物品，可以扣押，鉴定后应当立即解除。对与案件无关的物品，不得扣押。"⟩
      methods := [.literal]
-     conclusion := "公安机关办理治安案件，对与案件有关的需要作为证据的物品，可以扣押；对被侵害人或者善意第三人合法占有的财产，不得扣押，应当予以登记，但是对其中与案件有关的必须鉴定的物品，可以扣押，鉴定后应当立即解除；对与案件无关的物品，不得扣押。"
-     scopeNote := "只核第105条第1款四项处置：与案件有关需要作为证据的物品可以扣押，被侵害人合法占有与善意第三人合法占有逐项独立入参、任一确立原则上不得扣押并应当登记；其中与案件有关必须鉴定的物品为例外、可以扣押且鉴定后应当立即解除，例外未定时不得扣押与登记两项均未定、不塌陷为否定；与案件无关物品不得扣押为独立禁止。必须鉴定物品登记义务是否仍存待法学复核。"
+     conclusion := "公安机关办理治安案件，对与案件有关的需要作为证据的物品，可以扣押；对被侵害人或者善意第三人合法占有的财产，不得扣押，应当予以登记，但是对其中与案件有关的必须鉴定的物品，可以扣押；对与案件无关的物品，不得扣押。鉴定后立即解除另行核验。"
+     scopeNote := "只核第105条第1款四项处置：与案件有关需要作为证据的物品可以扣押，被侵害人合法占有与善意第三人合法占有逐项独立入参、任一确立原则上不得扣押并应当登记；其中与案件有关必须鉴定的物品为例外、可以扣押，例外未定时不得扣押与登记两项均未定、不塌陷为否定；本模型四项输出不含鉴定后解除义务，鉴定后应当立即解除另由鉴定解除模型以实际扣押与鉴定完成为入参核验；与案件无关物品不得扣押为独立禁止。必须鉴定物品登记义务是否仍存待法学复核。"
      externalFacts := ["物品是否与案件有关且需要作为证据", "财产是否由被侵害人合法占有", "财产是否由善意第三人合法占有", "物品是否属于其中与案件有关必须鉴定的物品", "物品是否与案件无关"] },
    fun relatedEvidenceItem victimLawfulPossession goodFaithThirdLawfulPossession mustAppraiseRelatedItem unrelatedItem => ⟨((relatedEvidenceItem.and (victimLawfulPossession.or goodFaithThirdLawfulPossession).not).or mustAppraiseRelatedItem), ((victimLawfulPossession.or goodFaithThirdLawfulPossession).and mustAppraiseRelatedItem.not), ((victimLawfulPossession.or goodFaithThirdLawfulPossession).and mustAppraiseRelatedItem.not), unrelatedItem⟩⟩
 
@@ -197,6 +197,30 @@ theorem article105Paragraph1_characterization (relatedEvidenceItem : FactStatus)
     (article105Paragraph1.expected relatedEvidenceItem victimLawfulPossession goodFaithThirdLawfulPossession mustAppraiseRelatedItem unrelatedItem).third = ((victimLawfulPossession.or goodFaithThirdLawfulPossession).and mustAppraiseRelatedItem.not) ∧
     (article105Paragraph1.expected relatedEvidenceItem victimLawfulPossession goodFaithThirdLawfulPossession mustAppraiseRelatedItem unrelatedItem).fourth = unrelatedItem :=
   ⟨rfl, rfl, rfl, rfl⟩
+
+@[legal_model] def article105Paragraph1AppraisalRelease :
+    LegalModel (FactStatus → FactStatus → FactStatus → ProcedureOutcome) :=
+  ⟨{ source := ⟨⟨.registered "cn_04_046", "2026-01-01", 105, "1"⟩, "但是对其中与案件有关的必须鉴定的物品，可以扣押，鉴定后应当立即解除。"⟩
+     methods := [.literal]
+     conclusion := "其中与案件有关必须鉴定的物品已经扣押、鉴定完成的，应当立即解除扣押。"
+     scopeNote := "只核第105条第1款鉴定后立即解除一项：物品属于其中与案件有关必须鉴定的物品、已经实际扣押、鉴定已经完成逐项独立入参、须同时确立；鉴定仍在进行时解除义务否定，鉴定完成未核时解除义务未定。第三款负责人认为不应当扣押的解除为不同触发、另行建模，不替代本项。立即的时限认定待法学复核。"
+     externalFacts := ["物品是否属于其中与案件有关必须鉴定的物品", "物品是否已经实际扣押", "鉴定是否已经完成"] },
+   fun mustAppraiseRelatedItem actuallySeized appraisalCompleted => ⟨((mustAppraiseRelatedItem.and actuallySeized).and appraisalCompleted), .negated, .negated, .negated⟩⟩
+
+theorem article105Paragraph1AppraisalRelease_established :
+    article105Paragraph1AppraisalRelease.expected .established .established .established = ⟨.established, .negated, .negated, .negated⟩ ∧
+    article105Paragraph1AppraisalRelease.expected .established .established .negated = ⟨.negated, .negated, .negated, .negated⟩ := by
+  decide
+
+theorem article105Paragraph1AppraisalRelease_gates :
+    (article105Paragraph1AppraisalRelease.expected .established .established .undetermined).first = .undetermined ∧
+    (article105Paragraph1AppraisalRelease.expected .established .negated .established).first = .negated ∧
+    (article105Paragraph1AppraisalRelease.expected .negated .established .established).first = .negated := by
+  decide
+
+theorem article105Paragraph1AppraisalRelease_characterization (mustAppraiseRelatedItem : FactStatus) (actuallySeized : FactStatus) (appraisalCompleted : FactStatus) :
+    (article105Paragraph1AppraisalRelease.expected mustAppraiseRelatedItem actuallySeized appraisalCompleted).first = ((mustAppraiseRelatedItem.and actuallySeized).and appraisalCompleted) :=
+  rfl
 
 @[legal_model] def article105Paragraph2 :
     LegalModel (FactStatus → ProcedureOutcome) :=

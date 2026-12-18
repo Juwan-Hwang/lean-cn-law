@@ -214,5 +214,23 @@
     "article": "107",
     "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ProcedureInspectionSeizure",
     "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ProcedureInspectionSeizure.article107Paragraph2_characterization"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "105",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ProcedureInspectionSeizure",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ProcedureInspectionSeizure.article105Paragraph1AppraisalRelease_established"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "105",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ProcedureInspectionSeizure",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ProcedureInspectionSeizure.article105Paragraph1AppraisalRelease_gates"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "105",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ProcedureInspectionSeizure",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.ProcedureInspectionSeizure.article105Paragraph1AppraisalRelease_characterization"
   }
 ]

@@ -11,7 +11,8 @@
 | 103 | 对场所进行检查的，经县级以上人民政府公安机关负责人批准，使用检查证检查；对确有必要立即进行检查的，人民警察经出示人民警察证，可以当场检查，并应当全程同步录音录像；检查公民住所应当出示县级以上人民政府公安机关开具的检查证。 | `article103Paragraph2_established`, `article103Paragraph2_gates`, `article103Paragraph2_characterization` |
 | 103 | 检查妇女的身体，应当由女性工作人员或者医师进行。 | `article103Paragraph3_established`, `article103Paragraph3_gates`, `article103Paragraph3_characterization` |
 | 104 | 检查的情况应当制作检查笔录，由检查人、被检查人和见证人签名、盖章或者按指印；被检查人不在场或者被检查人、见证人拒绝签名的，人民警察应当在笔录上注明。 | `article104_established`, `article104_gates`, `article104_characterization` |
-| 105 | 公安机关办理治安案件，对与案件有关的需要作为证据的物品，可以扣押；对被侵害人或者善意第三人合法占有的财产，不得扣押，应当予以登记，但是对其中与案件有关的必须鉴定的物品，可以扣押，鉴定后应当立即解除；对与案件无关的物品，不得扣押。 | `article105Paragraph1_established`, `article105Paragraph1_gates`, `article105Paragraph1_characterization` |
+| 105 | 公安机关办理治安案件，对与案件有关的需要作为证据的物品，可以扣押；对被侵害人或者善意第三人合法占有的财产，不得扣押，应当予以登记，但是对其中与案件有关的必须鉴定的物品，可以扣押，鉴定后立即解除另行核验；对与案件无关的物品，不得扣押。 | `article105Paragraph1_established`, `article105Paragraph1_gates`, `article105Paragraph1_characterization` |
+| 105 | 其中与案件有关必须鉴定的物品已经扣押、鉴定完成的，应当立即解除扣押；鉴定仍在进行时不触发，鉴定完成未核时未定。 | `article105Paragraph1AppraisalRelease_established`, `article105Paragraph1AppraisalRelease_gates`, `article105Paragraph1AppraisalRelease_characterization` |
 | 105 | 对扣押的物品，应当会同在场见证人和被扣押物品持有人查点清楚，当场开列清单一式二份，由调查人员、见证人和持有人签名或者盖章，一份交给持有人，另一份附卷备查。 | `article105Paragraph2_established`, `article105Paragraph2_gates`, `article105Paragraph2_characterization` |
 | 105 | 实施扣押前应当报经公安机关负责人批准；因情况紧急或者物品价值不大，当场实施扣押的，人民警察应当及时向其所属公安机关负责人报告，并补办批准手续；公安机关负责人认为不应当扣押的，应当立即解除；当场实施扣押的，应当全程同步录音录像。 | `article105Paragraph3_established`, `article105Paragraph3_gates`, `article105Paragraph3_characterization` |
 | 105 | 对扣押的物品，应当妥善保管，不得挪作他用；对不宜长期保存的物品，按照有关规定处理；经查明与案件无关或者经核实属于被侵害人或者他人合法财产的，应当登记后立即退还；满六个月无人对该财产主张权利或者无法查清权利人的，应当公开拍卖或者按照国家有关规定处理，所得款项上缴国库。 | `article105Paragraph4_established`, `article105Paragraph4_gates`, `article105Paragraph4_characterization` |
