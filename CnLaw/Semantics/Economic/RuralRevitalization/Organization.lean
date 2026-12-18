@@ -58,7 +58,7 @@ open CnLaw CnLaw.Organization
   ⟨{ source := ⟨⟨.registered "cn_05_060", "2021-04-29", 41, "1"⟩, "建立健全党委领导、政府负责、民主协商、社会协同、公众参与、法治保障、科技支撑的现代乡村社会治理体制和自治、法治、德治相结合的乡村社会治理体系，建设充满活力、和谐有序的善治乡村。"⟩
      methods := [.literal]
      conclusion := "建立健全党委领导、政府负责、民主协商、社会协同、公众参与、法治保障、科技支撑的现代乡村社会治理体制和自治、法治、德治相结合的乡村社会治理体系，建设充满活力、和谐有序的善治乡村。"
-     scopeNote := "只核第41条第1款：第一项为国家与建立健全党委领导、政府负责、民主协商、社会协同、公众参与、法治保障、科技支撑的现代乡村社会治理体制、建立健全自治、法治、德治相结合的乡村社会治理体系、建设充满活力、和谐有序的善治乡村的合取，第二项为国家与建立健全党委领导、政府负责、民主协商、社会协同、公众参与、法治保障、科技支撑的现代乡村社会治理体制的合取，第三项为国家与3项任一的合取，第四项为国家与建设充满活力、和谐有序的善治乡村的合取；镜像规范层引文自「建立健全」起、主体「国家」取自该规范节点主体字段，引文未补造主语；主体类别为独立入参门控，逐项仅切换该项与仅该项成立的固定对照见门控定理。"
+     scopeNote := "只核第41条第1款：第一项为国家与建立健全党委领导、政府负责、民主协商、社会协同、公众参与、法治保障、科技支撑的现代乡村社会治理体制、建立健全自治、法治、德治相结合的乡村社会治理体系、建设充满活力、和谐有序的善治乡村的合取，第二项为国家与建立健全党委领导、政府负责、民主协商、社会协同、公众参与、法治保障、科技支撑的现代乡村社会治理体制的合取，第三项为国家与3项任一的合取，第四项为国家与建设充满活力、和谐有序的善治乡村的合取；镜像规范层引文自「建立健全」起、主体「国家」取自该规范节点主体字段，引文未补造主语；主体类别为独立入参门控，完整四元组刻画与主体、首项、中间项、末项及仅首项或仅末项成立的混合固定对照见刻画与门控定理。"
      externalFacts := ["主体是否为国家", "是否建立健全党委领导、政府负责、民主协商、社会协同、公众参与、法治保障、科技支撑的现代乡村社会治理体制", "是否建立健全自治、法治、德治相结合的乡村社会治理体系", "是否建设充满活力、和谐有序的善治乡村"] },
    fun subject establishModernRuralGovernanceSystem establishRuralGovernanceSystem buildWellGovernedCountryside => ⟨(((subject.and establishModernRuralGovernanceSystem).and establishRuralGovernanceSystem).and buildWellGovernedCountryside), (subject.and establishModernRuralGovernanceSystem), (subject.and ((establishModernRuralGovernanceSystem.or establishRuralGovernanceSystem).or buildWellGovernedCountryside)), (subject.and buildWellGovernedCountryside)⟩⟩
 
@@ -97,12 +97,19 @@ theorem article41Paragraph1_gates :
     (article41Paragraph1.expected .established .established .established .undetermined).fourth = .undetermined ∧
     (article41Paragraph1.expected .established .negated .negated .established).first = .negated ∧
     (article41Paragraph1.expected .established .negated .negated .established).third = .established ∧
-    (article41Paragraph1.expected .established .negated .negated .established).fourth = .established := by
+    (article41Paragraph1.expected .established .negated .negated .established).fourth = .established ∧
+    article41Paragraph1.expected .negated .established .established .established = ⟨.negated, .negated, .negated, .negated⟩ ∧
+    article41Paragraph1.expected .undetermined .established .established .established = ⟨.undetermined, .undetermined, .undetermined, .undetermined⟩ ∧
+    article41Paragraph1.expected .established .established .negated .established = ⟨.negated, .established, .established, .established⟩ ∧
+    article41Paragraph1.expected .established .established .established .negated = ⟨.negated, .established, .established, .negated⟩ ∧
+    article41Paragraph1.expected .established .established .established .undetermined = ⟨.undetermined, .established, .established, .undetermined⟩ ∧
+    article41Paragraph1.expected .established .established .negated .negated = ⟨.negated, .established, .established, .negated⟩ ∧
+    article41Paragraph1.expected .established .negated .negated .established = ⟨.negated, .negated, .established, .established⟩ := by
   decide
 
 
 theorem article41Paragraph1_characterization (subject : FactStatus) (establishModernRuralGovernanceSystem : FactStatus) (establishRuralGovernanceSystem : FactStatus) (buildWellGovernedCountryside : FactStatus) :
-    (article41Paragraph1.expected subject establishModernRuralGovernanceSystem establishRuralGovernanceSystem buildWellGovernedCountryside).first = (((subject.and establishModernRuralGovernanceSystem).and establishRuralGovernanceSystem).and buildWellGovernedCountryside) :=
+    article41Paragraph1.expected subject establishModernRuralGovernanceSystem establishRuralGovernanceSystem buildWellGovernedCountryside = ⟨(((subject.and establishModernRuralGovernanceSystem).and establishRuralGovernanceSystem).and buildWellGovernedCountryside), (subject.and establishModernRuralGovernanceSystem), (subject.and ((establishModernRuralGovernanceSystem.or establishRuralGovernanceSystem).or buildWellGovernedCountryside)), (subject.and buildWellGovernedCountryside)⟩ :=
   rfl
 
 
@@ -111,7 +118,7 @@ theorem article41Paragraph1_characterization (subject : FactStatus) (establishMo
   ⟨{ source := ⟨⟨.registered "cn_05_060", "2021-04-29", 41, "2"⟩, "地方各级人民政府应当加强乡镇人民政府社会管理和服务能力建设，把乡镇建成乡村治理中心、农村服务中心、乡村经济中心。"⟩
      methods := [.literal]
      conclusion := "地方各级人民政府应当加强乡镇人民政府社会管理和服务能力建设，把乡镇建成乡村治理中心、农村服务中心、乡村经济中心。"
-     scopeNote := "只核第41条第2款：第一项为地方各级人民政府与加强乡镇人民政府社会管理和服务能力建设、把乡镇建成乡村治理中心、把乡镇建成农村服务中心、把乡镇建成乡村经济中心的合取，第二项为地方各级人民政府与加强乡镇人民政府社会管理和服务能力建设的合取，第三项为地方各级人民政府与4项任一的合取，第四项为地方各级人民政府与把乡镇建成乡村经济中心的合取；主体类别为独立入参门控，逐项仅切换该项与仅该项成立的固定对照见门控定理。"
+     scopeNote := "只核第41条第2款：第一项为地方各级人民政府与加强乡镇人民政府社会管理和服务能力建设、把乡镇建成乡村治理中心、把乡镇建成农村服务中心、把乡镇建成乡村经济中心的合取，第二项为地方各级人民政府与加强乡镇人民政府社会管理和服务能力建设的合取，第三项为地方各级人民政府与4项任一的合取，第四项为地方各级人民政府与把乡镇建成乡村经济中心的合取；主体类别为独立入参门控，完整四元组刻画与主体、首项、中间项、末项及仅首项或仅末项成立的混合固定对照见刻画与门控定理。"
      externalFacts := ["主体是否为地方各级人民政府", "是否加强乡镇人民政府社会管理和服务能力建设", "是否把乡镇建成乡村治理中心", "是否把乡镇建成农村服务中心", "是否把乡镇建成乡村经济中心"] },
    fun subject strengthenTownshipGovernanceServiceCapacity buildTownshipRuralGovernanceCentre buildTownshipRuralServiceCentre buildTownshipRuralEconomicCentre => ⟨((((subject.and strengthenTownshipGovernanceServiceCapacity).and buildTownshipRuralGovernanceCentre).and buildTownshipRuralServiceCentre).and buildTownshipRuralEconomicCentre), (subject.and strengthenTownshipGovernanceServiceCapacity), (subject.and (((strengthenTownshipGovernanceServiceCapacity.or buildTownshipRuralGovernanceCentre).or buildTownshipRuralServiceCentre).or buildTownshipRuralEconomicCentre)), (subject.and buildTownshipRuralEconomicCentre)⟩⟩
 
@@ -156,12 +163,19 @@ theorem article41Paragraph2_gates :
     (article41Paragraph2.expected .established .established .established .established .undetermined).fourth = .undetermined ∧
     (article41Paragraph2.expected .established .negated .negated .negated .established).first = .negated ∧
     (article41Paragraph2.expected .established .negated .negated .negated .established).third = .established ∧
-    (article41Paragraph2.expected .established .negated .negated .negated .established).fourth = .established := by
+    (article41Paragraph2.expected .established .negated .negated .negated .established).fourth = .established ∧
+    article41Paragraph2.expected .negated .established .established .established .established = ⟨.negated, .negated, .negated, .negated⟩ ∧
+    article41Paragraph2.expected .undetermined .established .established .established .established = ⟨.undetermined, .undetermined, .undetermined, .undetermined⟩ ∧
+    article41Paragraph2.expected .established .established .negated .established .established = ⟨.negated, .established, .established, .established⟩ ∧
+    article41Paragraph2.expected .established .established .established .established .negated = ⟨.negated, .established, .established, .negated⟩ ∧
+    article41Paragraph2.expected .established .established .established .established .undetermined = ⟨.undetermined, .established, .established, .undetermined⟩ ∧
+    article41Paragraph2.expected .established .established .negated .negated .negated = ⟨.negated, .established, .established, .negated⟩ ∧
+    article41Paragraph2.expected .established .negated .negated .negated .established = ⟨.negated, .negated, .established, .established⟩ := by
   decide
 
 
 theorem article41Paragraph2_characterization (subject : FactStatus) (strengthenTownshipGovernanceServiceCapacity : FactStatus) (buildTownshipRuralGovernanceCentre : FactStatus) (buildTownshipRuralServiceCentre : FactStatus) (buildTownshipRuralEconomicCentre : FactStatus) :
-    (article41Paragraph2.expected subject strengthenTownshipGovernanceServiceCapacity buildTownshipRuralGovernanceCentre buildTownshipRuralServiceCentre buildTownshipRuralEconomicCentre).first = ((((subject.and strengthenTownshipGovernanceServiceCapacity).and buildTownshipRuralGovernanceCentre).and buildTownshipRuralServiceCentre).and buildTownshipRuralEconomicCentre) :=
+    article41Paragraph2.expected subject strengthenTownshipGovernanceServiceCapacity buildTownshipRuralGovernanceCentre buildTownshipRuralServiceCentre buildTownshipRuralEconomicCentre = ⟨((((subject.and strengthenTownshipGovernanceServiceCapacity).and buildTownshipRuralGovernanceCentre).and buildTownshipRuralServiceCentre).and buildTownshipRuralEconomicCentre), (subject.and strengthenTownshipGovernanceServiceCapacity), (subject.and (((strengthenTownshipGovernanceServiceCapacity.or buildTownshipRuralGovernanceCentre).or buildTownshipRuralServiceCentre).or buildTownshipRuralEconomicCentre)), (subject.and buildTownshipRuralEconomicCentre)⟩ :=
   rfl
 
 
@@ -170,7 +184,7 @@ theorem article41Paragraph2_characterization (subject : FactStatus) (strengthenT
   ⟨{ source := ⟨⟨.registered "cn_05_060", "2021-04-29", 42, "1"⟩, "村民委员会、农村集体经济组织等应当在乡镇党委和村党组织的领导下，实行村民自治，发展集体所有制经济，维护农民合法权益，并应当接受村民监督。"⟩
      methods := [.literal]
      conclusion := "村民委员会、农村集体经济组织等应当在乡镇党委和村党组织的领导下，实行村民自治，发展集体所有制经济，维护农民合法权益，并应当接受村民监督。"
-     scopeNote := "只核第42条第1款：第一项为村民委员会、农村集体经济组织等与在乡镇党委和村党组织的领导下、实行村民自治、发展集体所有制经济、维护农民合法权益、接受村民监督的合取，第二项为村民委员会、农村集体经济组织等与在乡镇党委和村党组织的领导下的合取，第三项为村民委员会、农村集体经济组织等与5项任一的合取，第四项为村民委员会、农村集体经济组织等与接受村民监督的合取；主体列举带等字不穷尽，第一项为领导下这一前提条件；主体类别为独立入参门控，逐项仅切换该项与仅该项成立的固定对照见门控定理。"
+     scopeNote := "只核第42条第1款：第一项为村民委员会、农村集体经济组织等与在乡镇党委和村党组织的领导下、实行村民自治、发展集体所有制经济、维护农民合法权益、接受村民监督的合取，第二项为村民委员会、农村集体经济组织等与在乡镇党委和村党组织的领导下的合取，第三项为村民委员会、农村集体经济组织等与5项任一的合取，第四项为村民委员会、农村集体经济组织等与接受村民监督的合取；主体列举带等字不穷尽，第一项为领导下这一前提条件；主体类别为独立入参门控，完整四元组刻画与主体、首项、中间项、末项及仅首项或仅末项成立的混合固定对照见刻画与门控定理。"
      externalFacts := ["主体是否为村民委员会、农村集体经济组织等", "是否在乡镇党委和村党组织的领导下", "是否实行村民自治", "是否发展集体所有制经济", "是否维护农民合法权益", "是否接受村民监督"] },
    fun subject underTownshipAndVillagePartyLeadership practiseVillagerSelfGovernance developCollectiveOwnershipEconomy safeguardFarmersLawfulRights acceptVillagerSupervision => ⟨(((((subject.and underTownshipAndVillagePartyLeadership).and practiseVillagerSelfGovernance).and developCollectiveOwnershipEconomy).and safeguardFarmersLawfulRights).and acceptVillagerSupervision), (subject.and underTownshipAndVillagePartyLeadership), (subject.and ((((underTownshipAndVillagePartyLeadership.or practiseVillagerSelfGovernance).or developCollectiveOwnershipEconomy).or safeguardFarmersLawfulRights).or acceptVillagerSupervision)), (subject.and acceptVillagerSupervision)⟩⟩
 
@@ -221,12 +235,19 @@ theorem article42Paragraph1_gates :
     (article42Paragraph1.expected .established .established .established .established .established .undetermined).fourth = .undetermined ∧
     (article42Paragraph1.expected .established .negated .negated .negated .negated .established).first = .negated ∧
     (article42Paragraph1.expected .established .negated .negated .negated .negated .established).third = .established ∧
-    (article42Paragraph1.expected .established .negated .negated .negated .negated .established).fourth = .established := by
+    (article42Paragraph1.expected .established .negated .negated .negated .negated .established).fourth = .established ∧
+    article42Paragraph1.expected .negated .established .established .established .established .established = ⟨.negated, .negated, .negated, .negated⟩ ∧
+    article42Paragraph1.expected .undetermined .established .established .established .established .established = ⟨.undetermined, .undetermined, .undetermined, .undetermined⟩ ∧
+    article42Paragraph1.expected .established .established .negated .established .established .established = ⟨.negated, .established, .established, .established⟩ ∧
+    article42Paragraph1.expected .established .established .established .established .established .negated = ⟨.negated, .established, .established, .negated⟩ ∧
+    article42Paragraph1.expected .established .established .established .established .established .undetermined = ⟨.undetermined, .established, .established, .undetermined⟩ ∧
+    article42Paragraph1.expected .established .established .negated .negated .negated .negated = ⟨.negated, .established, .established, .negated⟩ ∧
+    article42Paragraph1.expected .established .negated .negated .negated .negated .established = ⟨.negated, .negated, .established, .established⟩ := by
   decide
 
 
 theorem article42Paragraph1_characterization (subject : FactStatus) (underTownshipAndVillagePartyLeadership : FactStatus) (practiseVillagerSelfGovernance : FactStatus) (developCollectiveOwnershipEconomy : FactStatus) (safeguardFarmersLawfulRights : FactStatus) (acceptVillagerSupervision : FactStatus) :
-    (article42Paragraph1.expected subject underTownshipAndVillagePartyLeadership practiseVillagerSelfGovernance developCollectiveOwnershipEconomy safeguardFarmersLawfulRights acceptVillagerSupervision).first = (((((subject.and underTownshipAndVillagePartyLeadership).and practiseVillagerSelfGovernance).and developCollectiveOwnershipEconomy).and safeguardFarmersLawfulRights).and acceptVillagerSupervision) :=
+    article42Paragraph1.expected subject underTownshipAndVillagePartyLeadership practiseVillagerSelfGovernance developCollectiveOwnershipEconomy safeguardFarmersLawfulRights acceptVillagerSupervision = ⟨(((((subject.and underTownshipAndVillagePartyLeadership).and practiseVillagerSelfGovernance).and developCollectiveOwnershipEconomy).and safeguardFarmersLawfulRights).and acceptVillagerSupervision), (subject.and underTownshipAndVillagePartyLeadership), (subject.and ((((underTownshipAndVillagePartyLeadership.or practiseVillagerSelfGovernance).or developCollectiveOwnershipEconomy).or safeguardFarmersLawfulRights).or acceptVillagerSupervision)), (subject.and acceptVillagerSupervision)⟩ :=
   rfl
 
 
@@ -235,7 +256,7 @@ theorem article42Paragraph1_characterization (subject : FactStatus) (underTownsh
   ⟨{ source := ⟨⟨.registered "cn_05_060", "2021-04-29", 43, "1"⟩, "国家建立健全农业农村工作干部队伍的培养、配备、使用、管理机制，选拔优秀干部充实到农业农村工作干部队伍，采取措施提高农业农村工作干部队伍的能力和水平，落实农村基层干部相关待遇保障，建设懂农业、爱农村、爱农民的农业农村工作干部队伍。"⟩
      methods := [.literal]
      conclusion := "国家建立健全农业农村工作干部队伍的培养、配备、使用、管理机制，选拔优秀干部充实到农业农村工作干部队伍，采取措施提高农业农村工作干部队伍的能力和水平，落实农村基层干部相关待遇保障，建设懂农业、爱农村、爱农民的农业农村工作干部队伍。"
-     scopeNote := "只核第43条第1款：第一项为国家与建立健全农业农村工作干部队伍的培养、配备、使用、管理机制、选拔优秀干部充实到农业农村工作干部队伍、采取措施提高农业农村工作干部队伍的能力和水平、落实农村基层干部相关待遇保障、建设懂农业、爱农村、爱农民的农业农村工作干部队伍的合取，第二项为国家与建立健全农业农村工作干部队伍的培养、配备、使用、管理机制的合取，第三项为国家与5项任一的合取，第四项为国家与建设懂农业、爱农村、爱农民的农业农村工作干部队伍的合取；主体类别为独立入参门控，逐项仅切换该项与仅该项成立的固定对照见门控定理。"
+     scopeNote := "只核第43条第1款：第一项为国家与建立健全农业农村工作干部队伍的培养、配备、使用、管理机制、选拔优秀干部充实到农业农村工作干部队伍、采取措施提高农业农村工作干部队伍的能力和水平、落实农村基层干部相关待遇保障、建设懂农业、爱农村、爱农民的农业农村工作干部队伍的合取，第二项为国家与建立健全农业农村工作干部队伍的培养、配备、使用、管理机制的合取，第三项为国家与5项任一的合取，第四项为国家与建设懂农业、爱农村、爱农民的农业农村工作干部队伍的合取；主体类别为独立入参门控，完整四元组刻画与主体、首项、中间项、末项及仅首项或仅末项成立的混合固定对照见刻画与门控定理。"
      externalFacts := ["主体是否为国家", "是否建立健全农业农村工作干部队伍的培养、配备、使用、管理机制", "是否选拔优秀干部充实到农业农村工作干部队伍", "是否采取措施提高农业农村工作干部队伍的能力和水平", "是否落实农村基层干部相关待遇保障", "是否建设懂农业、爱农村、爱农民的农业农村工作干部队伍"] },
    fun subject establishCadreTrainingAllocationUseManagementMechanism selectOutstandingCadres improveCadreCapacityLevel implementGrassrootsCadreTreatmentSafeguards buildCadreTeamUnderstandingAgriculture => ⟨(((((subject.and establishCadreTrainingAllocationUseManagementMechanism).and selectOutstandingCadres).and improveCadreCapacityLevel).and implementGrassrootsCadreTreatmentSafeguards).and buildCadreTeamUnderstandingAgriculture), (subject.and establishCadreTrainingAllocationUseManagementMechanism), (subject.and ((((establishCadreTrainingAllocationUseManagementMechanism.or selectOutstandingCadres).or improveCadreCapacityLevel).or implementGrassrootsCadreTreatmentSafeguards).or buildCadreTeamUnderstandingAgriculture)), (subject.and buildCadreTeamUnderstandingAgriculture)⟩⟩
 
@@ -286,12 +307,19 @@ theorem article43Paragraph1_gates :
     (article43Paragraph1.expected .established .established .established .established .established .undetermined).fourth = .undetermined ∧
     (article43Paragraph1.expected .established .negated .negated .negated .negated .established).first = .negated ∧
     (article43Paragraph1.expected .established .negated .negated .negated .negated .established).third = .established ∧
-    (article43Paragraph1.expected .established .negated .negated .negated .negated .established).fourth = .established := by
+    (article43Paragraph1.expected .established .negated .negated .negated .negated .established).fourth = .established ∧
+    article43Paragraph1.expected .negated .established .established .established .established .established = ⟨.negated, .negated, .negated, .negated⟩ ∧
+    article43Paragraph1.expected .undetermined .established .established .established .established .established = ⟨.undetermined, .undetermined, .undetermined, .undetermined⟩ ∧
+    article43Paragraph1.expected .established .established .negated .established .established .established = ⟨.negated, .established, .established, .established⟩ ∧
+    article43Paragraph1.expected .established .established .established .established .established .negated = ⟨.negated, .established, .established, .negated⟩ ∧
+    article43Paragraph1.expected .established .established .established .established .established .undetermined = ⟨.undetermined, .established, .established, .undetermined⟩ ∧
+    article43Paragraph1.expected .established .established .negated .negated .negated .negated = ⟨.negated, .established, .established, .negated⟩ ∧
+    article43Paragraph1.expected .established .negated .negated .negated .negated .established = ⟨.negated, .negated, .established, .established⟩ := by
   decide
 
 
 theorem article43Paragraph1_characterization (subject : FactStatus) (establishCadreTrainingAllocationUseManagementMechanism : FactStatus) (selectOutstandingCadres : FactStatus) (improveCadreCapacityLevel : FactStatus) (implementGrassrootsCadreTreatmentSafeguards : FactStatus) (buildCadreTeamUnderstandingAgriculture : FactStatus) :
-    (article43Paragraph1.expected subject establishCadreTrainingAllocationUseManagementMechanism selectOutstandingCadres improveCadreCapacityLevel implementGrassrootsCadreTreatmentSafeguards buildCadreTeamUnderstandingAgriculture).first = (((((subject.and establishCadreTrainingAllocationUseManagementMechanism).and selectOutstandingCadres).and improveCadreCapacityLevel).and implementGrassrootsCadreTreatmentSafeguards).and buildCadreTeamUnderstandingAgriculture) :=
+    article43Paragraph1.expected subject establishCadreTrainingAllocationUseManagementMechanism selectOutstandingCadres improveCadreCapacityLevel implementGrassrootsCadreTreatmentSafeguards buildCadreTeamUnderstandingAgriculture = ⟨(((((subject.and establishCadreTrainingAllocationUseManagementMechanism).and selectOutstandingCadres).and improveCadreCapacityLevel).and implementGrassrootsCadreTreatmentSafeguards).and buildCadreTeamUnderstandingAgriculture), (subject.and establishCadreTrainingAllocationUseManagementMechanism), (subject.and ((((establishCadreTrainingAllocationUseManagementMechanism.or selectOutstandingCadres).or improveCadreCapacityLevel).or implementGrassrootsCadreTreatmentSafeguards).or buildCadreTeamUnderstandingAgriculture)), (subject.and buildCadreTeamUnderstandingAgriculture)⟩ :=
   rfl
 
 
@@ -300,7 +328,7 @@ theorem article43Paragraph1_characterization (subject : FactStatus) (establishCa
   ⟨{ source := ⟨⟨.registered "cn_05_060", "2021-04-29", 44, "1"⟩, "地方各级人民政府应当构建简约高效的基层管理体制，科学设置乡镇机构，加强乡村干部培训，健全农村基层服务体系，夯实乡村治理基础。"⟩
      methods := [.literal]
      conclusion := "地方各级人民政府应当构建简约高效的基层管理体制，科学设置乡镇机构，加强乡村干部培训，健全农村基层服务体系，夯实乡村治理基础。"
-     scopeNote := "只核第44条第1款：第一项为地方各级人民政府与构建简约高效的基层管理体制、科学设置乡镇机构、加强乡村干部培训、健全农村基层服务体系、夯实乡村治理基础的合取，第二项为地方各级人民政府与构建简约高效的基层管理体制的合取，第三项为地方各级人民政府与5项任一的合取，第四项为地方各级人民政府与夯实乡村治理基础的合取；主体类别为独立入参门控，逐项仅切换该项与仅该项成立的固定对照见门控定理。"
+     scopeNote := "只核第44条第1款：第一项为地方各级人民政府与构建简约高效的基层管理体制、科学设置乡镇机构、加强乡村干部培训、健全农村基层服务体系、夯实乡村治理基础的合取，第二项为地方各级人民政府与构建简约高效的基层管理体制的合取，第三项为地方各级人民政府与5项任一的合取，第四项为地方各级人民政府与夯实乡村治理基础的合取；主体类别为独立入参门控，完整四元组刻画与主体、首项、中间项、末项及仅首项或仅末项成立的混合固定对照见刻画与门控定理。"
      externalFacts := ["主体是否为地方各级人民政府", "是否构建简约高效的基层管理体制", "是否科学设置乡镇机构", "是否加强乡村干部培训", "是否健全农村基层服务体系", "是否夯实乡村治理基础"] },
    fun subject buildStreamlinedEfficientGrassrootsManagement scientificallySetTownshipInstitutions strengthenRuralCadreTraining improveRuralGrassrootsServiceSystem consolidateRuralGovernanceFoundation => ⟨(((((subject.and buildStreamlinedEfficientGrassrootsManagement).and scientificallySetTownshipInstitutions).and strengthenRuralCadreTraining).and improveRuralGrassrootsServiceSystem).and consolidateRuralGovernanceFoundation), (subject.and buildStreamlinedEfficientGrassrootsManagement), (subject.and ((((buildStreamlinedEfficientGrassrootsManagement.or scientificallySetTownshipInstitutions).or strengthenRuralCadreTraining).or improveRuralGrassrootsServiceSystem).or consolidateRuralGovernanceFoundation)), (subject.and consolidateRuralGovernanceFoundation)⟩⟩
 
@@ -351,12 +379,19 @@ theorem article44Paragraph1_gates :
     (article44Paragraph1.expected .established .established .established .established .established .undetermined).fourth = .undetermined ∧
     (article44Paragraph1.expected .established .negated .negated .negated .negated .established).first = .negated ∧
     (article44Paragraph1.expected .established .negated .negated .negated .negated .established).third = .established ∧
-    (article44Paragraph1.expected .established .negated .negated .negated .negated .established).fourth = .established := by
+    (article44Paragraph1.expected .established .negated .negated .negated .negated .established).fourth = .established ∧
+    article44Paragraph1.expected .negated .established .established .established .established .established = ⟨.negated, .negated, .negated, .negated⟩ ∧
+    article44Paragraph1.expected .undetermined .established .established .established .established .established = ⟨.undetermined, .undetermined, .undetermined, .undetermined⟩ ∧
+    article44Paragraph1.expected .established .established .negated .established .established .established = ⟨.negated, .established, .established, .established⟩ ∧
+    article44Paragraph1.expected .established .established .established .established .established .negated = ⟨.negated, .established, .established, .negated⟩ ∧
+    article44Paragraph1.expected .established .established .established .established .established .undetermined = ⟨.undetermined, .established, .established, .undetermined⟩ ∧
+    article44Paragraph1.expected .established .established .negated .negated .negated .negated = ⟨.negated, .established, .established, .negated⟩ ∧
+    article44Paragraph1.expected .established .negated .negated .negated .negated .established = ⟨.negated, .negated, .established, .established⟩ := by
   decide
 
 
 theorem article44Paragraph1_characterization (subject : FactStatus) (buildStreamlinedEfficientGrassrootsManagement : FactStatus) (scientificallySetTownshipInstitutions : FactStatus) (strengthenRuralCadreTraining : FactStatus) (improveRuralGrassrootsServiceSystem : FactStatus) (consolidateRuralGovernanceFoundation : FactStatus) :
-    (article44Paragraph1.expected subject buildStreamlinedEfficientGrassrootsManagement scientificallySetTownshipInstitutions strengthenRuralCadreTraining improveRuralGrassrootsServiceSystem consolidateRuralGovernanceFoundation).first = (((((subject.and buildStreamlinedEfficientGrassrootsManagement).and scientificallySetTownshipInstitutions).and strengthenRuralCadreTraining).and improveRuralGrassrootsServiceSystem).and consolidateRuralGovernanceFoundation) :=
+    article44Paragraph1.expected subject buildStreamlinedEfficientGrassrootsManagement scientificallySetTownshipInstitutions strengthenRuralCadreTraining improveRuralGrassrootsServiceSystem consolidateRuralGovernanceFoundation = ⟨(((((subject.and buildStreamlinedEfficientGrassrootsManagement).and scientificallySetTownshipInstitutions).and strengthenRuralCadreTraining).and improveRuralGrassrootsServiceSystem).and consolidateRuralGovernanceFoundation), (subject.and buildStreamlinedEfficientGrassrootsManagement), (subject.and ((((buildStreamlinedEfficientGrassrootsManagement.or scientificallySetTownshipInstitutions).or strengthenRuralCadreTraining).or improveRuralGrassrootsServiceSystem).or consolidateRuralGovernanceFoundation)), (subject.and consolidateRuralGovernanceFoundation)⟩ :=
   rfl
 
 
@@ -365,7 +400,7 @@ theorem article44Paragraph1_characterization (subject : FactStatus) (buildStream
   ⟨{ source := ⟨⟨.registered "cn_05_060", "2021-04-29", 45, "1"⟩, "乡镇人民政府应当指导和支持农村基层群众性自治组织规范化、制度化建设，健全村民委员会民主决策机制和村务公开制度，增强村民自我管理、自我教育、自我服务、自我监督能力。"⟩
      methods := [.literal]
      conclusion := "乡镇人民政府应当指导和支持农村基层群众性自治组织规范化、制度化建设，健全村民委员会民主决策机制和村务公开制度，增强村民自我管理、自我教育、自我服务、自我监督能力。"
-     scopeNote := "只核第45条第1款：第一项为乡镇人民政府与指导和支持农村基层群众性自治组织规范化、制度化建设、健全村民委员会民主决策机制、健全村务公开制度、增强村民自我管理、自我教育、自我服务、自我监督能力的合取，第二项为乡镇人民政府与指导和支持农村基层群众性自治组织规范化、制度化建设的合取，第三项为乡镇人民政府与4项任一的合取，第四项为乡镇人民政府与增强村民自我管理、自我教育、自我服务、自我监督能力的合取；主体类别为独立入参门控，逐项仅切换该项与仅该项成立的固定对照见门控定理。"
+     scopeNote := "只核第45条第1款：第一项为乡镇人民政府与指导和支持农村基层群众性自治组织规范化、制度化建设、健全村民委员会民主决策机制、健全村务公开制度、增强村民自我管理、自我教育、自我服务、自我监督能力的合取，第二项为乡镇人民政府与指导和支持农村基层群众性自治组织规范化、制度化建设的合取，第三项为乡镇人民政府与4项任一的合取，第四项为乡镇人民政府与增强村民自我管理、自我教育、自我服务、自我监督能力的合取；主体类别为独立入参门控，完整四元组刻画与主体、首项、中间项、末项及仅首项或仅末项成立的混合固定对照见刻画与门控定理。"
      externalFacts := ["主体是否为乡镇人民政府", "是否指导和支持农村基层群众性自治组织规范化、制度化建设", "是否健全村民委员会民主决策机制", "是否健全村务公开制度", "是否增强村民自我管理、自我教育、自我服务、自我监督能力"] },
    fun subject guideSupportSelfGovernanceOrganisationBuilding improveVillagersCommitteeDemocraticDecisionMechanism improveVillageAffairsDisclosureSystem enhanceVillagerSelfManagementEducationServiceSupervision => ⟨((((subject.and guideSupportSelfGovernanceOrganisationBuilding).and improveVillagersCommitteeDemocraticDecisionMechanism).and improveVillageAffairsDisclosureSystem).and enhanceVillagerSelfManagementEducationServiceSupervision), (subject.and guideSupportSelfGovernanceOrganisationBuilding), (subject.and (((guideSupportSelfGovernanceOrganisationBuilding.or improveVillagersCommitteeDemocraticDecisionMechanism).or improveVillageAffairsDisclosureSystem).or enhanceVillagerSelfManagementEducationServiceSupervision)), (subject.and enhanceVillagerSelfManagementEducationServiceSupervision)⟩⟩
 
@@ -410,12 +445,19 @@ theorem article45Paragraph1_gates :
     (article45Paragraph1.expected .established .established .established .established .undetermined).fourth = .undetermined ∧
     (article45Paragraph1.expected .established .negated .negated .negated .established).first = .negated ∧
     (article45Paragraph1.expected .established .negated .negated .negated .established).third = .established ∧
-    (article45Paragraph1.expected .established .negated .negated .negated .established).fourth = .established := by
+    (article45Paragraph1.expected .established .negated .negated .negated .established).fourth = .established ∧
+    article45Paragraph1.expected .negated .established .established .established .established = ⟨.negated, .negated, .negated, .negated⟩ ∧
+    article45Paragraph1.expected .undetermined .established .established .established .established = ⟨.undetermined, .undetermined, .undetermined, .undetermined⟩ ∧
+    article45Paragraph1.expected .established .established .negated .established .established = ⟨.negated, .established, .established, .established⟩ ∧
+    article45Paragraph1.expected .established .established .established .established .negated = ⟨.negated, .established, .established, .negated⟩ ∧
+    article45Paragraph1.expected .established .established .established .established .undetermined = ⟨.undetermined, .established, .established, .undetermined⟩ ∧
+    article45Paragraph1.expected .established .established .negated .negated .negated = ⟨.negated, .established, .established, .negated⟩ ∧
+    article45Paragraph1.expected .established .negated .negated .negated .established = ⟨.negated, .negated, .established, .established⟩ := by
   decide
 
 
 theorem article45Paragraph1_characterization (subject : FactStatus) (guideSupportSelfGovernanceOrganisationBuilding : FactStatus) (improveVillagersCommitteeDemocraticDecisionMechanism : FactStatus) (improveVillageAffairsDisclosureSystem : FactStatus) (enhanceVillagerSelfManagementEducationServiceSupervision : FactStatus) :
-    (article45Paragraph1.expected subject guideSupportSelfGovernanceOrganisationBuilding improveVillagersCommitteeDemocraticDecisionMechanism improveVillageAffairsDisclosureSystem enhanceVillagerSelfManagementEducationServiceSupervision).first = ((((subject.and guideSupportSelfGovernanceOrganisationBuilding).and improveVillagersCommitteeDemocraticDecisionMechanism).and improveVillageAffairsDisclosureSystem).and enhanceVillagerSelfManagementEducationServiceSupervision) :=
+    article45Paragraph1.expected subject guideSupportSelfGovernanceOrganisationBuilding improveVillagersCommitteeDemocraticDecisionMechanism improveVillageAffairsDisclosureSystem enhanceVillagerSelfManagementEducationServiceSupervision = ⟨((((subject.and guideSupportSelfGovernanceOrganisationBuilding).and improveVillagersCommitteeDemocraticDecisionMechanism).and improveVillageAffairsDisclosureSystem).and enhanceVillagerSelfManagementEducationServiceSupervision), (subject.and guideSupportSelfGovernanceOrganisationBuilding), (subject.and (((guideSupportSelfGovernanceOrganisationBuilding.or improveVillagersCommitteeDemocraticDecisionMechanism).or improveVillageAffairsDisclosureSystem).or enhanceVillagerSelfManagementEducationServiceSupervision)), (subject.and enhanceVillagerSelfManagementEducationServiceSupervision)⟩ :=
   rfl
 
 
@@ -424,7 +466,7 @@ theorem article45Paragraph1_characterization (subject : FactStatus) (guideSuppor
   ⟨{ source := ⟨⟨.registered "cn_05_060", "2021-04-29", 46, "1"⟩, "各级人民政府应当引导和支持农村集体经济组织发挥依法管理集体资产、合理开发集体资源、服务集体成员等方面的作用，保障农村集体经济组织的独立运营。"⟩
      methods := [.literal]
      conclusion := "各级人民政府应当引导和支持农村集体经济组织发挥依法管理集体资产、合理开发集体资源、服务集体成员等方面的作用，保障农村集体经济组织的独立运营。"
-     scopeNote := "只核第46条第1款：第一项为各级人民政府与引导和支持农村集体经济组织发挥依法管理集体资产的作用、引导和支持农村集体经济组织发挥合理开发集体资源的作用、引导和支持农村集体经济组织发挥服务集体成员的作用、保障农村集体经济组织的独立运营的合取，第二项为各级人民政府与引导和支持农村集体经济组织发挥依法管理集体资产的作用的合取，第三项为各级人民政府与4项任一的合取，第四项为各级人民政府与保障农村集体经济组织的独立运营的合取；等方面列举不穷尽；主体类别为独立入参门控，逐项仅切换该项与仅该项成立的固定对照见门控定理。"
+     scopeNote := "只核第46条第1款：第一项为各级人民政府与引导和支持农村集体经济组织发挥依法管理集体资产的作用、引导和支持农村集体经济组织发挥合理开发集体资源的作用、引导和支持农村集体经济组织发挥服务集体成员的作用、保障农村集体经济组织的独立运营的合取，第二项为各级人民政府与引导和支持农村集体经济组织发挥依法管理集体资产的作用的合取，第三项为各级人民政府与4项任一的合取，第四项为各级人民政府与保障农村集体经济组织的独立运营的合取；等方面列举不穷尽；主体类别为独立入参门控，完整四元组刻画与主体、首项、中间项、末项及仅首项或仅末项成立的混合固定对照见刻画与门控定理。"
      externalFacts := ["主体是否为各级人民政府", "是否引导和支持农村集体经济组织发挥依法管理集体资产的作用", "是否引导和支持农村集体经济组织发挥合理开发集体资源的作用", "是否引导和支持农村集体经济组织发挥服务集体成员的作用", "是否保障农村集体经济组织的独立运营"] },
    fun subject guideCollectiveManageAssetsLawfully guideCollectiveDevelopResourcesReasonably guideCollectiveServeMembers safeguardCollectiveIndependentOperation => ⟨((((subject.and guideCollectiveManageAssetsLawfully).and guideCollectiveDevelopResourcesReasonably).and guideCollectiveServeMembers).and safeguardCollectiveIndependentOperation), (subject.and guideCollectiveManageAssetsLawfully), (subject.and (((guideCollectiveManageAssetsLawfully.or guideCollectiveDevelopResourcesReasonably).or guideCollectiveServeMembers).or safeguardCollectiveIndependentOperation)), (subject.and safeguardCollectiveIndependentOperation)⟩⟩
 
@@ -469,12 +511,19 @@ theorem article46Paragraph1_gates :
     (article46Paragraph1.expected .established .established .established .established .undetermined).fourth = .undetermined ∧
     (article46Paragraph1.expected .established .negated .negated .negated .established).first = .negated ∧
     (article46Paragraph1.expected .established .negated .negated .negated .established).third = .established ∧
-    (article46Paragraph1.expected .established .negated .negated .negated .established).fourth = .established := by
+    (article46Paragraph1.expected .established .negated .negated .negated .established).fourth = .established ∧
+    article46Paragraph1.expected .negated .established .established .established .established = ⟨.negated, .negated, .negated, .negated⟩ ∧
+    article46Paragraph1.expected .undetermined .established .established .established .established = ⟨.undetermined, .undetermined, .undetermined, .undetermined⟩ ∧
+    article46Paragraph1.expected .established .established .negated .established .established = ⟨.negated, .established, .established, .established⟩ ∧
+    article46Paragraph1.expected .established .established .established .established .negated = ⟨.negated, .established, .established, .negated⟩ ∧
+    article46Paragraph1.expected .established .established .established .established .undetermined = ⟨.undetermined, .established, .established, .undetermined⟩ ∧
+    article46Paragraph1.expected .established .established .negated .negated .negated = ⟨.negated, .established, .established, .negated⟩ ∧
+    article46Paragraph1.expected .established .negated .negated .negated .established = ⟨.negated, .negated, .established, .established⟩ := by
   decide
 
 
 theorem article46Paragraph1_characterization (subject : FactStatus) (guideCollectiveManageAssetsLawfully : FactStatus) (guideCollectiveDevelopResourcesReasonably : FactStatus) (guideCollectiveServeMembers : FactStatus) (safeguardCollectiveIndependentOperation : FactStatus) :
-    (article46Paragraph1.expected subject guideCollectiveManageAssetsLawfully guideCollectiveDevelopResourcesReasonably guideCollectiveServeMembers safeguardCollectiveIndependentOperation).first = ((((subject.and guideCollectiveManageAssetsLawfully).and guideCollectiveDevelopResourcesReasonably).and guideCollectiveServeMembers).and safeguardCollectiveIndependentOperation) :=
+    article46Paragraph1.expected subject guideCollectiveManageAssetsLawfully guideCollectiveDevelopResourcesReasonably guideCollectiveServeMembers safeguardCollectiveIndependentOperation = ⟨((((subject.and guideCollectiveManageAssetsLawfully).and guideCollectiveDevelopResourcesReasonably).and guideCollectiveServeMembers).and safeguardCollectiveIndependentOperation), (subject.and guideCollectiveManageAssetsLawfully), (subject.and (((guideCollectiveManageAssetsLawfully.or guideCollectiveDevelopResourcesReasonably).or guideCollectiveServeMembers).or safeguardCollectiveIndependentOperation)), (subject.and safeguardCollectiveIndependentOperation)⟩ :=
   rfl
 
 
@@ -483,7 +532,7 @@ theorem article46Paragraph1_characterization (subject : FactStatus) (guideCollec
   ⟨{ source := ⟨⟨.registered "cn_05_060", "2021-04-29", 46, "2"⟩, "县级以上地方人民政府应当支持发展农民专业合作社、家庭农场、农业企业等多种经营主体，健全农业农村社会化服务体系。"⟩
      methods := [.literal]
      conclusion := "县级以上地方人民政府应当支持发展农民专业合作社、家庭农场、农业企业等多种经营主体，健全农业农村社会化服务体系。"
-     scopeNote := "只核第46条第2款：第一项为县级以上地方人民政府与支持发展农民专业合作社、支持发展家庭农场、支持发展农业企业、健全农业农村社会化服务体系的合取，第二项为县级以上地方人民政府与支持发展农民专业合作社的合取，第三项为县级以上地方人民政府与4项任一的合取，第四项为县级以上地方人民政府与健全农业农村社会化服务体系的合取；等多种经营主体列举不穷尽；主体类别为独立入参门控，逐项仅切换该项与仅该项成立的固定对照见门控定理。"
+     scopeNote := "只核第46条第2款：第一项为县级以上地方人民政府与支持发展农民专业合作社、支持发展家庭农场、支持发展农业企业、健全农业农村社会化服务体系的合取，第二项为县级以上地方人民政府与支持发展农民专业合作社的合取，第三项为县级以上地方人民政府与4项任一的合取，第四项为县级以上地方人民政府与健全农业农村社会化服务体系的合取；等多种经营主体列举不穷尽；主体类别为独立入参门控，完整四元组刻画与主体、首项、中间项、末项及仅首项或仅末项成立的混合固定对照见刻画与门控定理。"
      externalFacts := ["主体是否为县级以上地方人民政府", "是否支持发展农民专业合作社", "是否支持发展家庭农场", "是否支持发展农业企业", "是否健全农业农村社会化服务体系"] },
    fun subject supportFarmerProfessionalCooperatives supportFamilyFarms supportAgriculturalEnterprises improveAgriculturalRuralSocialisedServiceSystem => ⟨((((subject.and supportFarmerProfessionalCooperatives).and supportFamilyFarms).and supportAgriculturalEnterprises).and improveAgriculturalRuralSocialisedServiceSystem), (subject.and supportFarmerProfessionalCooperatives), (subject.and (((supportFarmerProfessionalCooperatives.or supportFamilyFarms).or supportAgriculturalEnterprises).or improveAgriculturalRuralSocialisedServiceSystem)), (subject.and improveAgriculturalRuralSocialisedServiceSystem)⟩⟩
 
@@ -528,12 +577,19 @@ theorem article46Paragraph2_gates :
     (article46Paragraph2.expected .established .established .established .established .undetermined).fourth = .undetermined ∧
     (article46Paragraph2.expected .established .negated .negated .negated .established).first = .negated ∧
     (article46Paragraph2.expected .established .negated .negated .negated .established).third = .established ∧
-    (article46Paragraph2.expected .established .negated .negated .negated .established).fourth = .established := by
+    (article46Paragraph2.expected .established .negated .negated .negated .established).fourth = .established ∧
+    article46Paragraph2.expected .negated .established .established .established .established = ⟨.negated, .negated, .negated, .negated⟩ ∧
+    article46Paragraph2.expected .undetermined .established .established .established .established = ⟨.undetermined, .undetermined, .undetermined, .undetermined⟩ ∧
+    article46Paragraph2.expected .established .established .negated .established .established = ⟨.negated, .established, .established, .established⟩ ∧
+    article46Paragraph2.expected .established .established .established .established .negated = ⟨.negated, .established, .established, .negated⟩ ∧
+    article46Paragraph2.expected .established .established .established .established .undetermined = ⟨.undetermined, .established, .established, .undetermined⟩ ∧
+    article46Paragraph2.expected .established .established .negated .negated .negated = ⟨.negated, .established, .established, .negated⟩ ∧
+    article46Paragraph2.expected .established .negated .negated .negated .established = ⟨.negated, .negated, .established, .established⟩ := by
   decide
 
 
 theorem article46Paragraph2_characterization (subject : FactStatus) (supportFarmerProfessionalCooperatives : FactStatus) (supportFamilyFarms : FactStatus) (supportAgriculturalEnterprises : FactStatus) (improveAgriculturalRuralSocialisedServiceSystem : FactStatus) :
-    (article46Paragraph2.expected subject supportFarmerProfessionalCooperatives supportFamilyFarms supportAgriculturalEnterprises improveAgriculturalRuralSocialisedServiceSystem).first = ((((subject.and supportFarmerProfessionalCooperatives).and supportFamilyFarms).and supportAgriculturalEnterprises).and improveAgriculturalRuralSocialisedServiceSystem) :=
+    article46Paragraph2.expected subject supportFarmerProfessionalCooperatives supportFamilyFarms supportAgriculturalEnterprises improveAgriculturalRuralSocialisedServiceSystem = ⟨((((subject.and supportFarmerProfessionalCooperatives).and supportFamilyFarms).and supportAgriculturalEnterprises).and improveAgriculturalRuralSocialisedServiceSystem), (subject.and supportFarmerProfessionalCooperatives), (subject.and (((supportFarmerProfessionalCooperatives.or supportFamilyFarms).or supportAgriculturalEnterprises).or improveAgriculturalRuralSocialisedServiceSystem)), (subject.and improveAgriculturalRuralSocialisedServiceSystem)⟩ :=
   rfl
 
 
