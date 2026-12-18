@@ -225,24 +225,27 @@ theorem lostIncomeCompensation_boundary :
 必需的费用，以及残疾赔偿金；残疾赔偿金根据
 丧失劳动能力的程度，按照国家规定的伤残等级
 确定，最高不超过国家上年度职工年平均工资的
-二十倍。本模型只校验按伤残等级确定的残疾
-赔偿金是否在上限之内，超过上限的金额不产生
-结果，不擅自钳制为上限金额。 -/
+二十倍。本模型给出按伤残等级确定的残疾赔偿金
+与二十倍上限二者中的较小者：未超过上限时为
+确定金额本身，超过上限时钳制为上限金额，
+不把超过上限编码为赔偿整体不成立。 -/
 @[legal_model] def disabilityCompensationWithinCap :
     LegalModel (FactStatus → Rat → Rat → Option Rat) :=
   ⟨{ source := ⟨⟨.registered "cn_02_025", "2013-01-01", 34, "1"⟩,
         "造成部分或者全部丧失劳动能力的，应当支付医疗费、护理费、残疾生活辅助具费、康复费等因残疾而增加的必要支出和继续治疗所必需的费用，以及残疾赔偿金。残疾赔偿金根据丧失劳动能力的程度，按照国家规定的伤残等级确定，最高不超过国家上年度职工年平均工资的二十倍。"⟩
      methods := [.literal]
      conclusion := "侵犯公民生命健康权造成部分或者全部丧失劳动能力的，残疾赔偿金根据丧失劳动能力的程度按照国家规定的伤残等级确定，最高不超过国家上年度职工年平均工资的二十倍。"
-     scopeNote := "只给出在上限之内的残疾赔偿金本身，金额单位与入参相同；医疗费、护理费、残疾生活辅助具费、康复费等其他项目不在本模型内。丧失劳动能力这一入参已编码第34条第1款引言的侵犯公民生命健康权限定；伤残等级与具体金额的确定不在本模型内。"
+     scopeNote := "只给出残疾赔偿金本身（确定金额与二十倍年平均工资上限的较小者，超过上限钳制为上限），金额单位与入参相同；医疗费、护理费、残疾生活辅助具费、康复费等其他项目不在本模型内。丧失劳动能力这一入参已编码第34条第1款引言的侵犯公民生命健康权限定；伤残等级与具体金额的确定不在本模型内。"
      externalFacts := ["是否侵犯公民生命健康权造成部分或者全部丧失劳动能力",
        "国家上年度职工年平均工资",
        "根据丧失劳动能力的程度按照国家规定的伤残等级确定的残疾赔偿金"] },
    fun lossOfLaborCapacity annualAverageWage assessedAmount =>
      if lossOfLaborCapacity = .established ∧
-         0 ≤ annualAverageWage ∧ 0 ≤ assessedAmount ∧
-         assessedAmount ≤ 20 * annualAverageWage then
-       some assessedAmount
+         0 ≤ annualAverageWage ∧ 0 ≤ assessedAmount then
+       if assessedAmount ≤ 20 * annualAverageWage then
+         some assessedAmount
+       else
+         some (20 * annualAverageWage)
      else
        none⟩
 
@@ -256,34 +259,47 @@ theorem disabilityCompensationWithinCap_within
       some assessedAmount := by
   simp [disabilityCompensationWithinCap, hAnnual, hAssessed, hCap]
 
-theorem disabilityCompensationWithinCap_exceeds_none
-    (a : FactStatus) (annualAverageWage assessedAmount : Rat)
+theorem disabilityCompensationWithinCap_exceeds_clamped
+    (annualAverageWage assessedAmount : Rat)
+    (hAnnual : 0 ≤ annualAverageWage)
+    (hAssessed : 0 ≤ assessedAmount)
     (h : 20 * annualAverageWage < assessedAmount) :
-    disabilityCompensationWithinCap.expected a
-        annualAverageWage assessedAmount = none := by
-  simp only [disabilityCompensationWithinCap]
-  rw [ite_eq_right]
-  rintro ⟨-, -, -, hCap⟩
-  exact absurd hCap (Rat.not_le.mpr h)
+    disabilityCompensationWithinCap.expected .established
+        annualAverageWage assessedAmount =
+      some (20 * annualAverageWage) := by
+  simp [disabilityCompensationWithinCap, hAnnual, hAssessed,
+    Rat.not_le.mpr h]
 
 theorem disabilityCompensationWithinCap_result_bounds
     (a : FactStatus) (annualAverageWage assessedAmount result : Rat)
     (h : disabilityCompensationWithinCap.expected a
       annualAverageWage assessedAmount = some result) :
-    a = .established ∧ result = assessedAmount ∧
-      0 ≤ result ∧ result ≤ 20 * annualAverageWage := by
+    a = .established ∧ 0 ≤ result ∧
+      result ≤ assessedAmount ∧
+      result ≤ 20 * annualAverageWage ∧
+      (result = assessedAmount ∨
+        result = 20 * annualAverageWage) := by
   simp only [disabilityCompensationWithinCap] at h
   split at h
   · rename_i hv
-    simp only [Option.some.injEq] at h
-    exact ⟨hv.1, h.symm, h ▸ hv.2.2.1, h ▸ hv.2.2.2⟩
+    split at h
+    · rename_i hCap
+      simp only [Option.some.injEq] at h
+      exact ⟨hv.1, h ▸ hv.2.2, h ▸ Rat.le_refl, h ▸ hCap,
+        Or.inl h.symm⟩
+    · rename_i hCap
+      simp only [Option.some.injEq] at h
+      have hTwenty : (0 : Rat) ≤ 20 := by decide +kernel
+      exact ⟨hv.1, h ▸ Rat.mul_nonneg hTwenty hv.2.1,
+        h ▸ Rat.le_of_lt (Rat.not_le.mp hCap), h ▸ Rat.le_refl,
+        Or.inr h.symm⟩
   · simp at h
 
 theorem disabilityCompensationWithinCap_boundary :
     disabilityCompensationWithinCap.expected .established
         1000 20000 = some 20000 ∧
       disabilityCompensationWithinCap.expected .established
-        1000 (40001 / 2) = none ∧
+        1000 (40001 / 2) = some 20000 ∧
       disabilityCompensationWithinCap.expected .established
         (10001 / 2) 100010 = some 100010 ∧
       disabilityCompensationWithinCap.expected .negated
@@ -420,10 +436,10 @@ theorem deathCompensationAndFuneralTotal_boundary :
      externalFacts := ["被扶养的人是否为未成年人",
        "被扶养人的年龄（周岁）"] },
    fun dependentMinor ageYears =>
-     if dependentMinor = .negated then
-       .negated
-     else if ageYears < 0 then
+     if ageYears < 0 then
        .undetermined
+     else if dependentMinor = .negated then
+       .negated
      else if 18 ≤ ageYears then
        .negated
      else
@@ -434,49 +450,40 @@ theorem minorDependentLivingExpenseUntil18_established_iff
     minorDependentLivingExpenseUntil18.expected a ageYears =
         .established ↔
       a = .established ∧ 0 ≤ ageYears ∧ ageYears < 18 := by
-  cases a <;> simp only [minorDependentLivingExpenseUntil18]
-  · split
-    · rename_i h; cases h
-    · split
-      · rename_i _ hNeg
-        simp [Rat.not_le.mpr hNeg]
-      · rename_i _ hNonneg
-        split
-        · rename_i hAge
-          simp [Rat.not_lt.mpr hAge]
-        · rename_i hAge
-          simp [Rat.not_lt.mp hNonneg, Rat.not_le.mp hAge]
-  · simp
-  · split
-    · rename_i h; cases h
-    · split <;> simp
-      split <;> simp
+  by_cases hNeg : ageYears < 0
+  · cases a <;> simp [minorDependentLivingExpenseUntil18, hNeg,
+      Rat.not_le.mpr hNeg]
+  · by_cases h18 : 18 ≤ ageYears
+    · cases a <;> simp [minorDependentLivingExpenseUntil18, hNeg, h18,
+        Rat.not_lt.mpr h18]
+    · cases a <;> simp [minorDependentLivingExpenseUntil18, hNeg, h18,
+        Rat.not_lt.mp hNeg, Rat.not_le.mp h18]
 
 theorem minorDependentLivingExpenseUntil18_negated_cases
     (a : FactStatus) (ageYears : Rat) :
-    (a = .negated →
+    (a = .negated → 0 ≤ ageYears →
       minorDependentLivingExpenseUntil18.expected a ageYears =
         .negated) ∧
     (a ≠ .negated → 18 ≤ ageYears →
       minorDependentLivingExpenseUntil18.expected a ageYears =
         .negated) := by
   constructor
-  · intro ha
-    simp [minorDependentLivingExpenseUntil18, ha]
+  · intro ha hNonneg
+    simp [minorDependentLivingExpenseUntil18, ha,
+      Rat.not_lt.mpr hNonneg]
   · intro ha hAge
-    have hNonneg : ¬ ageYears < 0 := by
-      intro hNeg
-      have h18 : (0 : Rat) ≤ 18 := by decide +kernel
-      exact absurd (Rat.le_trans hAge (Rat.le_of_lt hNeg))
+    have hNeg : ¬ ageYears < 0 := by
+      intro h
+      exact absurd (Rat.le_trans hAge (Rat.le_of_lt h))
         (by decide +kernel)
-    simp [minorDependentLivingExpenseUntil18, ha, hNonneg, hAge]
+    simp [minorDependentLivingExpenseUntil18, ha, hNeg, hAge]
 
 theorem minorDependentLivingExpenseUntil18_invalid_age
     (a : FactStatus) (ageYears : Rat)
-    (ha : a ≠ .negated) (hAge : ageYears < 0) :
+    (hAge : ageYears < 0) :
     minorDependentLivingExpenseUntil18.expected a ageYears =
       .undetermined := by
-  simp [minorDependentLivingExpenseUntil18, ha, hAge]
+  simp [minorDependentLivingExpenseUntil18, hAge]
 
 theorem minorDependentLivingExpenseUntil18_boundary :
     minorDependentLivingExpenseUntil18.expected .established
@@ -490,6 +497,8 @@ theorem minorDependentLivingExpenseUntil18_boundary :
       minorDependentLivingExpenseUntil18.expected .undetermined
         18 = .negated ∧
       minorDependentLivingExpenseUntil18.expected .established
+        (-1) = .undetermined ∧
+      minorDependentLivingExpenseUntil18.expected .negated
         (-1) = .undetermined := by
   decide +kernel
 
