@@ -218,7 +218,9 @@ theorem article94_characterization (handlingCase : FactStatus) (stateSecret : Fa
 
 theorem article95Paragraph1_established :
     article95Paragraph1.expected .undetermined .undetermined .undetermined .undetermined .established .undetermined .undetermined .undetermined = ⟨.established, .undetermined, .negated, .negated⟩ ∧
-    article95Paragraph1.expected .established .undetermined .undetermined .undetermined .undetermined .negated .negated .established = ⟨.established, .established, .negated, .negated⟩ := by
+    article95Paragraph1.expected .established .undetermined .undetermined .undetermined .undetermined .negated .negated .established = ⟨.established, .established, .negated, .negated⟩ ∧
+    article95Paragraph1.expected .negated .negated .negated .established .negated .negated .established .negated = ⟨.established, .established, .negated, .negated⟩ ∧
+    article95Paragraph1.expected .negated .negated .negated .established .negated .negated .negated .negated = ⟨.established, .negated, .negated, .negated⟩ := by
   decide
 
 theorem article95Paragraph1_gates :
