@@ -69,6 +69,33 @@ theorem baseMethod_filingGap_iff (issued filed : FactStatus) :
   simp only [baseMethod]
   cases issued <;> cases filed <;> decide
 
+theorem baseMethod_determinationGap_negated_iff (issued filed : FactStatus) :
+    (baseMethod.expected issued filed).determinationGap = .negated ↔
+      issued = .established := by
+  simp only [baseMethod]
+  cases issued <;> decide
+
+theorem baseMethod_determinationGap_undetermined_iff
+    (issued filed : FactStatus) :
+    (baseMethod.expected issued filed).determinationGap = .undetermined ↔
+      issued = .undetermined := by
+  simp only [baseMethod]
+  cases issued <;> decide
+
+theorem baseMethod_filingGap_negated_iff (issued filed : FactStatus) :
+    (baseMethod.expected issued filed).filingGap = .negated ↔
+      issued = .negated ∨ filed = .established := by
+  simp only [baseMethod]
+  cases issued <;> cases filed <;> decide
+
+theorem baseMethod_filingGap_undetermined_iff
+    (issued filed : FactStatus) :
+    (baseMethod.expected issued filed).filingGap = .undetermined ↔
+      (issued = .established ∧ filed = .undetermined) ∨
+        (issued = .undetermined ∧ filed ≠ .established) := by
+  simp only [baseMethod]
+  cases issued <;> cases filed <;> decide
+
 theorem baseMethod_gaps_not_both_established
     (issued filed : FactStatus) :
     ¬ ((baseMethod.expected issued filed).determinationGap =
@@ -203,6 +230,24 @@ theorem applicableRate_missing_or_unlocated_none
         none ∧
       applicableRate.expected config province place year .negated = none := by
   simp [applicableRate, hconfig]
+
+theorem applicableRate_nonestablished_location_none
+    (config : Nat → Nat → Nat → Option Rat) (province place year : Nat)
+    (location : FactStatus) (h : location ≠ .established) :
+    applicableRate.expected config province place year location = none := by
+  cases location with
+  | established => exact absurd rfl h
+  | negated => rfl
+  | undetermined => rfl
+
+theorem applicableRate_configured_but_unlocated_none :
+    applicableRate.expected (fun _ _ _ => some (7 / 100)) 1 1 2024
+        .undetermined = none ∧
+      applicableRate.expected (fun _ _ _ => some (7 / 100)) 1 1 2024
+        .negated = none ∧
+      applicableRate.expected (fun _ _ _ => some (7 / 100)) 1 1 2024
+        .established = some (7 / 100) := by
+  exact ⟨rfl, rfl, by simp [applicableRate]⟩
 
 theorem applicableRate_years_may_differ :
     ∃ config : Nat → Nat → Nat → Option Rat,
