@@ -43,6 +43,12 @@
   },
   {
     "law_id": "cn_04_072",
+    "article": "17",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.Intake",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.Intake.place_routes_all_states"
+  },
+  {
+    "law_id": "cn_04_072",
     "article": "18",
     "module": "CnLaw.Semantics.Procedural.CommunityCorrections.Intake",
     "theorem": "CnLaw.Semantics.CommunityCorrections.Intake.assessor_eligible"
@@ -73,6 +79,18 @@
   },
   {
     "law_id": "cn_04_072",
+    "article": "18",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.Intake",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.Intake.assessment_completeness_negated_iff"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "18",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.Intake",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.Intake.assessment_completeness_undetermined_iff"
+  },
+  {
+    "law_id": "cn_04_072",
     "article": "19",
     "module": "CnLaw.Semantics.Procedural.CommunityCorrections.Intake",
     "theorem": "CnLaw.Semantics.CommunityCorrections.Intake.decision_basis_iff"
@@ -91,6 +109,18 @@
   },
   {
     "law_id": "cn_04_072",
+    "article": "19",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.Intake",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.Intake.notice_negated_iff"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "19",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.Intake",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.Intake.notice_undetermined_iff"
+  },
+  {
+    "law_id": "cn_04_072",
     "article": "22",
     "module": "CnLaw.Semantics.Procedural.CommunityCorrections.Intake",
     "theorem": "CnLaw.Semantics.CommunityCorrections.Intake.intake_complete_iff"
@@ -100,5 +130,17 @@
     "article": "22",
     "module": "CnLaw.Semantics.Procedural.CommunityCorrections.Intake",
     "theorem": "CnLaw.Semantics.CommunityCorrections.Intake.intake_missing_archive"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "22",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.Intake",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.Intake.intake_negated_iff"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "22",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.Intake",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.Intake.intake_undetermined_iff"
   }
 ]

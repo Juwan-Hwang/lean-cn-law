@@ -17,6 +17,55 @@ https://mzt.fujian.gov.cn/gk/zcfg/flfggz/202004/t20200401_5227017.htm
 namespace CnLaw.Semantics.CommunityCorrections.Intake
 open CnLaw CnLaw.Organization
 
+@[legal_auxiliary "三值合取否定条件，供并列必要项的刻画证明"]
+theorem factStatus_and_negated_iff (a b : FactStatus) :
+    a.and b = .negated ↔ a = .negated ∨ b = .negated := by
+  cases a <;> cases b <;> decide
+
+@[legal_auxiliary "三值合取未定条件：无确定否定且至少一项未定"]
+theorem factStatus_and_undetermined_iff (a b : FactStatus) :
+    a.and b = .undetermined ↔
+      (a = .undetermined ∧ b ≠ .negated) ∨
+        (b = .undetermined ∧ a ≠ .negated) := by
+  cases a <;> cases b <;> decide
+
+@[legal_auxiliary "三值全合取否定条件：存在确定缺项"]
+theorem factStatus_all_negated_iff (xs : List FactStatus) :
+    FactStatus.all xs = .negated ↔ ∃ x ∈ xs, x = .negated := by
+  induction xs with
+  | nil => simp [FactStatus.all]
+  | cons x xs ih =>
+    simp only [FactStatus.all, factStatus_and_negated_iff, ih,
+      List.mem_cons]
+    constructor
+    · rintro (rfl | ⟨y, hy, rfl⟩)
+      · exact ⟨.negated, Or.inl rfl, rfl⟩
+      · exact ⟨.negated, Or.inr hy, rfl⟩
+    · rintro ⟨y, rfl | hy, rfl⟩
+      · exact Or.inl rfl
+      · exact Or.inr ⟨.negated, hy, rfl⟩
+
+@[legal_auxiliary "三值全合取未定条件：无确定缺项且至少一项未定"]
+theorem factStatus_all_undetermined_iff (xs : List FactStatus) :
+    FactStatus.all xs = .undetermined ↔
+      (∀ x ∈ xs, x ≠ .negated) ∧ ∃ x ∈ xs, x = .undetermined := by
+  induction xs with
+  | nil => simp [FactStatus.all]
+  | cons x xs ih =>
+    simp only [FactStatus.all, factStatus_and_undetermined_iff, ih,
+      List.mem_cons, forall_eq_or_imp]
+    constructor
+    · rintro (⟨rfl, hne⟩ | ⟨⟨hall, y, hy, rfl⟩, hne⟩)
+      · refine ⟨⟨by decide, fun z hz hneg => ?_⟩, .undetermined,
+          Or.inl rfl, rfl⟩
+        exact hne (factStatus_all_negated_iff xs |>.mpr ⟨z, hz, hneg⟩)
+      · exact ⟨⟨hne, hall⟩, .undetermined, Or.inr hy, rfl⟩
+    · rintro ⟨⟨hne, hall⟩, y, rfl | hy, rfl⟩
+      · exact Or.inl ⟨rfl, fun hneg =>
+          (factStatus_all_negated_iff xs |>.mp hneg).elim
+            fun z hz => hall z hz.1 hz.2⟩
+      · exact Or.inr ⟨⟨hall, .undetermined, hy, rfl⟩, hne⟩
+
 /-- 触发社区矫正的四类决定。暂予监外执行含决定与批准两种作出方式：
 人民法院决定、监狱管理机关与公安机关批准，主体对应见 `authority`。 -/
 @[legal_model, legal_non_action] inductive DecisionKind where
@@ -161,6 +210,48 @@ theorem unknown_fallback_stays_open (multiple : FactStatus) :
     placeCheck.expected .principleBased multiple .undetermined = .undetermined := by
   cases multiple <;> decide
 
+/-- 多地居住与兜底触发的全部九种状态下，三条确定依据
+（居住地、经常居住地、原则确定）的完整结果向量。多地居住且无需
+兜底时居住地与经常居住地两条依据同时成立（经常居住地是可选而非
+强制改定）；单地居住时经常居住地依据恒否定，兜底未核实时亦然。 -/
+theorem place_routes_all_states :
+    (placeCheck.expected .residence .established .established,
+      placeCheck.expected .habitualResidence .established .established,
+      placeCheck.expected .principleBased .established .established) =
+        (.negated, .negated, .established) ∧
+    (placeCheck.expected .residence .established .negated,
+      placeCheck.expected .habitualResidence .established .negated,
+      placeCheck.expected .principleBased .established .negated) =
+        (.established, .established, .negated) ∧
+    (placeCheck.expected .residence .established .undetermined,
+      placeCheck.expected .habitualResidence .established .undetermined,
+      placeCheck.expected .principleBased .established .undetermined) =
+        (.undetermined, .undetermined, .undetermined) ∧
+    (placeCheck.expected .residence .negated .established,
+      placeCheck.expected .habitualResidence .negated .established,
+      placeCheck.expected .principleBased .negated .established) =
+        (.negated, .negated, .established) ∧
+    (placeCheck.expected .residence .negated .negated,
+      placeCheck.expected .habitualResidence .negated .negated,
+      placeCheck.expected .principleBased .negated .negated) =
+        (.established, .negated, .negated) ∧
+    (placeCheck.expected .residence .negated .undetermined,
+      placeCheck.expected .habitualResidence .negated .undetermined,
+      placeCheck.expected .principleBased .negated .undetermined) =
+        (.undetermined, .negated, .undetermined) ∧
+    (placeCheck.expected .residence .undetermined .established,
+      placeCheck.expected .habitualResidence .undetermined .established,
+      placeCheck.expected .principleBased .undetermined .established) =
+        (.negated, .negated, .established) ∧
+    (placeCheck.expected .residence .undetermined .negated,
+      placeCheck.expected .habitualResidence .undetermined .negated,
+      placeCheck.expected .principleBased .undetermined .negated) =
+        (.established, .undetermined, .negated) ∧
+    (placeCheck.expected .residence .undetermined .undetermined,
+      placeCheck.expected .habitualResidence .undetermined .undetermined,
+      placeCheck.expected .principleBased .undetermined .undetermined) =
+        (.undetermined, .undetermined, .undetermined) := by decide
+
 /-- 调查评估的受托主体。 -/
 @[legal_model, legal_non_action] inductive Assessor where
   | correctionInstitution | socialOrganization
@@ -210,7 +301,7 @@ theorem assessor_eligible (a : Assessor) : a ∈ assessors.expected := by
   ⟨{ source := assessors.reading.source
      methods := [.literal, .systematic]
      conclusion := "评估实际进行且两方面均覆盖才完整；协助义务随评估进行而触发，未进行时未触发；所提意见仅供决定时参考，永不取得决定效力。"
-     scopeNote := "未进行评估时不产生完整评估或参考意见，协助义务亦不触发；是否进行未定时完整性保留未定。是否根据需要委托由决定机关裁量，本模型不强制委托。"
+     scopeNote := "未进行评估时不产生完整评估或参考意见，协助义务亦不触发；是否进行未定时，仅在两方面均无确定缺失时完整性保留未定，任一方面确定未覆盖时完整性即否定。是否根据需要委托由决定机关裁量，本模型不强制委托。"
      externalFacts := ["评估是否进行、两方面是否均已评估、必要协助是否提供。"] },
    fun conducted covered assistance =>
      (conducted.and (FactStatus.all (aspects.expected.map covered)),
@@ -227,6 +318,30 @@ theorem assessment_complete_iff (c h : FactStatus) (a : Aspect → FactStatus) :
       c = .established ∧ a .socialDanger = .established ∧
         a .communityImpact = .established := by
   simp [assessment, aspects, FactStatus.all, FactStatus.and_eq_established_iff]
+
+/-- 完整性否定当且仅当未进行，或任一方面确定未覆盖；是否进行
+未定但已知一方面未覆盖时，完整性是否定而非未定。 -/
+theorem assessment_completeness_negated_iff (c h : FactStatus)
+    (a : Aspect → FactStatus) :
+    (assessment.expected c a h).1 = .negated ↔
+      c = .negated ∨ a .socialDanger = .negated ∨
+        a .communityImpact = .negated := by
+  cases c <;> cases hs : a .socialDanger <;>
+    cases hi : a .communityImpact <;>
+    simp [assessment, aspects, FactStatus.all, FactStatus.and, hs, hi]
+
+/-- 完整性未定当且仅当无确定缺失（已进行与否、两方面覆盖均未被
+否定）且至少一项未定。 -/
+theorem assessment_completeness_undetermined_iff (c h : FactStatus)
+    (a : Aspect → FactStatus) :
+    (assessment.expected c a h).1 = .undetermined ↔
+      c ≠ .negated ∧ a .socialDanger ≠ .negated ∧
+        a .communityImpact ≠ .negated ∧
+        (c = .undetermined ∨ a .socialDanger = .undetermined ∨
+          a .communityImpact = .undetermined) := by
+  cases c <;> cases hs : a .socialDanger <;>
+    cases hi : a .communityImpact <;>
+    simp [assessment, aspects, FactStatus.all, FactStatus.and, hs, hi]
 
 theorem assistance_required_when_conducted (a : Aspect → FactStatus)
     (h : FactStatus) :
@@ -308,6 +423,30 @@ theorem notice_complete_iff (done : NoticeItem → FactStatus) :
   simp [noticeCheck, noticeItems, FactStatus.all,
     FactStatus.and_eq_established_iff]
 
+/-- 教育告知否定当且仅当四项中存在确定缺项。 -/
+theorem notice_negated_iff (done : NoticeItem → FactStatus) :
+    noticeCheck.expected done = .negated ↔
+      done .education = .negated ∨ done .rulesToObey = .negated ∨
+        done .legalConsequences = .negated ∨
+        done .reportOrder = .negated := by
+  cases h1 : done .education <;> cases h2 : done .rulesToObey <;>
+    cases h3 : done .legalConsequences <;> cases h4 : done .reportOrder <;>
+    simp [noticeCheck, noticeItems, FactStatus.all, FactStatus.and, h1, h2, h3, h4]
+
+/-- 教育告知未定当且仅当四项均无确定缺失且至少一项未定。 -/
+theorem notice_undetermined_iff (done : NoticeItem → FactStatus) :
+    noticeCheck.expected done = .undetermined ↔
+      done .education ≠ .negated ∧ done .rulesToObey ≠ .negated ∧
+        done .legalConsequences ≠ .negated ∧
+        done .reportOrder ≠ .negated ∧
+        (done .education = .undetermined ∨
+          done .rulesToObey = .undetermined ∨
+          done .legalConsequences = .undetermined ∨
+          done .reportOrder = .undetermined) := by
+  cases h1 : done .education <;> cases h2 : done .rulesToObey <;>
+    cases h3 : done .legalConsequences <;> cases h4 : done .reportOrder <;>
+    simp [noticeCheck, noticeItems, FactStatus.all, FactStatus.and, h1, h2, h3, h4]
+
 theorem notice_missing_consequences (done : NoticeItem → FactStatus)
     (h : done .legalConsequences = .negated) :
     noticeCheck.expected done = .negated := by
@@ -376,6 +515,99 @@ theorem intake_complete_iff (step : IntakeStep → FactStatus)
        declared .rulesToObey = .established) := by
   simp [intakeCheck, intakeSteps, declarationItems, FactStatus.all,
     FactStatus.and_eq_established_iff, and_assoc]
+
+/-- 接收否定当且仅当四项步骤与三项宣告中存在确定缺项；仅漏宣告
+期限一项亦否定，不降为未定。 -/
+theorem intake_negated_iff (step : IntakeStep → FactStatus)
+    (declared : DeclarationItem → FactStatus) :
+    intakeCheck.expected step declared = .negated ↔
+      step .checkDocuments = .negated ∨ step .verifyIdentity = .negated ∨
+        step .register = .negated ∨ step .createArchive = .negated ∨
+        declared .crimeFacts = .negated ∨
+        declared .correctionPeriod = .negated ∨
+        declared .rulesToObey = .negated := by
+  simp only [intakeCheck, intakeSteps, declarationItems, List.map_cons,
+    List.map_nil, factStatus_and_negated_iff, factStatus_all_negated_iff,
+    List.mem_cons, List.not_mem_nil, or_false,
+    or_and_right, exists_or, exists_eq_left, or_assoc]
+
+/-- 接收未定当且仅当七项均无确定缺失且至少一项未定；身份核实
+未明仅在其他六项均无确定缺失时使接收保留未定。 -/
+theorem intake_undetermined_iff (step : IntakeStep → FactStatus)
+    (declared : DeclarationItem → FactStatus) :
+    intakeCheck.expected step declared = .undetermined ↔
+      step .checkDocuments ≠ .negated ∧ step .verifyIdentity ≠ .negated ∧
+        step .register ≠ .negated ∧ step .createArchive ≠ .negated ∧
+        declared .crimeFacts ≠ .negated ∧
+        declared .correctionPeriod ≠ .negated ∧
+        declared .rulesToObey ≠ .negated ∧
+        (step .checkDocuments = .undetermined ∨
+          step .verifyIdentity = .undetermined ∨
+          step .register = .undetermined ∨
+          step .createArchive = .undetermined ∨
+          declared .crimeFacts = .undetermined ∨
+          declared .correctionPeriod = .undetermined ∨
+          declared .rulesToObey = .undetermined) := by
+  have hs : FactStatus.all (intakeSteps.expected.map step) = .undetermined ↔
+      (step .checkDocuments ≠ .negated ∧ step .verifyIdentity ≠ .negated ∧
+        step .register ≠ .negated ∧ step .createArchive ≠ .negated) ∧
+      (step .checkDocuments = .undetermined ∨
+        step .verifyIdentity = .undetermined ∨
+        step .register = .undetermined ∨
+        step .createArchive = .undetermined) := by
+    simp only [intakeSteps, List.map_cons, List.map_nil,
+      factStatus_all_undetermined_iff, List.mem_cons, List.not_mem_nil,
+      forall_eq_or_imp, or_false, or_and_right,
+      exists_or, exists_eq_left, forall_eq]
+  have hd : FactStatus.all (declarationItems.expected.map declared) =
+        .undetermined ↔
+      (declared .crimeFacts ≠ .negated ∧
+        declared .correctionPeriod ≠ .negated ∧
+        declared .rulesToObey ≠ .negated) ∧
+      (declared .crimeFacts = .undetermined ∨
+        declared .correctionPeriod = .undetermined ∨
+        declared .rulesToObey = .undetermined) := by
+    simp only [declarationItems, List.map_cons, List.map_nil,
+      factStatus_all_undetermined_iff, List.mem_cons, List.not_mem_nil,
+      forall_eq_or_imp, or_false, or_and_right,
+      exists_or, exists_eq_left, forall_eq]
+  have hsn : FactStatus.all (intakeSteps.expected.map step) ≠ .negated ↔
+      step .checkDocuments ≠ .negated ∧ step .verifyIdentity ≠ .negated ∧
+        step .register ≠ .negated ∧ step .createArchive ≠ .negated := by
+    simp only [ne_eq, intakeSteps, List.map_cons, List.map_nil,
+      factStatus_all_negated_iff, List.mem_cons, List.not_mem_nil,
+      or_false, or_and_right, exists_or, exists_eq_left, not_or]
+  have hdn : FactStatus.all (declarationItems.expected.map declared) ≠
+        .negated ↔
+      declared .crimeFacts ≠ .negated ∧
+        declared .correctionPeriod ≠ .negated ∧
+        declared .rulesToObey ≠ .negated := by
+    simp only [ne_eq, declarationItems, List.map_cons, List.map_nil,
+      factStatus_all_negated_iff, List.mem_cons, List.not_mem_nil,
+      or_false, or_and_right, exists_or, exists_eq_left, not_or]
+  simp only [intakeCheck, factStatus_and_undetermined_iff, hs, hd, hsn, hdn]
+  constructor
+  · rintro (⟨⟨⟨a, b, c, d⟩, u⟩, e, f, g⟩ | ⟨⟨⟨e, f, g⟩, u⟩, a, b, c, d⟩)
+    · refine ⟨a, b, c, d, e, f, g, ?_⟩
+      rcases u with u | u | u | u
+      · exact Or.inl u
+      · exact Or.inr (Or.inl u)
+      · exact Or.inr (Or.inr (Or.inl u))
+      · exact Or.inr (Or.inr (Or.inr (Or.inl u)))
+    · refine ⟨a, b, c, d, e, f, g, ?_⟩
+      rcases u with u | u | u
+      · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl u))))
+      · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl u)))))
+      · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr u)))))
+  · rintro ⟨a, b, c, d, e, f, g, u⟩
+    rcases u with u | u | u | u | u | u | u
+    · exact Or.inl ⟨⟨⟨a, b, c, d⟩, Or.inl u⟩, e, f, g⟩
+    · exact Or.inl ⟨⟨⟨a, b, c, d⟩, Or.inr (Or.inl u)⟩, e, f, g⟩
+    · exact Or.inl ⟨⟨⟨a, b, c, d⟩, Or.inr (Or.inr (Or.inl u))⟩, e, f, g⟩
+    · exact Or.inl ⟨⟨⟨a, b, c, d⟩, Or.inr (Or.inr (Or.inr u))⟩, e, f, g⟩
+    · exact Or.inr ⟨⟨⟨e, f, g⟩, Or.inl u⟩, a, b, c, d⟩
+    · exact Or.inr ⟨⟨⟨e, f, g⟩, Or.inr (Or.inl u)⟩, a, b, c, d⟩
+    · exact Or.inr ⟨⟨⟨e, f, g⟩, Or.inr (Or.inr u)⟩, a, b, c, d⟩
 
 theorem intake_missing_archive (step : IntakeStep → FactStatus)
     (declared : DeclarationItem → FactStatus)
