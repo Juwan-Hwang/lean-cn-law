@@ -112,6 +112,18 @@ theorem residentStatus_invalid_days_undetermined :
   refine ⟨?_, ?_, ?_⟩ <;> simp only [residentStatus] <;>
     rw [ite_eq_left (by grind)]
 
+theorem residentStatus_invalid_days_undetermined_all
+    (domicile : FactStatus) (days : Rat)
+    (hdom : domicile ≠ .established)
+    (hinvalid : days < 0 ∨ 366 < days) :
+    residentStatus.expected domicile days = .undetermined := by
+  cases domicile
+  · exact absurd rfl hdom
+  · simp only [residentStatus]
+    rw [ite_eq_left hinvalid]
+  · simp only [residentStatus]
+    rw [ite_eq_left hinvalid]
+
 /-- 第6条第1款第（四）项财产租赁所得应纳税所得额：每次收入
 不超过四千元的减除费用八百元，四千元以上的减除百分之二十
 的费用，余额为应纳税所得额。输入为整数分，结果为有理数分
@@ -193,6 +205,12 @@ theorem rentalTaxableIncome_monotone (a b : Int) (x y : Rat)
     simp only [rentalTaxableIncome] at ha
     rw [ite_eq_left (by grind : a < 0)] at ha
     cases ha
+
+theorem rentalTaxableIncome_negative_none (incomeFen : Int)
+    (hneg : incomeFen < 0) :
+    rentalTaxableIncome.expected incomeFen = none := by
+  simp only [rentalTaxableIncome]
+  rw [ite_eq_left hneg]
 
 /-- 第6条第3款公益慈善捐赠扣除：个人将其所得对教育、扶贫、
 济困等公益慈善事业进行捐赠，捐赠额未超过纳税人申报的应纳税
@@ -281,6 +299,59 @@ theorem donationDeduction_invalid_none :
   refine ⟨?_, ?_, ?_⟩ <;> simp only [donationDeduction] <;>
     split <;> grind
 
+theorem donationDeduction_undetermined_iff
+    (donationFen declaredFen : Int) (hd : 0 ≤ donationFen) :
+    (donationDeduction.expected .established .undetermined donationFen
+        declaredFen = some (donationFen : Rat) ↔
+      10 * (donationFen : Rat) ≤ 3 * (declaredFen : Rat)) ∧
+    (donationDeduction.expected .established .undetermined donationFen
+        declaredFen = none ↔
+      ¬ 10 * (donationFen : Rat) ≤ 3 * (declaredFen : Rat)) := by
+  have hd' : (0 : Rat) ≤ (donationFen : Rat) := by exact_mod_cast hd
+  simp only [donationDeduction]
+  rw [ite_eq_right (by grind : ¬ donationFen < 0)]
+  by_cases hdeclared : declaredFen < 0
+  · rw [ite_eq_left hdeclared]
+    have hdeclared' : (declaredFen : Rat) < 0 := by exact_mod_cast hdeclared
+    constructor <;> simp <;> grind
+  · rw [ite_eq_right hdeclared]
+    by_cases hcap : (donationFen : Rat) ≤ 3 / 10 * (declaredFen : Rat)
+    · rw [ite_eq_left hcap]
+      constructor <;> simp <;> grind
+    · rw [ite_eq_right hcap]
+      constructor <;> simp <;> grind
+
+theorem donationDeduction_undetermined_declared_200000 :
+    donationDeduction.expected .established .undetermined 50000
+        200000 = some 50000 ∧
+      donationDeduction.expected .established .undetermined 60001
+        200000 = none ∧
+      donationDeduction.expected .established .established 50000
+        (-1) = some 50000 := by
+  refine ⟨?_, ?_, ?_⟩ <;> simp only [donationDeduction] <;>
+    split <;> grind
+
+theorem donationDeduction_negative_donation_none
+    (fullDeduction : FactStatus) (donationFen declaredFen : Int)
+    (hneg : donationFen < 0) :
+    donationDeduction.expected .established fullDeduction donationFen
+        declaredFen = none := by
+  simp only [donationDeduction]
+  rw [ite_eq_left hneg]
+
+theorem donationDeduction_negative_declared_none_without_full
+    (fullDeduction : FactStatus) (donationFen declaredFen : Int)
+    (hfull : fullDeduction ≠ .established)
+    (hneg : declaredFen < 0) :
+    donationDeduction.expected .established fullDeduction donationFen
+        declaredFen = none := by
+  cases fullDeduction
+  · exact absurd rfl hfull
+  · simp only [donationDeduction]
+    split <;> rfl
+  · simp only [donationDeduction]
+    split <;> rfl
+
 /-- 第7条境外所得抵免：居民个人从中国境外取得的所得，可以
 从其应纳税额中抵免已在境外缴纳的个人所得税税额，但抵免额
 不得超过该纳税人境外所得依照本法规定计算的应纳税额。抵免额
@@ -347,6 +418,12 @@ theorem foreignTaxCredit_monotone_paid (a b capFen x y : Int)
   simp only [foreignTaxCredit] at ha hb
   split at ha <;> split at hb <;> simp_all <;> grind
 
+theorem foreignTaxCredit_negative_none (paidFen capFen : Int)
+    (hneg : paidFen < 0 ∨ capFen < 0) :
+    foreignTaxCredit.expected .established paidFen capFen = none := by
+  simp only [foreignTaxCredit]
+  rw [ite_eq_left hneg]
+
 /-- 第17条扣缴手续费：对扣缴义务人按照所扣缴的税款，付给
 百分之二的手续费。手续费为所扣缴税款的百分之二，输入为
 整数分，结果为有理数分的舍入前精确值；非扣缴义务人或者
@@ -407,5 +484,11 @@ theorem withholdingFee_monotone (a b : Int) (x y : Rat)
   have hab : (a : Rat) ≤ (b : Rat) := by exact_mod_cast hle
   simp only [withholdingFee] at ha hb
   split at ha <;> split at hb <;> simp_all <;> grind
+
+theorem withholdingFee_negative_none (withheldFen : Int)
+    (hneg : withheldFen < 0) :
+    withholdingFee.expected .established withheldFen = none := by
+  simp only [withholdingFee]
+  rw [ite_eq_left hneg]
 
 end CnLaw.Semantics.Economic.Taxation.ResidenceRentalDonationCredit
