@@ -31,7 +31,13 @@ import CnLaw.Semantics.Administrative.EmergencyResponse.FalseInformation
 公职人员身份、构成犯罪等附加事实未定时只影响依赖
 该事实的结论，未定不塌陷为否定、也不污染无关结论，
 强三值析取中任一分支确立时结论即确立。多项结论依次
-对应各模型结论与范围说明列明的顺序。
+对应各模型结论与范围说明列明的顺序。各条
+characterization 为完整结论向量等式，并逐项给出
+成立与否定的充要条件（未定即两者皆非）；gates 为
+整向量混合对照，含第98条严重后果未定而公职身份
+确立、严重后果否定而公职身份未定，与第102条
+犯罪未定等复验见证，使删去主体或附加门控、交换
+结论分量、把未定塌陷为否定都会被固定期望拒绝。
 -/
 
 namespace CnLaw.Semantics.Administrative.EmergencyResponse.PenaltyTriggers
@@ -60,6 +66,16 @@ theorem factStatus_and_established_iff (a b : FactStatus) :
     (a.and b) = .established ↔ a = .established ∧ b = .established := by
   cases a <;> cases b <;> simp [FactStatus.and]
 
+@[legal_auxiliary "三值析取否定条件，供并列行为独立入参的刻画证明"]
+theorem factStatus_or_negated_iff (a b : FactStatus) :
+    (a.or b) = .negated ↔ a = .negated ∧ b = .negated := by
+  cases a <;> cases b <;> simp [FactStatus.or]
+
+@[legal_auxiliary "三值合取否定条件，供附加事实门控的刻画证明"]
+theorem factStatus_and_negated_iff (a b : FactStatus) :
+    (a.and b) = .negated ↔ a = .negated ∨ b = .negated := by
+  cases a <;> cases b <;> simp [FactStatus.and]
+
 
 @[legal_model] def article95 :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus → FactStatus → FactStatus → FactStatus → FactStatus → FactStatus → FactStatus → FactStatus → FactStatus → FactStatus → TriggerTriple) :=
@@ -80,22 +96,27 @@ theorem article95_established :
   decide
 
 theorem article95_gates :
-    (article95.expected .undetermined .undetermined .undetermined .undetermined .undetermined .undetermined .undetermined .undetermined .undetermined .undetermined .undetermined .undetermined .undetermined .undetermined).firstTrigger = .undetermined ∧
-      (article95.expected .undetermined .undetermined .undetermined .undetermined .undetermined .undetermined .undetermined .undetermined .undetermined .undetermined .undetermined .undetermined .undetermined .undetermined).secondTrigger = .undetermined ∧
-      (article95.expected .undetermined .undetermined .undetermined .undetermined .undetermined .undetermined .undetermined .undetermined .undetermined .undetermined .undetermined .undetermined .undetermined .undetermined).thirdTrigger = .undetermined ∧
-      (article95.expected .negated .negated .negated .negated .negated .negated .negated .negated .negated .negated .negated .negated .negated .negated).firstTrigger = .negated ∧
-      (article95.expected .negated .negated .negated .negated .negated .negated .negated .negated .negated .negated .negated .negated .negated .negated).secondTrigger = .negated ∧
-      (article95.expected .negated .negated .negated .negated .negated .negated .negated .negated .negated .negated .negated .negated .negated .negated).thirdTrigger = .negated := by
+    article95.expected .negated .negated .established .established .established .established .established .established .established .established .established .established .established .established = ⟨.negated, .negated, .negated⟩ ∧
+    article95.expected .undetermined .negated .established .established .negated .established .negated .negated .negated .negated .negated .negated .negated .negated = ⟨.undetermined, .undetermined, .undetermined⟩ ∧
+    article95.expected .established .negated .negated .established .negated .negated .negated .negated .negated .negated .negated .negated .negated .negated = ⟨.negated, .negated, .negated⟩ ∧
+    article95.expected .established .negated .established .negated .negated .negated .negated .negated .negated .negated .negated .negated .established .negated = ⟨.negated, .established, .established⟩ ∧
+    article95.expected .established .negated .established .established .negated .negated .negated .negated .negated .negated .negated .negated .negated .negated = ⟨.established, .negated, .negated⟩ ∧
+    article95.expected .established .negated .established .undetermined .negated .undetermined .negated .negated .negated .negated .negated .negated .negated .negated = ⟨.undetermined, .undetermined, .undetermined⟩ ∧
+    article95.expected .negated .established .established .negated .established .negated .negated .negated .negated .negated .negated .negated .negated .established = ⟨.established, .established, .established⟩ ∧
+    article95.expected .established .negated .established .established .negated .negated .negated .negated .negated .negated .negated .negated .negated .undetermined = ⟨.established, .undetermined, .undetermined⟩ ∧
+    article95.expected .established .negated .undetermined .established .negated .established .negated .negated .negated .negated .negated .negated .negated .negated = ⟨.undetermined, .established, .established⟩ ∧
+    article95.expected .established .negated .established .established .negated .undetermined .undetermined .undetermined .undetermined .undetermined .undetermined .undetermined .undetermined .undetermined = ⟨.established, .undetermined, .undetermined⟩ := by
   decide
 
 theorem article95_characterization (subjectLocalGovernment : FactStatus) (subjectCountyDepartment : FactStatus) (violatesThisLaw : FactStatus) (notPerformDuty : FactStatus) (improperPerformDuty : FactStatus) (circumstance1 : FactStatus) (circumstance2 : FactStatus) (circumstance3 : FactStatus) (circumstance4 : FactStatus) (circumstance5 : FactStatus) (circumstance6 : FactStatus) (circumstance7 : FactStatus) (circumstance8 : FactStatus) (circumstance9 : FactStatus) :
-    ((article95.expected subjectLocalGovernment subjectCountyDepartment violatesThisLaw notPerformDuty improperPerformDuty circumstance1 circumstance2 circumstance3 circumstance4 circumstance5 circumstance6 circumstance7 circumstance8 circumstance9).firstTrigger = .established ↔
-        (((subjectLocalGovernment = .established ∨ subjectCountyDepartment = .established) ∧ violatesThisLaw = .established) ∧ (notPerformDuty = .established ∨ improperPerformDuty = .established))) ∧
-      ((article95.expected subjectLocalGovernment subjectCountyDepartment violatesThisLaw notPerformDuty improperPerformDuty circumstance1 circumstance2 circumstance3 circumstance4 circumstance5 circumstance6 circumstance7 circumstance8 circumstance9).secondTrigger = .established ↔
-        ((subjectLocalGovernment = .established ∨ subjectCountyDepartment = .established) ∧ ((((((((circumstance1 = .established ∨ circumstance2 = .established) ∨ circumstance3 = .established) ∨ circumstance4 = .established) ∨ circumstance5 = .established) ∨ circumstance6 = .established) ∨ circumstance7 = .established) ∨ circumstance8 = .established) ∨ circumstance9 = .established))) ∧
-      ((article95.expected subjectLocalGovernment subjectCountyDepartment violatesThisLaw notPerformDuty improperPerformDuty circumstance1 circumstance2 circumstance3 circumstance4 circumstance5 circumstance6 circumstance7 circumstance8 circumstance9).thirdTrigger = .established ↔
-        ((subjectLocalGovernment = .established ∨ subjectCountyDepartment = .established) ∧ ((((((((circumstance1 = .established ∨ circumstance2 = .established) ∨ circumstance3 = .established) ∨ circumstance4 = .established) ∨ circumstance5 = .established) ∨ circumstance6 = .established) ∨ circumstance7 = .established) ∨ circumstance8 = .established) ∨ circumstance9 = .established))) := by
-  simp [article95, factStatus_or_established_iff, factStatus_and_established_iff]
+    (article95.expected subjectLocalGovernment subjectCountyDepartment violatesThisLaw notPerformDuty improperPerformDuty circumstance1 circumstance2 circumstance3 circumstance4 circumstance5 circumstance6 circumstance7 circumstance8 circumstance9 = ⟨(((subjectLocalGovernment.or subjectCountyDepartment).and violatesThisLaw).and (notPerformDuty.or improperPerformDuty)), ((subjectLocalGovernment.or subjectCountyDepartment).and ((((((((circumstance1.or circumstance2).or circumstance3).or circumstance4).or circumstance5).or circumstance6).or circumstance7).or circumstance8).or circumstance9)), ((subjectLocalGovernment.or subjectCountyDepartment).and ((((((((circumstance1.or circumstance2).or circumstance3).or circumstance4).or circumstance5).or circumstance6).or circumstance7).or circumstance8).or circumstance9))⟩) ∧
+    (((article95.expected subjectLocalGovernment subjectCountyDepartment violatesThisLaw notPerformDuty improperPerformDuty circumstance1 circumstance2 circumstance3 circumstance4 circumstance5 circumstance6 circumstance7 circumstance8 circumstance9).firstTrigger = .established ↔ (((subjectLocalGovernment = .established ∨ subjectCountyDepartment = .established) ∧ violatesThisLaw = .established) ∧ (notPerformDuty = .established ∨ improperPerformDuty = .established))) ∧
+      ((article95.expected subjectLocalGovernment subjectCountyDepartment violatesThisLaw notPerformDuty improperPerformDuty circumstance1 circumstance2 circumstance3 circumstance4 circumstance5 circumstance6 circumstance7 circumstance8 circumstance9).secondTrigger = .established ↔ ((subjectLocalGovernment = .established ∨ subjectCountyDepartment = .established) ∧ ((((((((circumstance1 = .established ∨ circumstance2 = .established) ∨ circumstance3 = .established) ∨ circumstance4 = .established) ∨ circumstance5 = .established) ∨ circumstance6 = .established) ∨ circumstance7 = .established) ∨ circumstance8 = .established) ∨ circumstance9 = .established))) ∧
+      ((article95.expected subjectLocalGovernment subjectCountyDepartment violatesThisLaw notPerformDuty improperPerformDuty circumstance1 circumstance2 circumstance3 circumstance4 circumstance5 circumstance6 circumstance7 circumstance8 circumstance9).thirdTrigger = .established ↔ ((subjectLocalGovernment = .established ∨ subjectCountyDepartment = .established) ∧ ((((((((circumstance1 = .established ∨ circumstance2 = .established) ∨ circumstance3 = .established) ∨ circumstance4 = .established) ∨ circumstance5 = .established) ∨ circumstance6 = .established) ∨ circumstance7 = .established) ∨ circumstance8 = .established) ∨ circumstance9 = .established)))) ∧
+    (((article95.expected subjectLocalGovernment subjectCountyDepartment violatesThisLaw notPerformDuty improperPerformDuty circumstance1 circumstance2 circumstance3 circumstance4 circumstance5 circumstance6 circumstance7 circumstance8 circumstance9).firstTrigger = .negated ↔ (((subjectLocalGovernment = .negated ∧ subjectCountyDepartment = .negated) ∨ violatesThisLaw = .negated) ∨ (notPerformDuty = .negated ∧ improperPerformDuty = .negated))) ∧
+      ((article95.expected subjectLocalGovernment subjectCountyDepartment violatesThisLaw notPerformDuty improperPerformDuty circumstance1 circumstance2 circumstance3 circumstance4 circumstance5 circumstance6 circumstance7 circumstance8 circumstance9).secondTrigger = .negated ↔ ((subjectLocalGovernment = .negated ∧ subjectCountyDepartment = .negated) ∨ ((((((((circumstance1 = .negated ∧ circumstance2 = .negated) ∧ circumstance3 = .negated) ∧ circumstance4 = .negated) ∧ circumstance5 = .negated) ∧ circumstance6 = .negated) ∧ circumstance7 = .negated) ∧ circumstance8 = .negated) ∧ circumstance9 = .negated))) ∧
+      ((article95.expected subjectLocalGovernment subjectCountyDepartment violatesThisLaw notPerformDuty improperPerformDuty circumstance1 circumstance2 circumstance3 circumstance4 circumstance5 circumstance6 circumstance7 circumstance8 circumstance9).thirdTrigger = .negated ↔ ((subjectLocalGovernment = .negated ∧ subjectCountyDepartment = .negated) ∨ ((((((((circumstance1 = .negated ∧ circumstance2 = .negated) ∧ circumstance3 = .negated) ∧ circumstance4 = .negated) ∧ circumstance5 = .negated) ∧ circumstance6 = .negated) ∧ circumstance7 = .negated) ∧ circumstance8 = .negated) ∧ circumstance9 = .negated)))) := by
+  refine ⟨rfl, ?_, ?_⟩ <;> simp [article95, factStatus_or_established_iff, factStatus_and_established_iff, factStatus_or_negated_iff, factStatus_and_negated_iff]
 
 
 @[legal_model] def article98 :
@@ -117,22 +138,25 @@ theorem article98_established :
   decide
 
 theorem article98_gates :
-    (article98.expected .undetermined .undetermined .undetermined .undetermined .undetermined .undetermined .undetermined .undetermined).firstTrigger = .undetermined ∧
-      (article98.expected .undetermined .undetermined .undetermined .undetermined .undetermined .undetermined .undetermined .undetermined).secondTrigger = .undetermined ∧
-      (article98.expected .undetermined .undetermined .undetermined .undetermined .undetermined .undetermined .undetermined .undetermined).thirdTrigger = .undetermined ∧
-      (article98.expected .negated .negated .negated .negated .negated .negated .negated .negated).firstTrigger = .negated ∧
-      (article98.expected .negated .negated .negated .negated .negated .negated .negated .negated).secondTrigger = .negated ∧
-      (article98.expected .negated .negated .negated .negated .negated .negated .negated .negated).thirdTrigger = .negated := by
+    article98.expected .established .negated .established .negated .established .negated .undetermined .established = ⟨.established, .undetermined, .established⟩ ∧
+    article98.expected .established .negated .established .negated .established .negated .negated .undetermined = ⟨.established, .negated, .undetermined⟩ ∧
+    article98.expected .negated .negated .established .established .negated .negated .established .established = ⟨.negated, .negated, .negated⟩ ∧
+    article98.expected .undetermined .negated .established .established .negated .negated .established .established = ⟨.undetermined, .undetermined, .undetermined⟩ ∧
+    article98.expected .established .negated .negated .established .negated .negated .established .established = ⟨.negated, .negated, .negated⟩ ∧
+    article98.expected .established .negated .established .negated .negated .negated .established .established = ⟨.negated, .negated, .negated⟩ ∧
+    article98.expected .negated .established .established .negated .negated .established .negated .negated = ⟨.established, .negated, .negated⟩ ∧
+    article98.expected .established .negated .established .established .negated .negated .undetermined .undetermined = ⟨.established, .undetermined, .undetermined⟩ := by
   decide
 
 theorem article98_characterization (subjectUnit : FactStatus) (subjectIndividual : FactStatus) (violatesThisLaw : FactStatus) (disobeyDecision : FactStatus) (disobeyOrder : FactStatus) (notCooperateMeasures : FactStatus) (seriousConsequences : FactStatus) (directlyResponsibleIsPublicOfficial : FactStatus) :
-    ((article98.expected subjectUnit subjectIndividual violatesThisLaw disobeyDecision disobeyOrder notCooperateMeasures seriousConsequences directlyResponsibleIsPublicOfficial).firstTrigger = .established ↔
-        (((subjectUnit = .established ∨ subjectIndividual = .established) ∧ violatesThisLaw = .established) ∧ ((disobeyDecision = .established ∨ disobeyOrder = .established) ∨ notCooperateMeasures = .established))) ∧
-      ((article98.expected subjectUnit subjectIndividual violatesThisLaw disobeyDecision disobeyOrder notCooperateMeasures seriousConsequences directlyResponsibleIsPublicOfficial).secondTrigger = .established ↔
-        ((((subjectUnit = .established ∨ subjectIndividual = .established) ∧ violatesThisLaw = .established) ∧ ((disobeyDecision = .established ∨ disobeyOrder = .established) ∨ notCooperateMeasures = .established)) ∧ seriousConsequences = .established)) ∧
-      ((article98.expected subjectUnit subjectIndividual violatesThisLaw disobeyDecision disobeyOrder notCooperateMeasures seriousConsequences directlyResponsibleIsPublicOfficial).thirdTrigger = .established ↔
-        ((((subjectUnit = .established ∨ subjectIndividual = .established) ∧ violatesThisLaw = .established) ∧ ((disobeyDecision = .established ∨ disobeyOrder = .established) ∨ notCooperateMeasures = .established)) ∧ directlyResponsibleIsPublicOfficial = .established)) := by
-  simp [article98, factStatus_or_established_iff, factStatus_and_established_iff]
+    (article98.expected subjectUnit subjectIndividual violatesThisLaw disobeyDecision disobeyOrder notCooperateMeasures seriousConsequences directlyResponsibleIsPublicOfficial = ⟨(((subjectUnit.or subjectIndividual).and violatesThisLaw).and ((disobeyDecision.or disobeyOrder).or notCooperateMeasures)), ((((subjectUnit.or subjectIndividual).and violatesThisLaw).and ((disobeyDecision.or disobeyOrder).or notCooperateMeasures)).and seriousConsequences), ((((subjectUnit.or subjectIndividual).and violatesThisLaw).and ((disobeyDecision.or disobeyOrder).or notCooperateMeasures)).and directlyResponsibleIsPublicOfficial)⟩) ∧
+    (((article98.expected subjectUnit subjectIndividual violatesThisLaw disobeyDecision disobeyOrder notCooperateMeasures seriousConsequences directlyResponsibleIsPublicOfficial).firstTrigger = .established ↔ (((subjectUnit = .established ∨ subjectIndividual = .established) ∧ violatesThisLaw = .established) ∧ ((disobeyDecision = .established ∨ disobeyOrder = .established) ∨ notCooperateMeasures = .established))) ∧
+      ((article98.expected subjectUnit subjectIndividual violatesThisLaw disobeyDecision disobeyOrder notCooperateMeasures seriousConsequences directlyResponsibleIsPublicOfficial).secondTrigger = .established ↔ ((((subjectUnit = .established ∨ subjectIndividual = .established) ∧ violatesThisLaw = .established) ∧ ((disobeyDecision = .established ∨ disobeyOrder = .established) ∨ notCooperateMeasures = .established)) ∧ seriousConsequences = .established)) ∧
+      ((article98.expected subjectUnit subjectIndividual violatesThisLaw disobeyDecision disobeyOrder notCooperateMeasures seriousConsequences directlyResponsibleIsPublicOfficial).thirdTrigger = .established ↔ ((((subjectUnit = .established ∨ subjectIndividual = .established) ∧ violatesThisLaw = .established) ∧ ((disobeyDecision = .established ∨ disobeyOrder = .established) ∨ notCooperateMeasures = .established)) ∧ directlyResponsibleIsPublicOfficial = .established))) ∧
+    (((article98.expected subjectUnit subjectIndividual violatesThisLaw disobeyDecision disobeyOrder notCooperateMeasures seriousConsequences directlyResponsibleIsPublicOfficial).firstTrigger = .negated ↔ (((subjectUnit = .negated ∧ subjectIndividual = .negated) ∨ violatesThisLaw = .negated) ∨ ((disobeyDecision = .negated ∧ disobeyOrder = .negated) ∧ notCooperateMeasures = .negated))) ∧
+      ((article98.expected subjectUnit subjectIndividual violatesThisLaw disobeyDecision disobeyOrder notCooperateMeasures seriousConsequences directlyResponsibleIsPublicOfficial).secondTrigger = .negated ↔ ((((subjectUnit = .negated ∧ subjectIndividual = .negated) ∨ violatesThisLaw = .negated) ∨ ((disobeyDecision = .negated ∧ disobeyOrder = .negated) ∧ notCooperateMeasures = .negated)) ∨ seriousConsequences = .negated)) ∧
+      ((article98.expected subjectUnit subjectIndividual violatesThisLaw disobeyDecision disobeyOrder notCooperateMeasures seriousConsequences directlyResponsibleIsPublicOfficial).thirdTrigger = .negated ↔ ((((subjectUnit = .negated ∧ subjectIndividual = .negated) ∨ violatesThisLaw = .negated) ∨ ((disobeyDecision = .negated ∧ disobeyOrder = .negated) ∧ notCooperateMeasures = .negated)) ∨ directlyResponsibleIsPublicOfficial = .negated))) := by
+  refine ⟨rfl, ?_, ?_⟩ <;> simp [article98, factStatus_or_established_iff, factStatus_and_established_iff, factStatus_or_negated_iff, factStatus_and_negated_iff]
 
 
 @[legal_model] def article99 :
@@ -152,18 +176,21 @@ theorem article99_established :
   decide
 
 theorem article99_gates :
-    (article99.expected .undetermined .undetermined .undetermined .undetermined).firstTrigger = .undetermined ∧
-      (article99.expected .undetermined .undetermined .undetermined .undetermined).secondTrigger = .undetermined ∧
-      (article99.expected .negated .negated .negated .negated).firstTrigger = .negated ∧
-      (article99.expected .negated .negated .negated .negated).secondTrigger = .negated := by
+    article99.expected .established .negated .established .negated = ⟨.established, .negated⟩ ∧
+    article99.expected .negated .established .negated .established = ⟨.negated, .established⟩ ∧
+    article99.expected .undetermined .established .negated .undetermined = ⟨.undetermined, .undetermined⟩ ∧
+    article99.expected .established .established .negated .negated = ⟨.negated, .negated⟩ ∧
+    article99.expected .established .negated .undetermined .negated = ⟨.undetermined, .negated⟩ ∧
+    article99.expected .negated .negated .established .established = ⟨.negated, .negated⟩ := by
   decide
 
 theorem article99_characterization (subjectUnit : FactStatus) (subjectIndividual : FactStatus) (violatesArticle84 : FactStatus) (violatesArticle85 : FactStatus) :
-    ((article99.expected subjectUnit subjectIndividual violatesArticle84 violatesArticle85).firstTrigger = .established ↔
-        (subjectUnit = .established ∧ (violatesArticle84 = .established ∨ violatesArticle85 = .established))) ∧
-      ((article99.expected subjectUnit subjectIndividual violatesArticle84 violatesArticle85).secondTrigger = .established ↔
-        (subjectIndividual = .established ∧ (violatesArticle84 = .established ∨ violatesArticle85 = .established))) := by
-  simp [article99, factStatus_or_established_iff, factStatus_and_established_iff]
+    (article99.expected subjectUnit subjectIndividual violatesArticle84 violatesArticle85 = ⟨(subjectUnit.and (violatesArticle84.or violatesArticle85)), (subjectIndividual.and (violatesArticle84.or violatesArticle85))⟩) ∧
+    (((article99.expected subjectUnit subjectIndividual violatesArticle84 violatesArticle85).firstTrigger = .established ↔ (subjectUnit = .established ∧ (violatesArticle84 = .established ∨ violatesArticle85 = .established))) ∧
+      ((article99.expected subjectUnit subjectIndividual violatesArticle84 violatesArticle85).secondTrigger = .established ↔ (subjectIndividual = .established ∧ (violatesArticle84 = .established ∨ violatesArticle85 = .established)))) ∧
+    (((article99.expected subjectUnit subjectIndividual violatesArticle84 violatesArticle85).firstTrigger = .negated ↔ (subjectUnit = .negated ∨ (violatesArticle84 = .negated ∧ violatesArticle85 = .negated))) ∧
+      ((article99.expected subjectUnit subjectIndividual violatesArticle84 violatesArticle85).secondTrigger = .negated ↔ (subjectIndividual = .negated ∨ (violatesArticle84 = .negated ∧ violatesArticle85 = .negated)))) := by
+  refine ⟨rfl, ?_, ?_⟩ <;> simp [article99, factStatus_or_established_iff, factStatus_and_established_iff, factStatus_or_negated_iff, factStatus_and_negated_iff]
 
 
 @[legal_model] def article100 :
@@ -184,18 +211,23 @@ theorem article100_established :
   decide
 
 theorem article100_gates :
-    (article100.expected .undetermined .undetermined .undetermined .undetermined .undetermined .undetermined .undetermined .undetermined).firstTrigger = .undetermined ∧
-      (article100.expected .undetermined .undetermined .undetermined .undetermined .undetermined .undetermined .undetermined .undetermined).secondTrigger = .undetermined ∧
-      (article100.expected .negated .negated .negated .negated .negated .negated .negated .negated).firstTrigger = .negated ∧
-      (article100.expected .negated .negated .negated .negated .negated .negated .negated .negated).secondTrigger = .negated := by
+    article100.expected .established .negated .established .established .negated .established .negated .negated = ⟨.established, .negated⟩ ∧
+    article100.expected .negated .established .established .negated .established .negated .established .negated = ⟨.negated, .established⟩ ∧
+    article100.expected .established .established .negated .established .negated .established .negated .negated = ⟨.negated, .negated⟩ ∧
+    article100.expected .established .negated .established .negated .negated .established .negated .negated = ⟨.negated, .negated⟩ ∧
+    article100.expected .established .negated .established .established .negated .negated .negated .negated = ⟨.negated, .negated⟩ ∧
+    article100.expected .undetermined .established .established .established .negated .negated .undetermined .negated = ⟨.undetermined, .undetermined⟩ ∧
+    article100.expected .established .negated .undetermined .established .negated .established .negated .negated = ⟨.undetermined, .negated⟩ ∧
+    article100.expected .established .negated .established .established .negated .negated .negated .undetermined = ⟨.undetermined, .negated⟩ := by
   decide
 
 theorem article100_characterization (subjectUnit : FactStatus) (subjectIndividual : FactStatus) (violatesThisLaw : FactStatus) (causedEmergency : FactStatus) (expandedHarm : FactStatus) (personalDamage : FactStatus) (propertyDamage : FactStatus) (otherDamage : FactStatus) :
-    ((article100.expected subjectUnit subjectIndividual violatesThisLaw causedEmergency expandedHarm personalDamage propertyDamage otherDamage).firstTrigger = .established ↔
-        (subjectUnit = .established ∧ ((violatesThisLaw = .established ∧ (causedEmergency = .established ∨ expandedHarm = .established)) ∧ ((personalDamage = .established ∨ propertyDamage = .established) ∨ otherDamage = .established)))) ∧
-      ((article100.expected subjectUnit subjectIndividual violatesThisLaw causedEmergency expandedHarm personalDamage propertyDamage otherDamage).secondTrigger = .established ↔
-        (subjectIndividual = .established ∧ ((violatesThisLaw = .established ∧ (causedEmergency = .established ∨ expandedHarm = .established)) ∧ ((personalDamage = .established ∨ propertyDamage = .established) ∨ otherDamage = .established)))) := by
-  simp [article100, factStatus_or_established_iff, factStatus_and_established_iff]
+    (article100.expected subjectUnit subjectIndividual violatesThisLaw causedEmergency expandedHarm personalDamage propertyDamage otherDamage = ⟨(subjectUnit.and ((violatesThisLaw.and (causedEmergency.or expandedHarm)).and ((personalDamage.or propertyDamage).or otherDamage))), (subjectIndividual.and ((violatesThisLaw.and (causedEmergency.or expandedHarm)).and ((personalDamage.or propertyDamage).or otherDamage)))⟩) ∧
+    (((article100.expected subjectUnit subjectIndividual violatesThisLaw causedEmergency expandedHarm personalDamage propertyDamage otherDamage).firstTrigger = .established ↔ (subjectUnit = .established ∧ ((violatesThisLaw = .established ∧ (causedEmergency = .established ∨ expandedHarm = .established)) ∧ ((personalDamage = .established ∨ propertyDamage = .established) ∨ otherDamage = .established)))) ∧
+      ((article100.expected subjectUnit subjectIndividual violatesThisLaw causedEmergency expandedHarm personalDamage propertyDamage otherDamage).secondTrigger = .established ↔ (subjectIndividual = .established ∧ ((violatesThisLaw = .established ∧ (causedEmergency = .established ∨ expandedHarm = .established)) ∧ ((personalDamage = .established ∨ propertyDamage = .established) ∨ otherDamage = .established))))) ∧
+    (((article100.expected subjectUnit subjectIndividual violatesThisLaw causedEmergency expandedHarm personalDamage propertyDamage otherDamage).firstTrigger = .negated ↔ (subjectUnit = .negated ∨ ((violatesThisLaw = .negated ∨ (causedEmergency = .negated ∧ expandedHarm = .negated)) ∨ ((personalDamage = .negated ∧ propertyDamage = .negated) ∧ otherDamage = .negated)))) ∧
+      ((article100.expected subjectUnit subjectIndividual violatesThisLaw causedEmergency expandedHarm personalDamage propertyDamage otherDamage).secondTrigger = .negated ↔ (subjectIndividual = .negated ∨ ((violatesThisLaw = .negated ∨ (causedEmergency = .negated ∧ expandedHarm = .negated)) ∨ ((personalDamage = .negated ∧ propertyDamage = .negated) ∧ otherDamage = .negated))))) := by
+  refine ⟨rfl, ?_, ?_⟩ <;> simp [article100, factStatus_or_established_iff, factStatus_and_established_iff, factStatus_or_negated_iff, factStatus_and_negated_iff]
 
 
 @[legal_model] def article101 :
@@ -216,18 +248,22 @@ theorem article101_established :
   decide
 
 theorem article101_gates :
-    (article101.expected .undetermined .undetermined .undetermined .undetermined .undetermined .undetermined).firstTrigger = .undetermined ∧
-      (article101.expected .undetermined .undetermined .undetermined .undetermined .undetermined .undetermined).secondTrigger = .undetermined ∧
-      (article101.expected .negated .negated .negated .negated .negated .negated).firstTrigger = .negated ∧
-      (article101.expected .negated .negated .negated .negated .negated .negated).secondTrigger = .negated := by
+    article101.expected .established .negated .established .negated .established .established = ⟨.established, .negated⟩ ∧
+    article101.expected .negated .established .negated .established .established .established = ⟨.negated, .established⟩ ∧
+    article101.expected .established .established .negated .negated .established .established = ⟨.negated, .negated⟩ ∧
+    article101.expected .established .negated .established .negated .negated .established = ⟨.negated, .negated⟩ ∧
+    article101.expected .established .negated .established .negated .established .negated = ⟨.negated, .negated⟩ ∧
+    article101.expected .undetermined .established .established .negated .undetermined .established = ⟨.undetermined, .undetermined⟩ ∧
+    article101.expected .established .negated .undetermined .negated .established .established = ⟨.undetermined, .negated⟩ := by
   decide
 
 theorem article101_characterization (purposeSelf : FactStatus) (purposeOther : FactStatus) (personalDanger : FactStatus) (propertyDanger : FactStatus) (ongoingDanger : FactStatus) (tookAvoidanceMeasures : FactStatus) :
-    ((article101.expected purposeSelf purposeOther personalDanger propertyDanger ongoingDanger tookAvoidanceMeasures).firstTrigger = .established ↔
-        (purposeSelf = .established ∧ (((personalDanger = .established ∨ propertyDanger = .established) ∧ ongoingDanger = .established) ∧ tookAvoidanceMeasures = .established))) ∧
-      ((article101.expected purposeSelf purposeOther personalDanger propertyDanger ongoingDanger tookAvoidanceMeasures).secondTrigger = .established ↔
-        (purposeOther = .established ∧ (((personalDanger = .established ∨ propertyDanger = .established) ∧ ongoingDanger = .established) ∧ tookAvoidanceMeasures = .established))) := by
-  simp [article101, factStatus_or_established_iff, factStatus_and_established_iff]
+    (article101.expected purposeSelf purposeOther personalDanger propertyDanger ongoingDanger tookAvoidanceMeasures = ⟨(purposeSelf.and (((personalDanger.or propertyDanger).and ongoingDanger).and tookAvoidanceMeasures)), (purposeOther.and (((personalDanger.or propertyDanger).and ongoingDanger).and tookAvoidanceMeasures))⟩) ∧
+    (((article101.expected purposeSelf purposeOther personalDanger propertyDanger ongoingDanger tookAvoidanceMeasures).firstTrigger = .established ↔ (purposeSelf = .established ∧ (((personalDanger = .established ∨ propertyDanger = .established) ∧ ongoingDanger = .established) ∧ tookAvoidanceMeasures = .established))) ∧
+      ((article101.expected purposeSelf purposeOther personalDanger propertyDanger ongoingDanger tookAvoidanceMeasures).secondTrigger = .established ↔ (purposeOther = .established ∧ (((personalDanger = .established ∨ propertyDanger = .established) ∧ ongoingDanger = .established) ∧ tookAvoidanceMeasures = .established)))) ∧
+    (((article101.expected purposeSelf purposeOther personalDanger propertyDanger ongoingDanger tookAvoidanceMeasures).firstTrigger = .negated ↔ (purposeSelf = .negated ∨ (((personalDanger = .negated ∧ propertyDanger = .negated) ∨ ongoingDanger = .negated) ∨ tookAvoidanceMeasures = .negated))) ∧
+      ((article101.expected purposeSelf purposeOther personalDanger propertyDanger ongoingDanger tookAvoidanceMeasures).secondTrigger = .negated ↔ (purposeOther = .negated ∨ (((personalDanger = .negated ∧ propertyDanger = .negated) ∨ ongoingDanger = .negated) ∨ tookAvoidanceMeasures = .negated)))) := by
+  refine ⟨rfl, ?_, ?_⟩ <;> simp [article101, factStatus_or_established_iff, factStatus_and_established_iff, factStatus_or_negated_iff, factStatus_and_negated_iff]
 
 
 @[legal_model] def article102 :
@@ -247,17 +283,20 @@ theorem article102_established :
   decide
 
 theorem article102_gates :
-    (article102.expected .undetermined .undetermined .undetermined).firstTrigger = .undetermined ∧
-      (article102.expected .undetermined .undetermined .undetermined).secondTrigger = .undetermined ∧
-      (article102.expected .negated .negated .negated).firstTrigger = .negated ∧
-      (article102.expected .negated .negated .negated).secondTrigger = .negated := by
+    article102.expected .established .established .negated = ⟨.established, .negated⟩ ∧
+    article102.expected .established .negated .established = ⟨.negated, .established⟩ ∧
+    article102.expected .established .negated .undetermined = ⟨.negated, .undetermined⟩ ∧
+    article102.expected .undetermined .established .established = ⟨.undetermined, .undetermined⟩ ∧
+    article102.expected .negated .established .established = ⟨.negated, .negated⟩ ∧
+    article102.expected .established .undetermined .negated = ⟨.undetermined, .negated⟩ := by
   decide
 
 theorem article102_characterization (violatesThisLaw : FactStatus) (constitutesPublicSecurityViolation : FactStatus) (constitutesCrime : FactStatus) :
-    ((article102.expected violatesThisLaw constitutesPublicSecurityViolation constitutesCrime).firstTrigger = .established ↔
-        (violatesThisLaw = .established ∧ constitutesPublicSecurityViolation = .established)) ∧
-      ((article102.expected violatesThisLaw constitutesPublicSecurityViolation constitutesCrime).secondTrigger = .established ↔
-        (violatesThisLaw = .established ∧ constitutesCrime = .established)) := by
-  simp [article102, factStatus_and_established_iff]
+    (article102.expected violatesThisLaw constitutesPublicSecurityViolation constitutesCrime = ⟨(violatesThisLaw.and constitutesPublicSecurityViolation), (violatesThisLaw.and constitutesCrime)⟩) ∧
+    (((article102.expected violatesThisLaw constitutesPublicSecurityViolation constitutesCrime).firstTrigger = .established ↔ (violatesThisLaw = .established ∧ constitutesPublicSecurityViolation = .established)) ∧
+      ((article102.expected violatesThisLaw constitutesPublicSecurityViolation constitutesCrime).secondTrigger = .established ↔ (violatesThisLaw = .established ∧ constitutesCrime = .established))) ∧
+    (((article102.expected violatesThisLaw constitutesPublicSecurityViolation constitutesCrime).firstTrigger = .negated ↔ (violatesThisLaw = .negated ∨ constitutesPublicSecurityViolation = .negated)) ∧
+      ((article102.expected violatesThisLaw constitutesPublicSecurityViolation constitutesCrime).secondTrigger = .negated ↔ (violatesThisLaw = .negated ∨ constitutesCrime = .negated))) := by
+  refine ⟨rfl, ?_, ?_⟩ <;> simp [article102, factStatus_and_established_iff, factStatus_and_negated_iff]
 
 end CnLaw.Semantics.Administrative.EmergencyResponse.PenaltyTriggers
