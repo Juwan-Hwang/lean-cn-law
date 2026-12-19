@@ -298,8 +298,8 @@ theorem freedom_undetermined_propagates (a b : FactStatus)
   ⟨{ source := .inEdition ⟨"cn_02_032", "1998-06-26"⟩ 11 "1"
         "任何国家在遵守国际法和中华人民共和国的法律、法规的前提下，在中华人民共和国的专属经济区享有航行、飞越的自由，在中华人民共和国的专属经济区和大陆架享有铺设海底电缆和管道的自由，以及与上述自由有关的其他合法使用海洋的便利。铺设海底电缆和管道的路线，必须经中华人民共和国主管机关同意。"
      methods := [.literal]
-     conclusion := "铺设海底电缆和管道须同时满足遵守国际法、遵守中国法律法规、路线经主管机关同意三要件；路线未获同意即不按本条成立。"
-     scopeNote := "路线同意的范围与守法认定由外部事实核定；同意未定保留未定，不推定为同意或拒绝。"
+     conclusion := "铺设海底电缆和管道须同时满足遵守国际法、遵守中国法律法规、路线经主管机关同意三要件；任一要件被否定即不按本条成立，无被否定而有未定（包括路线同意未定）才保留未定。"
+     scopeNote := "路线同意的范围与守法认定由外部事实核定；路线同意未定仅在两项守法均未被否定时使整体未定，任一守法被否定则整体否定，不因路线同意未定而保留未定。"
      externalFacts := ["是否遵守国际法", "是否遵守中华人民共和国的法律、法规",
        "铺设路线是否经中华人民共和国主管机关同意"] },
    fun complianceIntl complianceChina routeConsent =>
@@ -313,6 +313,24 @@ theorem cableRoute_iff (a b c : FactStatus) :
 theorem cableRoute_consent_negated_blocks (a b : FactStatus) :
     cableRouteStatus.expected a b .negated = .negated := by
   cases a <;> cases b <;> rfl
+
+/-- 任一守法条件被否定，铺设判断即为否定，路线同意取何值
+（成立、否定或未定）都不改变该结论。 -/
+theorem cableRoute_compliance_negated_blocks (a b c : FactStatus)
+    (h : a = .negated ∨ b = .negated) :
+    cableRouteStatus.expected a b c = .negated := by
+  cases a <;> cases b <;> cases c <;> simp_all [cableRouteStatus, FactStatus.and]
+
+theorem cableRoute_negated_iff (a b c : FactStatus) :
+    cableRouteStatus.expected a b c = .negated ↔
+      a = .negated ∨ b = .negated ∨ c = .negated := by
+  cases a <;> cases b <;> cases c <;> decide
+
+theorem cableRoute_undetermined_iff (a b c : FactStatus) :
+    cableRouteStatus.expected a b c = .undetermined ↔
+      (a = .undetermined ∨ b = .undetermined ∨ c = .undetermined) ∧
+        a ≠ .negated ∧ b ≠ .negated ∧ c ≠ .negated := by
+  cases a <;> cases b <;> cases c <;> decide
 
 theorem cableRoute_undetermined_propagates (a b c : FactStatus)
     (h : (a = .undetermined ∨ b = .undetermined ∨ c = .undetermined) ∧
@@ -343,5 +361,11 @@ example : freedomStatus.expected .established .undetermined =
     .undetermined := rfl
 example : cableRouteStatus.expected .established .established .established =
     .established := rfl
+example : cableRouteStatus.expected .negated .established .established =
+    .negated := rfl
+example : cableRouteStatus.expected .negated .established .undetermined =
+    .negated := rfl
+example : cableRouteStatus.expected .established .negated .undetermined =
+    .negated := rfl
 
 end CnLaw.Semantics.Constitutional.EEZContinentalShelf.ExtentAndRights
