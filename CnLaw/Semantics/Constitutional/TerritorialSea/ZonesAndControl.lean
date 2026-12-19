@@ -256,14 +256,16 @@ theorem researchApprovalDuty_iff (a b : FactStatus) :
 /-- 非法进入领海进行科学研究、海洋作业的处理门控（第11条第2款）：
 国际组织、外国的组织或者个人已进入并进行此类活动而未经批准者，
 由有关机关依法处理；主体不属于前款范围或未进入时不触发本款处理，
-主体、进入或批准未定时处理地位未定，不把未定当作未经批准。 -/
+主体、进入或批准未定且其他要件无已知反证时处理地位未定，不把未定
+当作未经批准；任一确定反证（主体不属于前款范围、未进入或已批准）
+即不触发本款处理，未定不能覆盖确定反证。 -/
 @[legal_model] def researchHandling :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := ⟨⟨.registered "cn_02_022", "1992-02-25", 11, "2"⟩,
         "违反前款规定，非法进入中华人民共和国领海进行科学研究、海洋作业等活动的，由中华人民共和国有关机关依法处理。"⟩
      methods := [.literal]
      conclusion := "非法进入领海进行科学研究、海洋作业等活动的，由有关机关依法处理。"
-     scopeNote := "主体限于前款的国际组织、外国的组织或者个人；处理的具体方式依法另核。"
+     scopeNote := "主体限于前款的国际组织、外国的组织或者个人；未定保留以其他要件无已知反证为限，任一确定反证即不触发；处理的具体方式依法另核。"
      externalFacts := ["是否为国际组织、外国的组织或者个人",
        "是否已进入领海进行科学研究、海洋作业等活动", "是否经批准"] },
    fun actor entered approved => (actor.and entered).and approved.not⟩
@@ -271,6 +273,18 @@ theorem researchApprovalDuty_iff (a b : FactStatus) :
 theorem researchHandling_iff (actor e a : FactStatus) :
     researchHandling.expected actor e a = .established ↔
       actor = .established ∧ e = .established ∧ a = .negated := by
+  cases actor <;> cases e <;> cases a <;> decide
+
+theorem researchHandling_negated_iff (actor e a : FactStatus) :
+    researchHandling.expected actor e a = .negated ↔
+      actor = .negated ∨ e = .negated ∨ a = .established := by
+  cases actor <;> cases e <;> cases a <;> decide
+
+theorem researchHandling_undetermined_iff (actor e a : FactStatus) :
+    researchHandling.expected actor e a = .undetermined ↔
+      actor ≠ .negated ∧ e ≠ .negated ∧ a ≠ .established ∧
+        (actor = .undetermined ∨ e = .undetermined ∨
+          a = .undetermined) := by
   cases actor <;> cases e <;> cases a <;> decide
 
 theorem researchHandling_not_entered (actor a : FactStatus) :
@@ -340,14 +354,16 @@ theorem aircraftEntryPermitted_undetermined_propagates :
 theorem controlCategories_count :
     controlCategories.expected.length = 5 := rfl
 
-/-- 毗连区管制权门控（第13条）：在毗连区内，且所涉行为属于五类
-法律、法规时，有权行使管制权。 -/
+/-- 毗连区管制权门控（第13条）：在毗连区内，为防止和惩处在其陆地
+领土、内水或者领海内违反安全、海关、财政、卫生或者入境出境管理
+法律、法规的行为，有权行使管制权。距离落入毗连区本身不单独充分：
+次参所含的地域与五类限定同样须成立。 -/
 @[legal_model] def contiguousControl :
     LegalModel (FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := ⟨⟨.registered "cn_02_022", "1992-02-25", 13, "1"⟩,
         "中华人民共和国有权在毗连区内，为防止和惩处在其陆地领土、内水或者领海内违反有关安全、海关、财政、卫生或者入境出境管理的法律、法规的行为行使管制权。"⟩
      methods := [.literal]
-     conclusion := "在毗连区内为防止和惩处违反五类法律、法规的行为，有权行使管制权。"
+     conclusion := "在毗连区内，为防止和惩处在其陆地领土、内水或者领海内违反安全、海关、财政、卫生或者入境出境管理法律、法规的行为，有权行使管制权；仅凭距离落入毗连区不能判定管制权，次参的地域与五类限定须同时成立。"
      scopeNote := "次参为行为属于五类且违反发生地在陆地领土、内水或者领海内的整体事实；管制的具体措施依法另核。"
      externalFacts := ["是否在毗连区内",
        "行为是否属于五类法律、法规且违反发生地在陆地领土、内水或者领海内"] },
@@ -358,6 +374,17 @@ theorem contiguousControl_iff (a b : FactStatus) :
       a = .established ∧ b = .established := by
   cases a <;> cases b <;> decide
 
+theorem contiguousControl_negated_iff (a b : FactStatus) :
+    contiguousControl.expected a b = .negated ↔
+      a = .negated ∨ b = .negated := by
+  cases a <;> cases b <;> decide
+
+theorem contiguousControl_undetermined_iff (a b : FactStatus) :
+    contiguousControl.expected a b = .undetermined ↔
+      a ≠ .negated ∧ b ≠ .negated ∧
+        (a = .undetermined ∨ b = .undetermined) := by
+  cases a <;> cases b <;> decide
+
 theorem contiguousControl_undetermined_propagates :
     contiguousControl.expected .established .undetermined = .undetermined ∧
       contiguousControl.expected .undetermined .established = .undetermined ∧
@@ -365,8 +392,10 @@ theorem contiguousControl_undetermined_propagates :
   exact ⟨rfl, rfl, rfl⟩
 
 /-- 距离与管制的衔接（第4、13条）：距基线最近点超过十二海里而不
-超过二十四海里、且行为属于五类时，毗连区管制权成立；距离不超过
-十二海里时不在毗连区，本条管制不触发。 -/
+超过二十四海里只是行使地点的界限条件；本定理另把次参固定为成立，
+即为防止和惩处在其陆地领土、内水或者领海内违反安全、海关、财政、
+卫生或者入境出境管理法律、法规的行为时，毗连区管制权才成立，不能
+只凭海里数判定。距离不超过十二海里时不在毗连区，本条管制不触发。 -/
 theorem contiguousControl_of_distance (d : Rat)
     (hd : 12 < d ∧ d ≤ 24) :
     contiguousControl.expected
@@ -374,6 +403,21 @@ theorem contiguousControl_of_distance (d : Rat)
          then .established else .negated) .established = .established := by
   simp only [(zoneOfDistance_contiguous_iff d).mpr hd, ite_true]
   rfl
+
+theorem contiguousControl_distance_examples :
+    contiguousControl.expected
+        (if zoneOfDistance.expected 18 = some (some .contiguousZone)
+         then .established else .negated) .established = .established ∧
+      contiguousControl.expected
+        (if zoneOfDistance.expected 18 = some (some .contiguousZone)
+         then .established else .negated) .negated = .negated ∧
+      contiguousControl.expected
+        (if zoneOfDistance.expected 18 = some (some .contiguousZone)
+         then .established else .negated) .undetermined = .undetermined := by
+  have h : zoneOfDistance.expected 18 = some (some .contiguousZone) :=
+    (zoneOfDistance_contiguous_iff 18).mpr ⟨by grind, by grind⟩
+  simp only [h, ite_true]
+  exact ⟨rfl, rfl, rfl⟩
 
 theorem contiguousControl_not_in_territorial (d : Rat)
     (hd : 0 ≤ d ∧ d ≤ 12) (listed : FactStatus) :

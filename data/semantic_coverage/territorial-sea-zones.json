@@ -117,6 +117,18 @@
     "law_id": "cn_02_022",
     "article": "11",
     "module": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl",
+    "theorem": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl.researchHandling_negated_iff"
+  },
+  {
+    "law_id": "cn_02_022",
+    "article": "11",
+    "module": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl",
+    "theorem": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl.researchHandling_undetermined_iff"
+  },
+  {
+    "law_id": "cn_02_022",
+    "article": "11",
+    "module": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl",
     "theorem": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl.researchHandling_not_entered"
   },
   {
@@ -159,6 +171,18 @@
     "law_id": "cn_02_022",
     "article": "13",
     "module": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl",
+    "theorem": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl.contiguousControl_negated_iff"
+  },
+  {
+    "law_id": "cn_02_022",
+    "article": "13",
+    "module": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl",
+    "theorem": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl.contiguousControl_undetermined_iff"
+  },
+  {
+    "law_id": "cn_02_022",
+    "article": "13",
+    "module": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl",
     "theorem": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl.contiguousControl_undetermined_propagates"
   },
   {
@@ -166,6 +190,12 @@
     "article": "13",
     "module": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl",
     "theorem": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl.contiguousControl_of_distance"
+  },
+  {
+    "law_id": "cn_02_022",
+    "article": "13",
+    "module": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl",
+    "theorem": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl.contiguousControl_distance_examples"
   },
   {
     "law_id": "cn_02_022",
