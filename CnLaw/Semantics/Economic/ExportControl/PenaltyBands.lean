@@ -56,6 +56,15 @@ theorem fineBand_at_threshold (threshold lowMultiple highMultiple
   simp [fineBand, h]
 
 @[legal_auxiliary "罚款档次通用形状的边界性质，供各条实例化"]
+theorem fineBand_at_or_above_threshold (threshold lowMultiple highMultiple
+    fixedLow fixedHigh amount : Rat)
+    (hT : 0 ≤ threshold) (h : threshold ≤ amount) :
+    fineBand threshold lowMultiple highMultiple fixedLow fixedHigh
+        .established amount =
+      some (lowMultiple * amount, highMultiple * amount) := by
+  simp [fineBand, (by grind : (0:Rat) ≤ amount), h]
+
+@[legal_auxiliary "罚款档次通用形状的边界性质，供各条实例化"]
 theorem fineBand_below_threshold (threshold lowMultiple highMultiple
     fixedLow fixedHigh amount : Rat)
     (h0 : 0 ≤ amount) (h : amount < threshold) :
@@ -121,6 +130,21 @@ theorem unlicensedExportFine_undetermined (amount : Rat) :
     unlicensedExportFine.expected .undetermined amount = none :=
   fineBand_undetermined 500000 5 10 500000 5000000 amount
 
+theorem unlicensedExportFine_at_or_above (amount : Rat) (h : 500000 ≤ amount) :
+    unlicensedExportFine.expected .established amount =
+      some (5 * amount, 10 * amount) :=
+  fineBand_at_or_above_threshold 500000 5 10 500000 5000000 amount
+    (by grind) h
+
+theorem unlicensedExportFine_above_threshold :
+    unlicensedExportFine.expected .established 510000 = some (2550000, 5100000) := by
+  rw [unlicensedExportFine_at_or_above 510000 (by grind)]
+  grind
+
+theorem unlicensedExportFine_negative_none (amount : Rat) (h : amount < 0) :
+    unlicensedExportFine.expected .established amount = none :=
+  fineBand_negative_none 500000 5 10 500000 5000000 amount h
+
 /-- 第35条第1款罚款档次：以欺骗、贿赂等不正当手段获取许可证件
 或者非法转让许可证件，违法经营额二十万元以上的并处五倍以上
 十倍以下罚款，没有或者不足二十万元的并处二十万元以上二百万元
@@ -158,6 +182,21 @@ theorem licenceFraudFine_undetermined (amount : Rat) :
     licenceFraudFine.expected .undetermined amount = none :=
   fineBand_undetermined 200000 5 10 200000 2000000 amount
 
+theorem licenceFraudFine_at_or_above (amount : Rat) (h : 200000 ≤ amount) :
+    licenceFraudFine.expected .established amount =
+      some (5 * amount, 10 * amount) :=
+  fineBand_at_or_above_threshold 200000 5 10 200000 2000000 amount
+    (by grind) h
+
+theorem licenceFraudFine_above_threshold :
+    licenceFraudFine.expected .established 210000 = some (1050000, 2100000) := by
+  rw [licenceFraudFine_at_or_above 210000 (by grind)]
+  grind
+
+theorem licenceFraudFine_negative_none (amount : Rat) (h : amount < 0) :
+    licenceFraudFine.expected .established amount = none :=
+  fineBand_negative_none 200000 5 10 200000 2000000 amount h
+
 /-- 第35条第2款罚款档次：伪造、变造、买卖许可证件，违法经营额
 五万元以上的并处五倍以上十倍以下罚款，没有或者不足五万元的
 并处五万元以上五十万元以下罚款。 -/
@@ -193,6 +232,21 @@ theorem licenceForgeryFine_no_amount (amount : Rat) :
 theorem licenceForgeryFine_undetermined (amount : Rat) :
     licenceForgeryFine.expected .undetermined amount = none :=
   fineBand_undetermined 50000 5 10 50000 500000 amount
+
+theorem licenceForgeryFine_at_or_above (amount : Rat) (h : 50000 ≤ amount) :
+    licenceForgeryFine.expected .established amount =
+      some (5 * amount, 10 * amount) :=
+  fineBand_at_or_above_threshold 50000 5 10 50000 500000 amount
+    (by grind) h
+
+theorem licenceForgeryFine_above_threshold :
+    licenceForgeryFine.expected .established 60000 = some (300000, 600000) := by
+  rw [licenceForgeryFine_at_or_above 60000 (by grind)]
+  grind
+
+theorem licenceForgeryFine_negative_none (amount : Rat) (h : amount < 0) :
+    licenceForgeryFine.expected .established amount = none :=
+  fineBand_negative_none 50000 5 10 50000 500000 amount h
 
 /-- 第36条罚款档次：明知出口经营者从事违法行为仍为其提供代理、
 货运、寄递、报关、第三方电子商务交易平台和金融等服务，违法
@@ -231,7 +285,22 @@ theorem knowingServiceFine_undetermined (amount : Rat) :
     knowingServiceFine.expected .undetermined amount = none :=
   fineBand_undetermined 100000 3 5 100000 500000 amount
 
-/-- 第37条罚款档次：违反规定与列入管控名单的进口商、最终用户
+theorem knowingServiceFine_at_or_above (amount : Rat) (h : 100000 ≤ amount) :
+    knowingServiceFine.expected .established amount =
+      some (3 * amount, 5 * amount) :=
+  fineBand_at_or_above_threshold 100000 3 5 100000 500000 amount
+    (by grind) h
+
+theorem knowingServiceFine_above_threshold :
+    knowingServiceFine.expected .established 110000 = some (330000, 550000) := by
+  rw [knowingServiceFine_at_or_above 110000 (by grind)]
+  grind
+
+theorem knowingServiceFine_negative_none (amount : Rat) (h : amount < 0) :
+    knowingServiceFine.expected .established amount = none :=
+  fineBand_negative_none 100000 3 5 100000 500000 amount h
+
+/-- 第37条罚款档次：违反本法规定与列入管控名单的进口商、最终用户
 进行交易，违法经营额五十万元以上的并处十倍以上二十倍以下
 罚款，没有或者不足五十万元的并处五十万元以上五百万元以下
 罚款。 -/
@@ -240,9 +309,10 @@ theorem knowingServiceFine_undetermined (amount : Rat) :
   ⟨{ source := ⟨⟨.registered "cn_05_059", "2020-12-01", 37, "1"⟩,
         "出口经营者违反本法规定与列入管控名单的进口商、最终用户进行交易的，给予警告，责令停止违法行为，没收违法所得，违法经营额五十万元以上的，并处违法经营额十倍以上二十倍以下罚款；没有违法经营额或者违法经营额不足五十万元的，并处五十万元以上五百万元以下罚款；情节严重的，责令停业整顿，直至吊销相关管制物项出口经营资格。"⟩
      methods := [.literal]
-     conclusion := "违法经营额五十万元以上的罚款为经营额十倍以上二十倍以下，没有或者不足五十万元的为五十万元以上五百万元以下。"
-     scopeNote := "管控名单与交易相对方的认定、警告、责令停止违法行为、没收违法所得与情节严重后果不在本模型内；经营额有无与数额由外部核定，未核定保留未定。"
-     externalFacts := ["是否有违法经营额",
+     conclusion := "违反本法规定与列入管控名单的进口商、最终用户进行交易的，违法经营额五十万元以上的罚款为经营额十倍以上二十倍以下，没有或者不足五十万元的为五十万元以上五百万元以下。"
+     scopeNote := "本模型只核违法已认定后的罚款档次：仅列入管控名单或与名单主体交易本身不推出违反本法规定（第18条另有特殊交易申请渠道），违反本法规定、管控名单与交易相对方的认定、警告、责令停止违法行为、没收违法所得与情节严重后果不在本模型内；经营额有无与数额由外部核定，未核定保留未定。"
+     externalFacts := ["违反本法规定与列入管控名单的进口商、最终用户进行交易的认定",
+       "是否有违法经营额",
        "违法经营额（人民币元，精确有理数）"] },
    fineBand 500000 10 20 500000 5000000⟩
 
@@ -267,6 +337,21 @@ theorem controlListTradeFine_no_amount (amount : Rat) :
 theorem controlListTradeFine_undetermined (amount : Rat) :
     controlListTradeFine.expected .undetermined amount = none :=
   fineBand_undetermined 500000 10 20 500000 5000000 amount
+
+theorem controlListTradeFine_at_or_above (amount : Rat) (h : 500000 ≤ amount) :
+    controlListTradeFine.expected .established amount =
+      some (10 * amount, 20 * amount) :=
+  fineBand_at_or_above_threshold 500000 10 20 500000 5000000 amount
+    (by grind) h
+
+theorem controlListTradeFine_above_threshold :
+    controlListTradeFine.expected .established 510000 = some (5100000, 10200000) := by
+  rw [controlListTradeFine_at_or_above 510000 (by grind)]
+  grind
+
+theorem controlListTradeFine_negative_none (amount : Rat) (h : amount < 0) :
+    controlListTradeFine.expected .established amount = none :=
+  fineBand_negative_none 500000 10 20 500000 5000000 amount h
 
 /-- 第38条罚款与情节严重后果：拒绝、阻碍监督检查的并处十万元
 以上三十万元以下罚款；情节严重的，责令停业整顿，直至吊销相关
@@ -323,5 +408,20 @@ theorem obstructionSeriousConsequence_negated_cases :
       obstructionSeriousConsequence.expected .established .undetermined =
         .undetermined := by
   exact ⟨rfl, rfl, rfl⟩
+
+theorem obstructionSeriousConsequence_negated_iff
+    (obstruction serious : FactStatus) :
+    obstructionSeriousConsequence.expected obstruction serious =
+        .negated ↔
+      obstruction = .negated ∨ serious = .negated := by
+  cases obstruction <;> cases serious <;> decide
+
+theorem obstructionSeriousConsequence_undetermined_iff
+    (obstruction serious : FactStatus) :
+    obstructionSeriousConsequence.expected obstruction serious =
+        .undetermined ↔
+      (obstruction ≠ .negated ∧ serious ≠ .negated) ∧
+        (obstruction = .undetermined ∨ serious = .undetermined) := by
+  cases obstruction <;> cases serious <;> decide
 
 end CnLaw.Semantics.Economic.ExportControl.PenaltyBands

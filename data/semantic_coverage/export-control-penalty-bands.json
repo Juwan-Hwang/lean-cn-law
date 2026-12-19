@@ -142,5 +142,107 @@
     "article": "38",
     "module": "CnLaw.Semantics.Economic.ExportControl.PenaltyBands",
     "theorem": "CnLaw.Semantics.Economic.ExportControl.PenaltyBands.obstructionSeriousConsequence_negated_cases"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "34",
+    "module": "CnLaw.Semantics.Economic.ExportControl.PenaltyBands",
+    "theorem": "CnLaw.Semantics.Economic.ExportControl.PenaltyBands.unlicensedExportFine_at_or_above"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "34",
+    "module": "CnLaw.Semantics.Economic.ExportControl.PenaltyBands",
+    "theorem": "CnLaw.Semantics.Economic.ExportControl.PenaltyBands.unlicensedExportFine_above_threshold"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "34",
+    "module": "CnLaw.Semantics.Economic.ExportControl.PenaltyBands",
+    "theorem": "CnLaw.Semantics.Economic.ExportControl.PenaltyBands.unlicensedExportFine_negative_none"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "35",
+    "module": "CnLaw.Semantics.Economic.ExportControl.PenaltyBands",
+    "theorem": "CnLaw.Semantics.Economic.ExportControl.PenaltyBands.licenceFraudFine_at_or_above"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "35",
+    "module": "CnLaw.Semantics.Economic.ExportControl.PenaltyBands",
+    "theorem": "CnLaw.Semantics.Economic.ExportControl.PenaltyBands.licenceFraudFine_above_threshold"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "35",
+    "module": "CnLaw.Semantics.Economic.ExportControl.PenaltyBands",
+    "theorem": "CnLaw.Semantics.Economic.ExportControl.PenaltyBands.licenceFraudFine_negative_none"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "35",
+    "module": "CnLaw.Semantics.Economic.ExportControl.PenaltyBands",
+    "theorem": "CnLaw.Semantics.Economic.ExportControl.PenaltyBands.licenceForgeryFine_at_or_above"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "35",
+    "module": "CnLaw.Semantics.Economic.ExportControl.PenaltyBands",
+    "theorem": "CnLaw.Semantics.Economic.ExportControl.PenaltyBands.licenceForgeryFine_above_threshold"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "35",
+    "module": "CnLaw.Semantics.Economic.ExportControl.PenaltyBands",
+    "theorem": "CnLaw.Semantics.Economic.ExportControl.PenaltyBands.licenceForgeryFine_negative_none"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "36",
+    "module": "CnLaw.Semantics.Economic.ExportControl.PenaltyBands",
+    "theorem": "CnLaw.Semantics.Economic.ExportControl.PenaltyBands.knowingServiceFine_at_or_above"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "36",
+    "module": "CnLaw.Semantics.Economic.ExportControl.PenaltyBands",
+    "theorem": "CnLaw.Semantics.Economic.ExportControl.PenaltyBands.knowingServiceFine_above_threshold"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "36",
+    "module": "CnLaw.Semantics.Economic.ExportControl.PenaltyBands",
+    "theorem": "CnLaw.Semantics.Economic.ExportControl.PenaltyBands.knowingServiceFine_negative_none"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "37",
+    "module": "CnLaw.Semantics.Economic.ExportControl.PenaltyBands",
+    "theorem": "CnLaw.Semantics.Economic.ExportControl.PenaltyBands.controlListTradeFine_at_or_above"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "37",
+    "module": "CnLaw.Semantics.Economic.ExportControl.PenaltyBands",
+    "theorem": "CnLaw.Semantics.Economic.ExportControl.PenaltyBands.controlListTradeFine_above_threshold"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "37",
+    "module": "CnLaw.Semantics.Economic.ExportControl.PenaltyBands",
+    "theorem": "CnLaw.Semantics.Economic.ExportControl.PenaltyBands.controlListTradeFine_negative_none"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "38",
+    "module": "CnLaw.Semantics.Economic.ExportControl.PenaltyBands",
+    "theorem": "CnLaw.Semantics.Economic.ExportControl.PenaltyBands.obstructionSeriousConsequence_negated_iff"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "38",
+    "module": "CnLaw.Semantics.Economic.ExportControl.PenaltyBands",
+    "theorem": "CnLaw.Semantics.Economic.ExportControl.PenaltyBands.obstructionSeriousConsequence_undetermined_iff"
   }
 ]
