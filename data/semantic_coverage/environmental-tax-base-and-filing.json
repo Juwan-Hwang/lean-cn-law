@@ -145,6 +145,30 @@
   },
   {
     "law_id": "cn_05_049",
+    "article": "13",
+    "module": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling.reducedRateAmount_noncompliant_full"
+  },
+  {
+    "law_id": "cn_05_049",
+    "article": "13",
+    "module": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling.reducedRateAmount_undetermined_in_band_none"
+  },
+  {
+    "law_id": "cn_05_049",
+    "article": "13",
+    "module": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling.reducedRateAmount_undetermined_above_band_full"
+  },
+  {
+    "law_id": "cn_05_049",
+    "article": "13",
+    "module": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling.reducedRateAmount_same_average_examples"
+  },
+  {
+    "law_id": "cn_05_049",
     "article": "18",
     "module": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling",
     "theorem": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling.filingDeadline_days_always"
@@ -160,6 +184,12 @@
     "article": "19",
     "module": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling",
     "theorem": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling.filingDeadline_perOccurrence_anchor"
+  },
+  {
+    "law_id": "cn_05_049",
+    "article": "18",
+    "module": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling.filingDeadline_cannot_fixed_alone_not_perOccurrence"
   },
   {
     "law_id": "cn_05_049",

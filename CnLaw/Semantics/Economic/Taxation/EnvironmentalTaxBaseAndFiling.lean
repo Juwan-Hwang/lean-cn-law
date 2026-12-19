@@ -5,7 +5,7 @@ import CnLaw.Kernel.Organization
 # 《中华人民共和国环境保护税法》第3条、第6条第2款、第8条、第9条、
 第13条减按百分之七十五档、第18条、第19条第1款 ·
 应税污染物、具体适用税额程序、污染当量数、排序征收项目数、
-低浓度减征与申报期限
+低浓度减征（逐次合规前提）与申报期限
 
 2025-10-28 第二次修正版（全国目录 cn_05_049）。原文逐字核对仓库
 固定镜像的逐条规范层（CnLawNational.N.Economic.S049）。
@@ -13,8 +13,9 @@ import CnLaw.Kernel.Organization
 本专题只核应税污染物的类别与附表限定、大气与水污染物具体适用
 税额的提出决定备案程序、污染当量数等于排放量除以污染当量值、
 每一排放口按污染当量数排序征收的项目数上限及省级增加项目数的
-程序、浓度值低于排放标准百分之三十时减按百分之七十五征收，
-以及按季与按次申报的十五日期限及其起算锚点。第2条纳税人、
+程序、逐次监测均不超标且浓度值低于排放标准百分之三十时
+减按百分之七十五征收（月均不代替逐次合规），以及按季与
+已适用按次申报的十五日期限及其起算锚点。第2条纳税人、
 第4条不属于直接排放、第5条集中处理场所与固体废物、第12条
 暂予免征、第20条数据比对复核、第26条损害责任已有既有模块
 登记（EnvironmentalTaxDischarge），本专题不重证。第13条法定
@@ -275,34 +276,50 @@ theorem increaseItemsProcedure_filingGap_iff
 地方规定的污染物排放标准百分之三十的，减按百分之七十五
 征收。浓度值与排放标准均以精确有理数输入（同单位），
 「低于标准百分之三十」按浓度值严格小于排放标准的百分之
-七十核定，恰为百分之七十不减征。法定第二档为低于排放
+七十核定，恰为百分之七十不减征。减征适用另以逐次合规为
+前提（实施条例第10、11条：按排放口、污染物分别核定，
+监测机构当月每次监测浓度均不得超过排放标准）：月均浓度
+不能代替逐次不超标，如标准100时两次监测60、60与10、110
+月均同为60，后者有一次超标不得减征。故逐次合规作为独立
+三态入参：成立才进入减征计算；被否定（任一次超标）退出
+优惠、按减征前税额征收；待查时在减征可能成立的区间返回
+none 待定，已达不减档（浓度不低于标准值百分之七十）时
+结果恒为减征前税额、不受待查污染。法定第二档为低于排放
 标准百分之五十减按百分之五十（浓度严格小于标准值的百分
-之五十），镜像 S049 缺该句、本专题不建模该档，故该区间
-返回 none 待定，不输出百分之七十五档金额；恰为标准值
-百分之五十未低于百分之五十，仍属百分之七十五档。浓度为
-负、标准非正或减征前税额为负的非法输入返回 none。 -/
+之五十），镜像 S049 缺该句、本专题不建模该档，故逐次合规
+成立且浓度在该区间时返回 none 待定，不输出百分之七十五
+档金额；恰为标准值百分之五十未低于百分之五十，仍属百分
+之七十五档。浓度为负、标准非正或减征前税额为负的非法
+输入先行拦截返回 none，不因逐次合规分支短路。 -/
 @[legal_model] def reducedRateAmount :
-    LegalModel (Rat → Rat → Rat → Option Rat) :=
+    LegalModel (FactStatus → Rat → Rat → Rat → Option Rat) :=
   ⟨{ source := ⟨⟨.registered "cn_05_049", "2025-10-28", 13, "1"⟩,
         "纳税人排放应税大气污染物或者水污染物的浓度值低于国家和地方规定的污染物排放标准百分之三十的，减按百分之七十五征收环境保护税。"⟩
      methods := [.literal]
-     conclusion := "浓度值严格低于排放标准的百分之七十、且不严格低于标准值百分之五十时，应纳税额减按百分之七十五；浓度不低于标准值百分之七十时按减征前税额征收；严格低于标准值百分之五十属法定减按百分之五十档，本模型不给出金额（none）。"
-     scopeNote := "第13条法定两档：低于排放标准百分之三十（浓度严格小于标准值百分之七十）减按百分之七十五，低于百分之五十（浓度严格小于标准值百分之五十）减按百分之五十。仓库镜像 S049 只载第一句、缺第二句，属语料缺陷已另开 issue #2704；本专题只建模百分之七十五档，严格低于标准值百分之五十的区间返回 none 待定，不输出百分之七十五档金额，恰为标准值百分之五十仍属百分之七十五档。浓度值与排放标准须同单位且属同一污染物，由外部核定；减征前税额的计算另核。"
-     externalFacts := ["应税大气污染物或者水污染物的浓度值（精确有理数）",
+     conclusion := "逐次监测浓度均不超标成立、浓度值严格低于排放标准的百分之七十且不严格低于标准值百分之五十时，应纳税额减按百分之七十五；任一次监测超标时不减征、按减征前税额征收；逐次合规待查且浓度在减征可能区间时不给出金额（none）；浓度不低于标准值百分之七十时按减征前税额征收；逐次合规成立且浓度严格低于标准值百分之五十属法定减按百分之五十档，本模型不给出金额（none）。"
+     scopeNote := "第13条法定两档：低于排放标准百分之三十（浓度严格小于标准值百分之七十）减按百分之七十五，低于百分之五十（浓度严格小于标准值百分之五十）减按百分之五十。仓库镜像 S049 只载第一句、缺第二句，属语料缺陷已另开 issue #2704；本专题只建模百分之七十五档，逐次合规成立且严格低于标准值百分之五十的区间返回 none 待定，不输出百分之七十五档金额，恰为标准值百分之五十仍属百分之七十五档。减征适用前提含实施条例第10、11条逐次不超标要求：按排放口、污染物分别核定，当月每次监测浓度均不得超过排放标准，月均浓度不代替逐次合规；逐次合规被否定时按减征前税额征收，待查时减征可能区间返回 none。浓度值与排放标准须同单位且属同一污染物、同一排放口，由外部核定；减征前税额的计算另核。"
+     externalFacts := ["当月每次监测浓度是否均不超过排放标准（逐次合规，按排放口、污染物分别核定）",
+       "应税大气污染物或者水污染物的浓度值（精确有理数）",
        "国家和地方规定的污染物排放标准（精确有理数，与浓度值同单位）",
        "减征前应纳税额（精确有理数）"] },
-   fun concentration standard taxBefore =>
+   fun eachCompliant concentration standard taxBefore =>
      if 0 ≤ concentration ∧ 0 < standard ∧ 0 ≤ taxBefore then
-       if concentration * 2 < standard then none
-       else some (if concentration * 10 < standard * 7 then
-         taxBefore * (75 / 100) else taxBefore)
+       match eachCompliant with
+       | .negated => some taxBefore
+       | .undetermined =>
+           if concentration * 10 < standard * 7 then none
+           else some taxBefore
+       | .established =>
+           if concentration * 2 < standard then none
+           else some (if concentration * 10 < standard * 7 then
+             taxBefore * (75 / 100) else taxBefore)
      else none⟩
 
 theorem reducedRateAmount_reduced_iff
     (concentration standard taxBefore : Rat)
     (h₁ : 0 ≤ concentration) (h₂ : 0 < standard)
     (h₃ : 0 ≤ taxBefore) :
-    reducedRateAmount.expected concentration standard taxBefore =
+    reducedRateAmount.expected .established concentration standard taxBefore =
         some (taxBefore * (75 / 100)) ↔
       standard ≤ concentration * 2 ∧
         (concentration * 10 < standard * 7 ∨
@@ -321,7 +338,7 @@ theorem reducedRateAmount_below_half_none
     (concentration standard taxBefore : Rat)
     (h₁ : 0 ≤ concentration) (h₂ : 0 < standard)
     (h₃ : 0 ≤ taxBefore) (hlow : concentration * 2 < standard) :
-    reducedRateAmount.expected concentration standard taxBefore =
+    reducedRateAmount.expected .established concentration standard taxBefore =
       none := by
   have hcond : 0 ≤ concentration ∧ 0 < standard ∧ 0 ≤ taxBefore :=
     ⟨h₁, h₂, h₃⟩
@@ -330,7 +347,7 @@ theorem reducedRateAmount_below_half_none
 
 theorem reducedRateAmount_half_boundary (standard taxBefore : Rat)
     (h₂ : 0 < standard) (h₃ : 0 ≤ taxBefore) :
-    reducedRateAmount.expected (standard / 2) standard taxBefore =
+    reducedRateAmount.expected .established (standard / 2) standard taxBefore =
       some (taxBefore * (75 / 100)) := by
   have h₁ : 0 ≤ standard / 2 := by grind
   have hcond : 0 ≤ standard / 2 ∧ 0 < standard ∧ 0 ≤ taxBefore :=
@@ -342,8 +359,8 @@ theorem reducedRateAmount_half_boundary (standard taxBefore : Rat)
 
 theorem reducedRateAmount_boundary (standard taxBefore : Rat)
     (h₂ : 0 < standard) (h₃ : 0 ≤ taxBefore) :
-    reducedRateAmount.expected (standard * (7 / 10)) standard
-        taxBefore = some taxBefore := by
+    reducedRateAmount.expected .established (standard * (7 / 10))
+        standard taxBefore = some taxBefore := by
   have h₁ : 0 ≤ standard * (7 / 10) :=
     Rat.mul_nonneg (Rat.le_of_lt h₂) (by decide +kernel)
   have hcond : 0 ≤ standard * (7 / 10) ∧ 0 < standard ∧ 0 ≤ taxBefore :=
@@ -357,11 +374,11 @@ theorem reducedRateAmount_boundary (standard taxBefore : Rat)
   have hlow : ¬ (standard * (7 / 10)) * 2 < standard := by grind
   simp [hlow, hc]
 
-theorem reducedRateAmount_invalid
+theorem reducedRateAmount_invalid (eachCompliant : FactStatus)
     (concentration standard taxBefore : Rat)
     (h : concentration < 0 ∨ standard ≤ 0 ∨ taxBefore < 0) :
-    reducedRateAmount.expected concentration standard taxBefore =
-      none := by
+    reducedRateAmount.expected eachCompliant concentration standard
+        taxBefore = none := by
   simp only [reducedRateAmount]
   split
   · rename_i hc
@@ -372,28 +389,81 @@ theorem reducedRateAmount_invalid
   · rfl
 
 theorem reducedRateAmount_not_above_taxBefore
+    (eachCompliant : FactStatus)
     (concentration standard taxBefore : Rat)
     (h₁ : 0 ≤ concentration) (h₂ : 0 < standard)
-    (h₃ : 0 ≤ taxBefore) (h₄ : standard ≤ concentration * 2) :
+    (h₃ : 0 ≤ taxBefore) (h₄ : standard ≤ concentration * 2)
+    (h₅ : eachCompliant = .established ∨
+      ¬ concentration * 10 < standard * 7) :
     ∃ amount : Rat,
-      reducedRateAmount.expected concentration standard taxBefore =
-        some amount ∧ amount ≤ taxBefore := by
+      reducedRateAmount.expected eachCompliant concentration standard
+          taxBefore = some amount ∧ amount ≤ taxBefore := by
   have hcond : 0 ≤ concentration ∧ 0 < standard ∧ 0 ≤ taxBefore :=
     ⟨h₁, h₂, h₃⟩
-  simp only [reducedRateAmount, hcond]
-  have hlow : ¬ concentration * 2 < standard := Rat.not_lt.mpr h₄
-  by_cases hc : concentration * 10 < standard * 7
-  · refine ⟨taxBefore * (75 / 100), by simp [hlow, hc], ?_⟩
-    have h75 : (75 / 100 : Rat) ≤ 1 := by decide +kernel
-    calc taxBefore * (75 / 100) ≤ taxBefore * 1 :=
-          Rat.mul_le_mul_of_nonneg_left h75 h₃
-      _ = taxBefore := Rat.mul_one _
-  · exact ⟨taxBefore, by simp [hlow, hc], Rat.le_refl⟩
+  cases eachCompliant with
+  | negated =>
+      exact ⟨taxBefore, by simp [reducedRateAmount, hcond], Rat.le_refl⟩
+  | undetermined =>
+      have hc : ¬ concentration * 10 < standard * 7 := by
+        rcases h₅ with h | h
+        · cases h
+        · exact h
+      exact ⟨taxBefore, by simp [reducedRateAmount, hcond, hc],
+        Rat.le_refl⟩
+  | established =>
+      simp only [reducedRateAmount, hcond]
+      have hlow : ¬ concentration * 2 < standard := Rat.not_lt.mpr h₄
+      by_cases hc : concentration * 10 < standard * 7
+      · refine ⟨taxBefore * (75 / 100), by simp [hlow, hc], ?_⟩
+        have h75 : (75 / 100 : Rat) ≤ 1 := by decide +kernel
+        calc taxBefore * (75 / 100) ≤ taxBefore * 1 :=
+              Rat.mul_le_mul_of_nonneg_left h75 h₃
+          _ = taxBefore := Rat.mul_one _
+      · exact ⟨taxBefore, by simp [hlow, hc], Rat.le_refl⟩
+
+theorem reducedRateAmount_noncompliant_full
+    (concentration standard taxBefore : Rat)
+    (h₁ : 0 ≤ concentration) (h₂ : 0 < standard)
+    (h₃ : 0 ≤ taxBefore) :
+    reducedRateAmount.expected .negated concentration standard
+        taxBefore = some taxBefore := by
+  have hcond : 0 ≤ concentration ∧ 0 < standard ∧ 0 ≤ taxBefore :=
+    ⟨h₁, h₂, h₃⟩
+  simp [reducedRateAmount, hcond]
+
+theorem reducedRateAmount_undetermined_in_band_none
+    (concentration standard taxBefore : Rat)
+    (h₁ : 0 ≤ concentration) (h₂ : 0 < standard)
+    (h₃ : 0 ≤ taxBefore) (hc : concentration * 10 < standard * 7) :
+    reducedRateAmount.expected .undetermined concentration standard
+        taxBefore = none := by
+  have hcond : 0 ≤ concentration ∧ 0 < standard ∧ 0 ≤ taxBefore :=
+    ⟨h₁, h₂, h₃⟩
+  simp [reducedRateAmount, hcond, hc]
+
+theorem reducedRateAmount_undetermined_above_band_full
+    (concentration standard taxBefore : Rat)
+    (h₁ : 0 ≤ concentration) (h₂ : 0 < standard)
+    (h₃ : 0 ≤ taxBefore) (hc : ¬ concentration * 10 < standard * 7) :
+    reducedRateAmount.expected .undetermined concentration standard
+        taxBefore = some taxBefore := by
+  have hcond : 0 ≤ concentration ∧ 0 < standard ∧ 0 ≤ taxBefore :=
+    ⟨h₁, h₂, h₃⟩
+  simp [reducedRateAmount, hcond, hc]
+
+/-- 同一月均浓度、仅切换逐次合规的对照：标准100、浓度60、
+减征前税额200 时，逐次合规成立减按百分之七十五为150，
+任一次超标（逐次合规被否定）按全额200，待查不给出金额。 -/
+theorem reducedRateAmount_same_average_examples :
+    reducedRateAmount.expected .established 60 100 200 = some 150 ∧
+      reducedRateAmount.expected .negated 60 100 200 = some 200 ∧
+      reducedRateAmount.expected .undetermined 60 100 200 = none := by
+  decide +kernel
 
 /-- 申报期限结果（第18条、第19条第1款）：期限天数与起算锚点
-分开返回。按季申报自季度终了之日起十五日内，按次申报自
-纳税义务发生之日起十五日内；申报方式未定时锚点未定，但
-期限天数恒为十五日，不因方式未定而消失。 -/
+分开返回。按季申报自季度终了之日起十五日内，已适用按次
+申报自纳税义务发生之日起十五日内；路径未定时锚点未定，
+但两条路径的期限天数均为十五日，不因路径未定而消失。 -/
 @[legal_model] structure FilingDeadlineResult where
   days : Nat
   anchorQuarterEnd : FactStatus
@@ -401,65 +471,79 @@ theorem reducedRateAmount_not_above_taxBefore
 
 /-- 申报缴纳方式与期限（第18条、第19条第1款）：环境保护税
 按月计算、按季申报缴纳；不能按固定期限计算缴纳的，可以
-按次申报缴纳。输入为「能否按固定期限计算缴纳」：成立时
-按季申报、锚点为季度终了之日；被否定时按次申报、锚点为
-纳税义务发生之日；两种方式期限均为十五日。 -/
+按次申报缴纳。「可以按次」是许可而非无条件义务：不能按
+固定期限只打开按次路径，须另有「已适用按次申报」成立，
+第19条按次期限（自纳税义务发生之日起十五日内）才适用。
+故两入参分列：能否按固定期限计算缴纳、是否已适用按次
+申报。能按固定期限时按季锚点成立、按次锚点被否定；不能
+按固定期限且已适用按次时按次锚点成立；不能按固定期限但
+尚未适用按次时按次锚点未定或被否定，不径推按次义务。 -/
 @[legal_model] def filingDeadline :
-    LegalModel (FactStatus → FilingDeadlineResult) :=
+    LegalModel (FactStatus → FactStatus → FilingDeadlineResult) :=
   ⟨{ source := ⟨⟨.registered "cn_05_049", "2025-10-28", 18, "1"⟩,
         "环境保护税按月计算，按季申报缴纳。不能按固定期限计算缴纳的，可以按次申报缴纳。"⟩
      supporting :=
        [⟨⟨⟨.registered "cn_05_049", "2025-10-28", 19, "1"⟩,
           "纳税人按季申报缴纳的，应当自季度终了之日起十五日内，向税务机关办理纳税申报并缴纳税款。纳税人按次申报缴纳的，应当自纳税义务发生之日起十五日内，向税务机关办理纳税申报并缴纳税款。"⟩,
-         .relatedProvision, "按季与按次申报均为十五日期限，起算锚点不同。"⟩]
+         .relatedProvision, "按季与已适用按次申报均为十五日期限，起算锚点不同。"⟩]
      methods := [.literal]
-     conclusion := "能按固定期限计算缴纳的按季申报、自季度终了之日起十五日内申报缴纳；不能的按次申报、自纳税义务发生之日起十五日内申报缴纳。"
-     scopeNote := "能否按固定期限计算缴纳由外部核定；十五日的具体到期日历计算（含节假日顺延）不在本条内，另按税收征收管理法核定。"
-     externalFacts := ["能否按固定期限计算缴纳"] },
-   fun fixedPeriod =>
-     match fixedPeriod with
-     | .established => ⟨15, .established, .negated⟩
-     | .negated => ⟨15, .negated, .established⟩
-     | .undetermined => ⟨15, .undetermined, .undetermined⟩⟩
+     conclusion := "能按固定期限计算缴纳的按季申报、自季度终了之日起十五日内申报缴纳；不能按固定期限且已适用按次申报的，自纳税义务发生之日起十五日内申报缴纳；仅不能按固定期限而未适用按次申报的，不径推按次申报义务与起算锚点。"
+     scopeNote := "能否按固定期限计算缴纳、是否已适用按次申报均由外部核定；「可以按次申报缴纳」为许可路径，触发条件与已适用状态分列。十五日的具体到期日历计算（含节假日顺延）不在本条内，另按税收征收管理法核定。"
+     externalFacts := ["能否按固定期限计算缴纳",
+       "是否已适用按次申报缴纳"] },
+   fun fixedPeriod perOccurrenceApplicable =>
+     ⟨15, fixedPeriod,
+       fixedPeriod.not.and perOccurrenceApplicable⟩⟩
 
-theorem filingDeadline_days_always (fixedPeriod : FactStatus) :
-    (filingDeadline.expected fixedPeriod).days = 15 := by
-  cases fixedPeriod <;> rfl
+theorem filingDeadline_days_always (fixedPeriod
+    perOccurrenceApplicable : FactStatus) :
+    (filingDeadline.expected fixedPeriod
+      perOccurrenceApplicable).days = 15 := by
+  cases fixedPeriod <;> cases perOccurrenceApplicable <;> rfl
 
-theorem filingDeadline_quarterly_anchor :
-    (filingDeadline.expected .established).anchorQuarterEnd =
-        .established ∧
-      (filingDeadline.expected .established).anchorObligationDay =
-        .negated := by
-  exact ⟨rfl, rfl⟩
+theorem filingDeadline_quarterly_anchor
+    (perOccurrenceApplicable : FactStatus) :
+    (filingDeadline.expected .established
+        perOccurrenceApplicable).anchorQuarterEnd = .established ∧
+      (filingDeadline.expected .established
+        perOccurrenceApplicable).anchorObligationDay = .negated := by
+  cases perOccurrenceApplicable <;> exact ⟨rfl, rfl⟩
 
 theorem filingDeadline_perOccurrence_anchor :
-    (filingDeadline.expected .negated).anchorQuarterEnd =
+    (filingDeadline.expected .negated .established).anchorQuarterEnd =
         .negated ∧
-      (filingDeadline.expected .negated).anchorObligationDay =
-        .established := by
+      (filingDeadline.expected .negated
+        .established).anchorObligationDay = .established := by
   exact ⟨rfl, rfl⟩
 
-theorem filingDeadline_undetermined_route :
-    (filingDeadline.expected .undetermined).anchorQuarterEnd =
-        .undetermined ∧
-      (filingDeadline.expected .undetermined).anchorObligationDay =
-        .undetermined ∧
-      (filingDeadline.expected .undetermined).days = 15 := by
+theorem filingDeadline_cannot_fixed_alone_not_perOccurrence :
+    (filingDeadline.expected .negated
+        .undetermined).anchorObligationDay = .undetermined ∧
+      (filingDeadline.expected .negated
+        .negated).anchorObligationDay = .negated ∧
+      (filingDeadline.expected .negated .undetermined).days = 15 := by
   exact ⟨rfl, rfl, rfl⟩
+
+theorem filingDeadline_undetermined_route
+    (perOccurrenceApplicable : FactStatus) :
+    (filingDeadline.expected .undetermined
+        perOccurrenceApplicable).anchorQuarterEnd = .undetermined ∧
+      (filingDeadline.expected .undetermined
+        perOccurrenceApplicable).days = 15 := by
+  cases perOccurrenceApplicable <;> exact ⟨rfl, rfl⟩
 
 /-! ## 回归断言 -/
 
 example : pollutionEquivalent.expected 10 4 = some (5 / 2) := by
   decide +kernel
 example : pollutionEquivalent.expected 10 0 = none := by decide +kernel
-example : reducedRateAmount.expected 69 100 200 = some 150 := by
+example : reducedRateAmount.expected .established 69 100 200 = some 150 := by
   decide +kernel
-example : reducedRateAmount.expected 70 100 200 = some 200 := by
+example : reducedRateAmount.expected .established 70 100 200 = some 200 := by
   decide +kernel
-example : reducedRateAmount.expected 49 100 200 = none := by
+example : reducedRateAmount.expected .established 49 100 200 = none := by
   decide +kernel
-example : reducedRateAmount.expected 50 100 200 = some 150 := by
+example : reducedRateAmount.expected .established 50 100 200 = some 150 := by
   decide +kernel
 example : rankedItemLimit.expected .established = some 5 := rfl
 
