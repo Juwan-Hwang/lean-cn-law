@@ -65,7 +65,9 @@ theorem payable_negated_of_occupation_negated (a c : FactStatus) :
   cases a <;> cases c <;> rfl
 
 /-- 占用基本农田的应纳税额（第6条）：按当地适用税额加按百分之一百
-五十征收，即普通税额（面积乘以当地适用税额）再加其百分之一百五十。
+五十征收，即应纳税额为面积乘以当地适用税额再乘以百分之一百五十，
+合计为普通税额的一点五倍（国家税务总局公告2019年第30号第二项征管
+公式：实际占用面积×适用税额×150%）。
 面积以平方米计为有理数、当地适用税额以分/平方米计，税额以分计保留
 精确有理数。面积为负或税额为零属非法输入，返回 `none`。 -/
 @[legal_model] def basicFarmlandCharge :
@@ -73,12 +75,12 @@ theorem payable_negated_of_occupation_negated (a c : FactStatus) :
   ⟨{ source := ⟨⟨.registered "cn_05_053", "2019-09-01", 6, "1"⟩,
         "占用基本农田的，应当按照本法第四条第二款或者第五条确定的当地适用税额，加按百分之一百五十征收。"⟩
      methods := [.literal]
-     conclusion := "占用基本农田的应纳税额为面积乘以当地适用税额，再加该普通税额的百分之一百五十，合计为普通税额的二点五倍。"
+     conclusion := "占用基本农田的应纳税额为面积乘以当地适用税额再乘以百分之一百五十，合计为普通税额的一点五倍。"
      scopeNote := "当地适用税额按第4条第2款或者第5条确定，作为外部输入；本模型不确定具体税额档次，也不作征收舍入。是否占用基本农田由外部核定。"
      externalFacts := ["实际占用基本农田面积（平方米）", "当地适用税额（分/平方米）"] },
    fun area rate =>
      if area < 0 ∨ rate = 0 then none
-     else some (area * rate + area * rate * 3 / 2)⟩
+     else some (area * rate * 3 / 2)⟩
 
 theorem basicFarmlandCharge_unavailable (area : Rat) (rate : Nat) :
     basicFarmlandCharge.expected area rate = none ↔
@@ -89,18 +91,16 @@ theorem basicFarmlandCharge_unavailable (area : Rat) (rate : Nat) :
 theorem basicFarmlandCharge_exact (area : Rat) (rate : Nat)
     (ha : 0 ≤ area) (hr : 0 < rate) :
     basicFarmlandCharge.expected area rate =
-      some (area * rate + area * rate * 3 / 2) := by
+      some (area * rate * 3 / 2) := by
   have h : ¬ (area < 0 ∨ rate = 0) := by
     simp [Rat.not_lt.mpr ha, Nat.ne_of_gt hr]
   simp [basicFarmlandCharge, h]
 
-theorem basicFarmlandCharge_five_halves (area : Rat) (rate : Nat)
+theorem basicFarmlandCharge_three_halves (area : Rat) (rate : Nat)
     (ha : 0 ≤ area) (hr : 0 < rate) :
     basicFarmlandCharge.expected area rate =
-      some (area * rate * 5 / 2) := by
-  rw [basicFarmlandCharge_exact area rate ha hr]
-  congr 1
-  grind
+      some (area * rate * 3 / 2) :=
+  basicFarmlandCharge_exact area rate ha hr
 
 theorem basicFarmlandCharge_zero_area (rate : Nat) (hr : 0 < rate) :
     basicFarmlandCharge.expected 0 rate = some 0 := by
@@ -361,14 +361,32 @@ theorem temporaryRefund_not_temporary_negated
   cases hv : e.valid && r.valid <;>
     cases h : e.addYearsClamped? 1 <;> simp [FactStatus.and]
 
+theorem temporaryRefund_amount_none_of_not_established
+    (t s : FactStatus) (e r : Option Ymd) (paid : Nat)
+    (h : (temporaryRefund.expected t s e r paid).1 ≠ .established) :
+    (temporaryRefund.expected t s e r paid).2 = none := by
+  have h2 : (temporaryRefund.expected t s e r paid).2 =
+      if (temporaryRefund.expected t s e r paid).1 = .established
+      then some paid else none := rfl
+  rw [h2]
+  simp [h]
+
+theorem temporaryRefund_missing_one_date_undetermined
+    (e r : Ymd) (paid : Nat) :
+    temporaryRefund.expected .established .established none (some r) paid =
+        (.undetermined, none) ∧
+      temporaryRefund.expected .established .established (some e) none paid =
+        (.undetermined, none) := by
+  exact ⟨rfl, rfl⟩
+
 /-! ## 回归断言 -/
 
 example : payableStatus.expected .established .established .negated =
     .established := rfl
 example : payableStatus.expected .established .established .established =
     .negated := rfl
-example : basicFarmlandCharge.expected (3 / 2) 1000 = some 3750 := by
-  rw [basicFarmlandCharge_five_halves (3 / 2) 1000 (by grind) (by decide)]
+example : basicFarmlandCharge.expected (3 / 2) 1000 = some 2250 := by
+  rw [basicFarmlandCharge_three_halves (3 / 2) 1000 (by grind) (by decide)]
   congr 1
   grind
 example : basicFarmlandCharge.expected (-1) 1000 = none := rfl

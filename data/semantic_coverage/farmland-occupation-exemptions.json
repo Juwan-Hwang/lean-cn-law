@@ -39,7 +39,7 @@
     "law_id": "cn_05_053",
     "article": "6",
     "module": "CnLaw.Semantics.Economic.FarmlandOccupation.ExemptionsAndSurcharge",
-    "theorem": "CnLaw.Semantics.Economic.FarmlandOccupation.ExemptionsAndSurcharge.basicFarmlandCharge_five_halves"
+    "theorem": "CnLaw.Semantics.Economic.FarmlandOccupation.ExemptionsAndSurcharge.basicFarmlandCharge_three_halves"
   },
   {
     "law_id": "cn_05_053",
@@ -154,5 +154,17 @@
     "article": "11",
     "module": "CnLaw.Semantics.Economic.FarmlandOccupation.ExemptionsAndSurcharge",
     "theorem": "CnLaw.Semantics.Economic.FarmlandOccupation.ExemptionsAndSurcharge.temporaryRefund_not_temporary_negated"
+    },
+  {
+    "law_id": "cn_05_053",
+    "article": "11",
+    "module": "CnLaw.Semantics.Economic.FarmlandOccupation.ExemptionsAndSurcharge",
+    "theorem": "CnLaw.Semantics.Economic.FarmlandOccupation.ExemptionsAndSurcharge.temporaryRefund_amount_none_of_not_established"
+  },
+  {
+    "law_id": "cn_05_053",
+    "article": "11",
+    "module": "CnLaw.Semantics.Economic.FarmlandOccupation.ExemptionsAndSurcharge",
+    "theorem": "CnLaw.Semantics.Economic.FarmlandOccupation.ExemptionsAndSurcharge.temporaryRefund_missing_one_date_undetermined"
   }
 ]
