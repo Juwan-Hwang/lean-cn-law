@@ -115,6 +115,39 @@ theorem debtHeadroom_invalid_or_unapproved_none
   · rw [ite_eq_right]; grind
   · rfl
 
+theorem debtHeadroom_unapproved_missing_or_invalid_none
+    (limitOf : Nat → Option Int) (year : Nat) (balance : Int)
+    (approved : FactStatus)
+    (h : approved ≠ .established ∨ limitOf year = none ∨
+      balance < 0 ∨
+      ∃ limit, limitOf year = some limit ∧ limit < 0) :
+    debtHeadroom.expected limitOf year balance approved = none := by
+  cases approved with
+  | negated => rfl
+  | undetermined => rfl
+  | established =>
+    cases hlim : limitOf year with
+    | none => simp [debtHeadroom, hlim]
+    | some limit =>
+      simp only [debtHeadroom, hlim]
+      rw [ite_eq_right]
+      rcases h with h | h | h | ⟨limit', hlimit', hneg⟩
+      · exact absurd rfl h
+      · rw [hlim] at h; exact absurd h (by simp)
+      · grind
+      · rw [hlim] at hlimit'
+        injection hlimit' with hlimit''
+        grind
+
+theorem debtHeadroom_configured_but_unapproved_none :
+    debtHeadroom.expected (fun _ => some 100) 2026 40
+        .undetermined = none ∧
+      debtHeadroom.expected (fun _ => some 100) 2026 40
+        .negated = none ∧
+      debtHeadroom.expected (fun _ => some 100) 2026 40
+        .established = some 60 := by
+  exact ⟨rfl, rfl, by simp [debtHeadroom]⟩
+
 theorem debtHeadroom_years_may_differ :
     ∃ limitOf : Nat → Option Int,
       debtHeadroom.expected limitOf 2025 90 .established = some 10 ∧
@@ -430,5 +463,28 @@ theorem budgetAdjustment_no_correction_when_gate_met
     (budgetAdjustment.expected .established b
         .established).correctionTrigger = .negated := by
   cases b <;> decide
+
+theorem budgetAdjustment_strictExecution_eq
+    (a b c : FactStatus) :
+    (budgetAdjustment.expected a b c).strictExecution = c := rfl
+
+theorem budgetAdjustment_correction_undetermined_iff
+    (a b c : FactStatus) :
+    (budgetAdjustment.expected a b c).correctionTrigger =
+        .undetermined ↔
+      (b = .established ∧ (a = .undetermined ∨ c = .undetermined) ∧
+        a ≠ .negated ∧ c ≠ .negated) ∨
+      (b = .undetermined ∧ ¬(a = .established ∧ c = .established)) := by
+  cases a <;> cases b <;> cases c <;> decide
+
+theorem budgetAdjustment_approved_strict_and_negated_gate_correction :
+    budgetAdjustment.expected .established .established
+        .established =
+      ⟨.established, .negated, .established⟩ ∧
+    (budgetAdjustment.expected .negated .established
+        .undetermined).correctionTrigger = .established ∧
+    (budgetAdjustment.expected .undetermined .established
+        .undetermined).correctionTrigger = .undetermined := by
+  exact ⟨rfl, rfl, rfl⟩
 
 end CnLaw.Semantics.Economic.Budget.DebtFundsAndAdjustment

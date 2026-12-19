@@ -33,6 +33,18 @@
     "law_id": "cn_05_019",
     "article": "34",
     "module": "CnLaw.Semantics.Economic.Budget.DebtFundsAndAdjustment",
+    "theorem": "CnLaw.Semantics.Economic.Budget.DebtFundsAndAdjustment.debtHeadroom_unapproved_missing_or_invalid_none"
+  },
+  {
+    "law_id": "cn_05_019",
+    "article": "34",
+    "module": "CnLaw.Semantics.Economic.Budget.DebtFundsAndAdjustment",
+    "theorem": "CnLaw.Semantics.Economic.Budget.DebtFundsAndAdjustment.debtHeadroom_configured_but_unapproved_none"
+  },
+  {
+    "law_id": "cn_05_019",
+    "article": "34",
+    "module": "CnLaw.Semantics.Economic.Budget.DebtFundsAndAdjustment",
     "theorem": "CnLaw.Semantics.Economic.Budget.DebtFundsAndAdjustment.debtHeadroom_years_may_differ"
   },
   {
@@ -166,5 +178,23 @@
     "article": "70",
     "module": "CnLaw.Semantics.Economic.Budget.DebtFundsAndAdjustment",
     "theorem": "CnLaw.Semantics.Economic.Budget.DebtFundsAndAdjustment.budgetAdjustment_no_correction_when_gate_met"
+  },
+  {
+    "law_id": "cn_05_019",
+    "article": "70",
+    "module": "CnLaw.Semantics.Economic.Budget.DebtFundsAndAdjustment",
+    "theorem": "CnLaw.Semantics.Economic.Budget.DebtFundsAndAdjustment.budgetAdjustment_strictExecution_eq"
+  },
+  {
+    "law_id": "cn_05_019",
+    "article": "70",
+    "module": "CnLaw.Semantics.Economic.Budget.DebtFundsAndAdjustment",
+    "theorem": "CnLaw.Semantics.Economic.Budget.DebtFundsAndAdjustment.budgetAdjustment_correction_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_019",
+    "article": "70",
+    "module": "CnLaw.Semantics.Economic.Budget.DebtFundsAndAdjustment",
+    "theorem": "CnLaw.Semantics.Economic.Budget.DebtFundsAndAdjustment.budgetAdjustment_approved_strict_and_negated_gate_correction"
   }
 ]
