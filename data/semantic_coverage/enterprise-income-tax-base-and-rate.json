@@ -111,6 +111,18 @@
     "law_id": "cn_05_040",
     "article": "8",
     "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.BaseAndRate",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.BaseAndRate.deductibleExpense_negated_iff"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "8",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.BaseAndRate",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.BaseAndRate.deductibleExpense_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "8",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.BaseAndRate",
     "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.BaseAndRate.deductibleExpense_negated_cases"
   },
   {

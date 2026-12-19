@@ -284,6 +284,18 @@ theorem deductibleExpense_established_iff (a b c : FactStatus) :
       a = .established ∧ b = .established ∧ c = .established := by
   cases a <;> cases b <;> cases c <;> decide
 
+theorem deductibleExpense_negated_iff (a b c : FactStatus) :
+    deductibleExpense.expected a b c = .negated ↔
+      a = .negated ∨ b = .negated ∨ c = .negated := by
+  cases a <;> cases b <;> cases c <;> decide
+
+theorem deductibleExpense_undetermined_iff (a b c : FactStatus) :
+    deductibleExpense.expected a b c = .undetermined ↔
+      (a ≠ .negated ∧ b ≠ .negated ∧ c ≠ .negated) ∧
+        (a = .undetermined ∨ b = .undetermined ∨
+          c = .undetermined) := by
+  cases a <;> cases b <;> cases c <;> decide
+
 theorem deductibleExpense_negated_cases :
     deductibleExpense.expected .negated .undetermined
         .undetermined = .negated ∧
@@ -291,9 +303,11 @@ theorem deductibleExpense_negated_cases :
         .undetermined = .negated ∧
       deductibleExpense.expected .undetermined .undetermined
         .negated = .negated ∧
+      deductibleExpense.expected .established .undetermined
+        .established = .undetermined ∧
       deductibleExpense.expected .established .established
         .undetermined = .undetermined := by
-  exact ⟨rfl, rfl, rfl, rfl⟩
+  exact ⟨rfl, rfl, rfl, rfl, rfl⟩
 
 /-- 第22条应纳税额：应纳税所得额乘以适用税率，减除依照
 税收优惠规定减免和抵免的税额后的余额。适用税率为负或
