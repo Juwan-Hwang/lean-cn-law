@@ -26,7 +26,13 @@ cn_06_028 后绑定，故不在本专题范围内。
 为强克莱尼语义，任一析取分支确立时析取即确立，
 未定只在可能影响结果时传播、不塌陷为否定、也
 不污染无关结论。或者关系不建模为同时必然发生，
-可以系裁量许可、不建模为必然。结论字段依次为
+可以系裁量许可、不建模为必然；第40条只核该
+许可的行使记录、不核权限本身，行动未齐致合取
+否定或者未定不能反推适格中小学校、幼儿园无权
+组织。第24条第1款第一项为跨阶段汇总，首次
+制定并及时颁布、尚未修订时第二至第四项成立
+而第一项未齐。各款 characterization 为完整
+四元组等式，gates 为整向量混合对照。结论字段依次为
 第一至第四项义务、许可或者触发状态；否定只表示
 本条该项未触发，不表示其他条文无相应义务或者
 许可，见各模型范围说明。
@@ -50,7 +56,7 @@ open CnLaw CnLaw.Organization
   ⟨{ source := ⟨⟨.registered "cn_06_028", "2022-01-01", 24, "1"⟩, "国务院应当组织有关部门制定、修订并及时颁布全国家庭教育指导大纲。"⟩
      methods := [.literal]
      conclusion := "国务院应当组织有关部门制定、修订并及时颁布全国家庭教育指导大纲。"
-     scopeNote := "只核第24条第1款：第一项为主体与组织有关部门、制定、修订、及时颁布全国家庭教育指导大纲的合取，第二项为主体与组织有关部门的合取，第三项为主体与制定或者修订的合取，第四项为主体与及时颁布的合取；制定与修订并列独立入参，及时的认定为外部事实。"
+     scopeNote := "只核第24条第1款：第一项为主体与组织有关部门、制定、修订、及时颁布全国家庭教育指导大纲的合取，第二项为主体与组织有关部门的合取，第三项为主体与制定或者修订的合取，第四项为主体与及时颁布的合取；制定与修订并列独立入参、首次制定与以后修订有时序，第一项只能作跨观察期间的阶段汇总，首次制定并及时颁布、尚未修订时第二至第四项成立而第一项未齐，不表示首次制定阶段未履行；及时的认定为外部事实。"
      externalFacts := ["主体是否为国务院", "是否组织有关部门", "是否制定全国家庭教育指导大纲", "是否修订全国家庭教育指导大纲", "是否及时颁布全国家庭教育指导大纲"] },
    fun subject organizeDepartments formulate revise timelyPromulgate => ⟨(((((subject.and organizeDepartments).and formulate).and revise).and timelyPromulgate)), (subject.and organizeDepartments), (subject.and (formulate.or revise)), (subject.and timelyPromulgate)⟩⟩
 
@@ -62,13 +68,19 @@ theorem article24Paragraph1_established :
   decide
 
 theorem article24Paragraph1_gates :
-    (article24Paragraph1.expected .undetermined .undetermined .undetermined .undetermined .undetermined).first = .undetermined ∧
-    (article24Paragraph1.expected .negated .negated .negated .negated .negated).first = .negated ∧
-    (article24Paragraph1.expected .established .established .established .undetermined .established).third = .established := by
+    article24Paragraph1.expected .negated .established .established .established .established = ⟨.negated, .negated, .negated, .negated⟩ ∧
+    article24Paragraph1.expected .undetermined .established .established .established .established = ⟨.undetermined, .undetermined, .undetermined, .undetermined⟩ ∧
+    article24Paragraph1.expected .established .negated .established .established .established = ⟨.negated, .negated, .established, .established⟩ ∧
+    article24Paragraph1.expected .established .established .negated .established .established = ⟨.negated, .established, .established, .established⟩ ∧
+    article24Paragraph1.expected .established .established .established .established .negated = ⟨.negated, .established, .established, .negated⟩ ∧
+    article24Paragraph1.expected .established .established .established .established .undetermined = ⟨.undetermined, .established, .established, .undetermined⟩ ∧
+    article24Paragraph1.expected .established .negated .negated .negated .negated = ⟨.negated, .negated, .negated, .negated⟩ ∧
+    article24Paragraph1.expected .negated .negated .negated .negated .established = ⟨.negated, .negated, .negated, .negated⟩ ∧
+    article24Paragraph1.expected .established .established .established .negated .established = ⟨.negated, .established, .established, .established⟩ := by
   decide
 
 theorem article24Paragraph1_characterization (subject : FactStatus) (organizeDepartments : FactStatus) (formulate : FactStatus) (revise : FactStatus) (timelyPromulgate : FactStatus) :
-    (article24Paragraph1.expected subject organizeDepartments formulate revise timelyPromulgate).first = (((((subject.and organizeDepartments).and formulate).and revise).and timelyPromulgate)) :=
+    article24Paragraph1.expected subject organizeDepartments formulate revise timelyPromulgate = ⟨(((((subject.and organizeDepartments).and formulate).and revise).and timelyPromulgate)), (subject.and organizeDepartments), (subject.and (formulate.or revise)), (subject.and timelyPromulgate)⟩ :=
   rfl
 
 
@@ -89,13 +101,19 @@ theorem article24Paragraph2_established :
   decide
 
 theorem article24Paragraph2_gates :
-    (article24Paragraph2.expected .undetermined .undetermined .undetermined .undetermined .undetermined .undetermined .undetermined).first = .undetermined ∧
-    (article24Paragraph2.expected .negated .negated .negated .negated .negated .negated .negated).first = .negated ∧
-    (article24Paragraph2.expected .established .established .established .undetermined .established .undetermined .undetermined).third = .established := by
+    article24Paragraph2.expected .negated .established .established .established .established .established .established = ⟨.negated, .negated, .negated, .negated⟩ ∧
+    article24Paragraph2.expected .undetermined .established .established .established .established .established .established = ⟨.undetermined, .undetermined, .undetermined, .undetermined⟩ ∧
+    article24Paragraph2.expected .established .negated .established .established .established .established .established = ⟨.negated, .negated, .established, .established⟩ ∧
+    article24Paragraph2.expected .established .established .established .negated .established .established .established = ⟨.established, .established, .established, .established⟩ ∧
+    article24Paragraph2.expected .established .established .established .established .established .established .negated = ⟨.negated, .established, .established, .negated⟩ ∧
+    article24Paragraph2.expected .established .established .established .established .established .established .undetermined = ⟨.undetermined, .established, .established, .undetermined⟩ ∧
+    article24Paragraph2.expected .established .negated .negated .negated .negated .negated .negated = ⟨.negated, .negated, .negated, .negated⟩ ∧
+    article24Paragraph2.expected .negated .negated .negated .negated .negated .negated .established = ⟨.negated, .negated, .negated, .negated⟩ ∧
+    article24Paragraph2.expected .established .established .negated .established .established .established .established = ⟨.established, .established, .established, .established⟩ := by
   decide
 
 theorem article24Paragraph2_characterization (subject : FactStatus) (organizeDepartments : FactStatus) (compileReader : FactStatus) (adoptReader : FactStatus) (suitableLocal : FactStatus) (workNorms : FactStatus) (evaluationNorms : FactStatus) :
-    (article24Paragraph2.expected subject organizeDepartments compileReader adoptReader suitableLocal workNorms evaluationNorms).first = ((((subject.and organizeDepartments).and ((compileReader.or adoptReader).and suitableLocal)).and workNorms).and evaluationNorms) :=
+    article24Paragraph2.expected subject organizeDepartments compileReader adoptReader suitableLocal workNorms evaluationNorms = ⟨((((subject.and organizeDepartments).and ((compileReader.or adoptReader).and suitableLocal)).and workNorms).and evaluationNorms), (subject.and organizeDepartments), (subject.and ((compileReader.or adoptReader).and suitableLocal)), ((subject.and workNorms).and evaluationNorms)⟩ :=
   rfl
 
 
@@ -116,13 +134,18 @@ theorem article25_established :
   decide
 
 theorem article25_gates :
-    (article25.expected .undetermined .undetermined .undetermined .undetermined .undetermined .undetermined .undetermined).first = .undetermined ∧
-    (article25.expected .negated .negated .negated .negated .negated .negated .negated).first = .negated ∧
-    (article25.expected .established .undetermined .established .established .undetermined .undetermined .undetermined).second = .established := by
+    article25.expected .negated .established .established .established .established .established .established = ⟨.negated, .negated, .negated, .negated⟩ ∧
+    article25.expected .undetermined .established .established .established .established .established .established = ⟨.undetermined, .undetermined, .undetermined, .undetermined⟩ ∧
+    article25.expected .established .negated .established .established .established .established .established = ⟨.negated, .established, .established, .established⟩ ∧
+    article25.expected .established .established .established .negated .established .established .established = ⟨.negated, .established, .established, .established⟩ ∧
+    article25.expected .established .established .established .established .established .established .negated = ⟨.negated, .established, .established, .negated⟩ ∧
+    article25.expected .established .established .established .established .established .established .undetermined = ⟨.undetermined, .established, .established, .undetermined⟩ ∧
+    article25.expected .established .negated .negated .negated .negated .negated .negated = ⟨.negated, .negated, .negated, .negated⟩ ∧
+    article25.expected .negated .negated .negated .negated .negated .negated .established = ⟨.negated, .negated, .negated, .negated⟩ := by
   decide
 
 theorem article25_characterization (subject : FactStatus) (organizeDepartments : FactStatus) (buildPlatform : FactStatus) (onlineSchool : FactStatus) (onlineCourses : FactStatus) (serviceHotline : FactStatus) (onlineGuidance : FactStatus) :
-    (article25.expected subject organizeDepartments buildPlatform onlineSchool onlineCourses serviceHotline onlineGuidance).first = ((((((subject.and organizeDepartments).and buildPlatform).and onlineSchool).and onlineCourses).and serviceHotline).and onlineGuidance) :=
+    article25.expected subject organizeDepartments buildPlatform onlineSchool onlineCourses serviceHotline onlineGuidance = ⟨((((((subject.and organizeDepartments).and buildPlatform).and onlineSchool).and onlineCourses).and serviceHotline).and onlineGuidance), (subject.and buildPlatform), (subject.and (onlineSchool.or onlineCourses)), ((subject.and serviceHotline).and onlineGuidance)⟩ :=
   rfl
 
 
@@ -143,13 +166,18 @@ theorem article26_established :
   decide
 
 theorem article26_gates :
-    (article26.expected .undetermined .undetermined .undetermined .undetermined .undetermined .undetermined).first = .undetermined ∧
-    (article26.expected .negated .negated .negated .negated .negated .negated).first = .negated ∧
-    (article26.expected .established .undetermined .established .established .undetermined .undetermined).third = .established := by
+    article26.expected .negated .established .established .established .established .established = ⟨.negated, .negated, .negated, .negated⟩ ∧
+    article26.expected .undetermined .established .established .established .established .established = ⟨.undetermined, .undetermined, .undetermined, .undetermined⟩ ∧
+    article26.expected .established .negated .established .established .established .established = ⟨.negated, .negated, .established, .established⟩ ∧
+    article26.expected .established .established .established .negated .established .established = ⟨.negated, .established, .negated, .established⟩ ∧
+    article26.expected .established .established .established .established .established .negated = ⟨.negated, .established, .established, .negated⟩ ∧
+    article26.expected .established .established .established .established .established .undetermined = ⟨.undetermined, .established, .established, .undetermined⟩ ∧
+    article26.expected .established .negated .negated .negated .negated .negated = ⟨.negated, .negated, .negated, .negated⟩ ∧
+    article26.expected .negated .negated .negated .negated .negated .established = ⟨.negated, .negated, .negated, .negated⟩ := by
   decide
 
 theorem article26_characterization (subject : FactStatus) (strengthenSupervision : FactStatus) (reduceHomework : FactStatus) (reduceTraining : FactStatus) (smoothChannel : FactStatus) (promoteCooperation : FactStatus) :
-    (article26.expected subject strengthenSupervision reduceHomework reduceTraining smoothChannel promoteCooperation).first = (((((subject.and strengthenSupervision).and reduceHomework).and reduceTraining).and smoothChannel).and promoteCooperation) :=
+    article26.expected subject strengthenSupervision reduceHomework reduceTraining smoothChannel promoteCooperation = ⟨(((((subject.and strengthenSupervision).and reduceHomework).and reduceTraining).and smoothChannel).and promoteCooperation), (subject.and strengthenSupervision), ((subject.and reduceHomework).and reduceTraining), ((subject.and smoothChannel).and promoteCooperation)⟩ :=
   rfl
 
 
@@ -170,13 +198,17 @@ theorem article37Paragraph1_established :
   decide
 
 theorem article37Paragraph1_gates :
-    (article37Paragraph1.expected .undetermined .undetermined .undetermined).first = .undetermined ∧
-    (article37Paragraph1.expected .negated .negated .negated).first = .negated ∧
-    (article37Paragraph1.expected .established .established .undetermined).second = .established := by
+    article37Paragraph1.expected .negated .established .established = ⟨.negated, .negated, .negated, .negated⟩ ∧
+    article37Paragraph1.expected .undetermined .established .established = ⟨.undetermined, .undetermined, .undetermined, .undetermined⟩ ∧
+    article37Paragraph1.expected .established .negated .established = ⟨.negated, .negated, .established, .established⟩ ∧
+    article37Paragraph1.expected .established .established .negated = ⟨.negated, .established, .negated, .established⟩ ∧
+    article37Paragraph1.expected .established .established .undetermined = ⟨.undetermined, .established, .undetermined, .established⟩ ∧
+    article37Paragraph1.expected .established .negated .negated = ⟨.negated, .negated, .negated, .established⟩ ∧
+    article37Paragraph1.expected .negated .negated .established = ⟨.negated, .negated, .negated, .negated⟩ := by
   decide
 
 theorem article37Paragraph1_characterization (subject : FactStatus) (includeFamilyStyle : FactStatus) (supportParticipation : FactStatus) :
-    (article37Paragraph1.expected subject includeFamilyStyle supportParticipation).first = (((subject.and includeFamilyStyle).and supportParticipation)) :=
+    article37Paragraph1.expected subject includeFamilyStyle supportParticipation = ⟨(((subject.and includeFamilyStyle).and supportParticipation)), (subject.and includeFamilyStyle), (subject.and supportParticipation), subject⟩ :=
   rfl
 
 
@@ -197,13 +229,16 @@ theorem article37Paragraph2_established :
   decide
 
 theorem article37Paragraph2_gates :
-    (article37Paragraph2.expected .undetermined .undetermined).first = .undetermined ∧
-    (article37Paragraph2.expected .negated .negated).first = .negated ∧
-    (article37Paragraph2.expected .established .undetermined).second = .established := by
+    article37Paragraph2.expected .negated .established = ⟨.negated, .negated, .established, .negated⟩ ∧
+    article37Paragraph2.expected .undetermined .established = ⟨.undetermined, .undetermined, .established, .undetermined⟩ ∧
+    article37Paragraph2.expected .established .negated = ⟨.negated, .established, .negated, .negated⟩ ∧
+    article37Paragraph2.expected .established .undetermined = ⟨.undetermined, .established, .undetermined, .undetermined⟩ ∧
+    article37Paragraph2.expected .undetermined .negated = ⟨.negated, .undetermined, .negated, .negated⟩ ∧
+    article37Paragraph2.expected .negated .undetermined = ⟨.negated, .negated, .undetermined, .negated⟩ := by
   decide
 
 theorem article37Paragraph2_characterization (subject : FactStatus) (importantContent : FactStatus) :
-    (article37Paragraph2.expected subject importantContent).first = (subject.and importantContent) :=
+    article37Paragraph2.expected subject importantContent = ⟨(subject.and importantContent), subject, importantContent, (subject.and importantContent)⟩ :=
   rfl
 
 
@@ -224,13 +259,17 @@ theorem article39_established :
   decide
 
 theorem article39_gates :
-    (article39.expected .undetermined .undetermined .undetermined).first = .undetermined ∧
-    (article39.expected .negated .negated .negated).first = .negated ∧
-    (article39.expected .established .undetermined .established).third = .established := by
+    article39.expected .negated .established .established = ⟨.negated, .negated, .negated, .negated⟩ ∧
+    article39.expected .undetermined .established .established = ⟨.undetermined, .undetermined, .undetermined, .undetermined⟩ ∧
+    article39.expected .established .negated .established = ⟨.negated, .negated, .established, .established⟩ ∧
+    article39.expected .established .established .negated = ⟨.negated, .established, .negated, .established⟩ ∧
+    article39.expected .established .established .undetermined = ⟨.undetermined, .established, .undetermined, .established⟩ ∧
+    article39.expected .established .negated .negated = ⟨.negated, .negated, .negated, .established⟩ ∧
+    article39.expected .negated .negated .established = ⟨.negated, .negated, .negated, .negated⟩ := by
   decide
 
 theorem article39_characterization (subject : FactStatus) (includeInPlan : FactStatus) (teacherTraining : FactStatus) :
-    (article39.expected subject includeInPlan teacherTraining).first = (((subject.and includeInPlan).and teacherTraining)) :=
+    article39.expected subject includeInPlan teacherTraining = ⟨(((subject.and includeInPlan).and teacherTraining)), (subject.and includeInPlan), (subject.and teacherTraining), subject⟩ :=
   rfl
 
 
@@ -239,7 +278,7 @@ theorem article39_characterization (subject : FactStatus) (includeInPlan : FactS
   ⟨{ source := ⟨⟨.registered "cn_06_028", "2022-01-01", 40, "1"⟩, "中小学校、幼儿园可以采取建立家长学校等方式，针对不同年龄段未成年人的特点，定期组织公益性家庭教育指导服务和实践活动，并及时联系、督促未成年人的父母或者其他监护人参加。"⟩
      methods := [.literal]
      conclusion := "中小学校、幼儿园可以采取建立家长学校等方式，针对不同年龄段未成年人的特点，定期组织公益性家庭教育指导服务和实践活动，并及时联系、督促未成年人的父母或者其他监护人参加。"
-     scopeNote := "只核第40条许可触发：第一项为主体与采取建立家长学校等方式、针对不同年龄段未成年人的特点、定期组织公益性指导服务、定期组织实践活动、及时联系、督促父母或者其他监护人参加的合取，第二项为主体与采取建立家长学校等方式的合取，第三项为主体与定期组织公益性指导服务或者实践活动的合取，第四项为主体与及时联系和督促参加的合取；可以系裁量许可、不建模为必然组织，等方式开放列举不穷尽，定期与及时的认定为外部事实。"
+     scopeNote := "只核第40条裁量许可的行使记录、不核权限本身：第一项为主体与采取建立家长学校等方式、针对不同年龄段未成年人的特点、定期组织公益性指导服务、定期组织实践活动、及时联系、督促父母或者其他监护人参加的合取，第二项为主体与采取建立家长学校等方式的合取，第三项为主体与定期组织公益性指导服务或者实践活动的合取，第四项为主体与及时联系和督促参加的合取；可以系裁量许可、不建模为必然组织，权限由本条直接授予适格中小学校、幼儿园，任一行动未实施或者未定致合取否定或者未定只说明行使未齐或者未定，不能反推无权组织；等方式开放列举不穷尽，定期与及时的认定为外部事实。"
      externalFacts := ["主体是否为中小学校或者幼儿园", "是否采取建立家长学校等方式", "是否针对不同年龄段未成年人的特点", "是否定期组织公益性家庭教育指导服务", "是否定期组织公益性家庭教育实践活动", "是否及时联系未成年人的父母或者其他监护人", "是否督促未成年人的父母或者其他监护人参加"] },
    fun subject adoptWay ageCharacteristics regularGuidance regularPractice timelyContact urgeParticipation => ⟨((((((subject.and adoptWay).and ageCharacteristics).and regularGuidance).and regularPractice).and timelyContact).and urgeParticipation), (subject.and adoptWay), (subject.and (regularGuidance.or regularPractice)), ((subject.and timelyContact).and urgeParticipation)⟩⟩
 
@@ -251,13 +290,19 @@ theorem article40_established :
   decide
 
 theorem article40_gates :
-    (article40.expected .undetermined .undetermined .undetermined .undetermined .undetermined .undetermined .undetermined).first = .undetermined ∧
-    (article40.expected .negated .negated .negated .negated .negated .negated .negated).first = .negated ∧
-    (article40.expected .established .undetermined .undetermined .established .undetermined .undetermined .undetermined).third = .established := by
+    article40.expected .negated .established .established .established .established .established .established = ⟨.negated, .negated, .negated, .negated⟩ ∧
+    article40.expected .undetermined .established .established .established .established .established .established = ⟨.undetermined, .undetermined, .undetermined, .undetermined⟩ ∧
+    article40.expected .established .negated .established .established .established .established .established = ⟨.negated, .negated, .established, .established⟩ ∧
+    article40.expected .established .established .established .negated .established .established .established = ⟨.negated, .established, .established, .established⟩ ∧
+    article40.expected .established .established .established .established .established .established .negated = ⟨.negated, .established, .established, .negated⟩ ∧
+    article40.expected .established .established .established .established .established .established .undetermined = ⟨.undetermined, .established, .established, .undetermined⟩ ∧
+    article40.expected .established .negated .negated .negated .negated .negated .negated = ⟨.negated, .negated, .negated, .negated⟩ ∧
+    article40.expected .negated .negated .negated .negated .negated .negated .established = ⟨.negated, .negated, .negated, .negated⟩ ∧
+    article40.expected .established .established .established .established .established .negated .established = ⟨.negated, .established, .established, .negated⟩ := by
   decide
 
 theorem article40_characterization (subject : FactStatus) (adoptWay : FactStatus) (ageCharacteristics : FactStatus) (regularGuidance : FactStatus) (regularPractice : FactStatus) (timelyContact : FactStatus) (urgeParticipation : FactStatus) :
-    (article40.expected subject adoptWay ageCharacteristics regularGuidance regularPractice timelyContact urgeParticipation).first = ((((((subject.and adoptWay).and ageCharacteristics).and regularGuidance).and regularPractice).and timelyContact).and urgeParticipation) :=
+    article40.expected subject adoptWay ageCharacteristics regularGuidance regularPractice timelyContact urgeParticipation = ⟨((((((subject.and adoptWay).and ageCharacteristics).and regularGuidance).and regularPractice).and timelyContact).and urgeParticipation), (subject.and adoptWay), (subject.and (regularGuidance.or regularPractice)), ((subject.and timelyContact).and urgeParticipation)⟩ :=
   rfl
 
 
@@ -278,13 +323,18 @@ theorem article41_established :
   decide
 
 theorem article41_gates :
-    (article41.expected .undetermined .undetermined .undetermined .undetermined .undetermined .undetermined .undetermined).first = .undetermined ∧
-    (article41.expected .negated .negated .negated .negated .negated .negated .negated).first = .negated ∧
-    (article41.expected .established .undetermined .undetermined .undetermined .established .undetermined .undetermined).third = .established := by
+    article41.expected .negated .established .established .established .established .established .established = ⟨.negated, .negated, .negated, .negated⟩ ∧
+    article41.expected .undetermined .established .established .established .established .established .established = ⟨.undetermined, .undetermined, .undetermined, .undetermined⟩ ∧
+    article41.expected .established .negated .established .established .established .established .established = ⟨.negated, .negated, .established, .established⟩ ∧
+    article41.expected .established .established .established .negated .established .established .established = ⟨.negated, .established, .established, .established⟩ ∧
+    article41.expected .established .established .established .established .established .established .negated = ⟨.negated, .established, .established, .negated⟩ ∧
+    article41.expected .established .established .established .established .established .established .undetermined = ⟨.undetermined, .established, .established, .undetermined⟩ ∧
+    article41.expected .established .negated .negated .negated .negated .negated .negated = ⟨.negated, .negated, .negated, .negated⟩ ∧
+    article41.expected .negated .negated .negated .negated .negated .negated .established = ⟨.negated, .negated, .negated, .negated⟩ := by
   decide
 
 theorem article41_characterization (subject : FactStatus) (parentNeeds : FactStatus) (invitePersonnel : FactStatus) (impart : FactStatus) (organizeGuidance : FactStatus) (organizePractice : FactStatus) (promoteJoint : FactStatus) :
-    (article41.expected subject parentNeeds invitePersonnel impart organizeGuidance organizePractice promoteJoint).first = ((((((subject.and parentNeeds).and invitePersonnel).and impart).and organizeGuidance).and organizePractice).and promoteJoint) :=
+    article41.expected subject parentNeeds invitePersonnel impart organizeGuidance organizePractice promoteJoint = ⟨((((((subject.and parentNeeds).and invitePersonnel).and impart).and organizeGuidance).and organizePractice).and promoteJoint), (((subject.and parentNeeds).and invitePersonnel)), (subject.and (organizeGuidance.or organizePractice)), (subject.and promoteJoint)⟩ :=
   rfl
 
 
