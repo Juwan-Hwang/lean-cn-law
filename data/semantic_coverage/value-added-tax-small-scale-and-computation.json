@@ -208,5 +208,23 @@
     "article": "12",
     "module": "CnLaw.Semantics.Economic.ValueAddedTax.SmallScaleAndComputation",
     "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.SmallScaleAndComputation.mixedRate_equal_none"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "12",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.SmallScaleAndComputation",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.SmallScaleAndComputation.mixedRate_requires_applicable_and_not_separatelyAccounted"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "12",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.SmallScaleAndComputation",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.SmallScaleAndComputation.mixedRate_both_undetermined_none"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "23",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.SmallScaleAndComputation",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.SmallScaleAndComputation.thresholdExemption_invalid_none"
   }
 ]

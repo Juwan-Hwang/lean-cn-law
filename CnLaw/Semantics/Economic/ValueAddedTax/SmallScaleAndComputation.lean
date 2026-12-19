@@ -443,6 +443,34 @@ theorem mixedRate_equal_none (rate : Rat) :
   simp only [mixedRate]
   rw [ite_eq_right (by grind)]
 
+theorem mixedRate_requires_applicable_and_not_separatelyAccounted
+    (applicable separatelyAccounted : FactStatus)
+    (rateA rateB rate : Rat)
+    (h : mixedRate.expected applicable separatelyAccounted
+      rateA rateB = some rate) :
+    applicable = .established ∧
+      separatelyAccounted = .negated ∧
+      0 ≤ rateA ∧ 0 ≤ rateB ∧ rateA ≠ rateB ∧
+      rate = max rateA rateB := by
+  cases applicable <;> cases separatelyAccounted
+  · simp [mixedRate] at h
+  · simp only [mixedRate] at h
+    split at h
+    · rename_i hv
+      simp only [Option.some.injEq] at h
+      exact ⟨rfl, rfl, hv.1, hv.2.1, hv.2.2, h.symm⟩
+    · simp at h
+  all_goals simp [mixedRate] at h
+
+theorem mixedRate_both_undetermined_none :
+    mixedRate.expected .undetermined .undetermined
+        (9 / 100) (13 / 100) = none ∧
+      mixedRate.expected .established .negated
+        (9 / 100) (13 / 100) = some (13 / 100) := by
+  constructor
+  · rfl
+  · simp [mixedRate]; grind
+
 theorem mixedRate_example :
     mixedRate.expected .established .negated (6 / 100)
         (13 / 100) = some (13 / 100) ∧
@@ -541,5 +569,12 @@ theorem thresholdExemption_cliff (threshold : Int)
     grind⟩
   rw [thresholdExemption_established_iff]
   constructor <;> grind
+
+theorem thresholdExemption_invalid_none (sales threshold : Int)
+    (h : sales < 0 ∨ threshold ≤ 0) :
+    thresholdExemption.expected .established sales threshold =
+      none := by
+  simp only [thresholdExemption]
+  rw [ite_eq_right (by grind)]
 
 end CnLaw.Semantics.Economic.ValueAddedTax.SmallScaleAndComputation
