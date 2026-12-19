@@ -99,6 +99,12 @@
     "law_id": "cn_05_066",
     "article": "22",
     "module": "CnLaw.Semantics.Economic.CustomsDuty.RateTimingAndAssessment",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.RateTimingAndAssessment.supplementaryRateAnchor_special_undetermined_none"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "22",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.RateTimingAndAssessment",
     "theorem": "CnLaw.Semantics.Economic.CustomsDuty.RateTimingAndAssessment.recoveryRateAnchor_violationDay"
   },
   {

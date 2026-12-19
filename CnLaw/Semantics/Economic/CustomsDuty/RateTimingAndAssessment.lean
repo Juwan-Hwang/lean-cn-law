@@ -283,6 +283,23 @@ theorem supplementaryRateAnchor_unestablished_none
         lease preApproved = none := by
   simp [supplementaryRateAnchor, h]
 
+/-- 补退入口的未定阻断（第22条第1款）：补征退还成立时，第21条四类
+情形均未确立且至少一项待核，则无论先行申报核准状态如何，锚点恒
+缺失，不沿用第20条一般锚点；只有四类均被否定时才回落一般锚点
+（supplementaryRateAnchor_general），任一成立时取办理纳税手续之日
+（supplementaryRateAnchor_special）。 -/
+theorem supplementaryRateAnchor_special_undetermined_none
+    (bonded relief temporary lease preApproved : FactStatus)
+    (h : (bonded = .undetermined ∨ relief = .undetermined ∨
+        temporary = .undetermined ∨ lease = .undetermined) ∧
+      bonded ≠ .established ∧ relief ≠ .established ∧
+      temporary ≠ .established ∧ lease ≠ .established) :
+    supplementaryRateAnchor.expected .established bonded relief temporary
+        lease preApproved = none := by
+  simp [supplementaryRateAnchor,
+    specialRateAnchor_undetermined_propagates bonded relief temporary
+      lease h]
+
 /-- 追征锚点（第22条第2款）：因纳税人、扣缴义务人违反规定需要追征
 税款的，适用违反规定行为发生之日实施的税率；行为发生之日不能
 确定的，适用海关发现该行为之日实施的税率。行为发生之日能否确定
