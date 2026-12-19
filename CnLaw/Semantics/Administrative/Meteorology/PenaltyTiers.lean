@@ -22,7 +22,7 @@ import CnLaw.Kernel.Organization
 
 既有登记第12、20、21、22、24、25、30、31、34、37、38条
 不重证，故本专题不含该十一条；第41条用语定义、
-第42条施行日期不在本专题内。
+第45条施行日期不在本专题内（第42条为有偿服务管理）。
 
 金额约定：罚款区间界限以整数分计，档次含本数；
 「五万元以下」「十万元以下」下限为零，区间无结果
@@ -31,9 +31,12 @@ import CnLaw.Kernel.Organization
 其他补救措施、责令改正、给予警告不在本专题结论内；
 赔偿责任、刑事责任、转致处罚、行政处分只核触发
 结论。并列行为逐项独立入参，已确立分支不被其他
-分支未定污染；造成损失、构成犯罪等附加事实未定时
-相应触发保留未定，不把未定当作未造成损失或者
-不构成犯罪。
+分支未定污染（如第35条第2款一行为确立、另一行为
+未定时转致触发仍成立）。造成损失、构成犯罪等附加
+事实未定时，只有在基础行为已确立、该未定可能影响
+结果时相应触发才保留未定；基础行为均被否定或者
+附加事实被否定时，相应触发为否定，不把可能影响
+结果的未定当作未造成损失或者不构成犯罪。
 -/
 
 namespace CnLaw.Semantics.Meteorology.PenaltyTiers
@@ -80,19 +83,27 @@ theorem article35Paragraph1_established :
   decide
 theorem article35Paragraph1_gates :
     (article35Paragraph1.expected .negated .negated .established .established).fine = none ∧
-      (article35Paragraph1.expected .undetermined .negated .established .established).fine = none := by
+      (article35Paragraph1.expected .undetermined .negated .established .established).fine = none ∧
+      (article35Paragraph1.expected .established .negated .undetermined .undetermined).compensationTrigger = .undetermined ∧
+      (article35Paragraph1.expected .established .negated .undetermined .undetermined).criminalTrigger = .undetermined ∧
+      (article35Paragraph1.expected .negated .negated .undetermined .undetermined).compensationTrigger = .negated ∧
+      (article35Paragraph1.expected .negated .negated .undetermined .undetermined).criminalTrigger = .negated := by
   decide
 theorem article35Paragraph1_fine_characterization (facility : FactStatus) (environment : FactStatus) (loss : FactStatus) (crime : FactStatus) (range : FineRange) :
     (article35Paragraph1.expected facility environment loss crime).fine = some range ↔
       (facility = .established ∨ environment = .established) ∧ range = ⟨0, 5000000⟩ := by
   cases facility <;> cases environment <;> cases loss <;> cases crime <;> simp [article35Paragraph1, FactStatus.or, FactStatus.and, eq_comm]
 theorem article35Paragraph1_compensationTrigger_iff (facility : FactStatus) (environment : FactStatus) (loss : FactStatus) (crime : FactStatus) :
-    (article35Paragraph1.expected facility environment loss crime).compensationTrigger = .established ↔
-      (facility = .established ∨ environment = .established) ∧ loss = .established := by
+    ((article35Paragraph1.expected facility environment loss crime).compensationTrigger = .established ↔
+      (facility = .established ∨ environment = .established) ∧ loss = .established) ∧
+    ((article35Paragraph1.expected facility environment loss crime).compensationTrigger = .negated ↔
+      (facility = .negated ∧ environment = .negated) ∨ loss = .negated) := by
   cases facility <;> cases environment <;> cases loss <;> cases crime <;> simp [article35Paragraph1, FactStatus.or, FactStatus.and, eq_comm]
 theorem article35Paragraph1_criminalTrigger_iff (facility : FactStatus) (environment : FactStatus) (loss : FactStatus) (crime : FactStatus) :
-    (article35Paragraph1.expected facility environment loss crime).criminalTrigger = .established ↔
-      (facility = .established ∨ environment = .established) ∧ crime = .established := by
+    ((article35Paragraph1.expected facility environment loss crime).criminalTrigger = .established ↔
+      (facility = .established ∨ environment = .established) ∧ crime = .established) ∧
+    ((article35Paragraph1.expected facility environment loss crime).criminalTrigger = .negated ↔
+      (facility = .negated ∧ environment = .negated) ∨ crime = .negated) := by
   cases facility <;> cases environment <;> cases loss <;> cases crime <;> simp [article35Paragraph1, FactStatus.or, FactStatus.and, eq_comm]
 
 @[legal_model] def article35Paragraph2 :
@@ -170,19 +181,27 @@ theorem article39_established :
   decide
 theorem article39_gates :
     (article39.expected .negated .negated .established .established).fine = none ∧
-      (article39.expected .undetermined .negated .established .established).fine = none := by
+      (article39.expected .undetermined .negated .established .established).fine = none ∧
+      (article39.expected .established .negated .undetermined .undetermined).compensationTrigger = .undetermined ∧
+      (article39.expected .established .negated .undetermined .undetermined).criminalTrigger = .undetermined ∧
+      (article39.expected .negated .negated .undetermined .undetermined).compensationTrigger = .negated ∧
+      (article39.expected .negated .negated .undetermined .undetermined).criminalTrigger = .negated := by
   decide
 theorem article39_fine_characterization (unqualified : FactStatus) (equipment : FactStatus) (loss : FactStatus) (crime : FactStatus) (range : FineRange) :
     (article39.expected unqualified equipment loss crime).fine = some range ↔
       (unqualified = .established ∨ equipment = .established) ∧ range = ⟨0, 10000000⟩ := by
   cases unqualified <;> cases equipment <;> cases loss <;> cases crime <;> simp [article39, FactStatus.or, FactStatus.and, eq_comm]
 theorem article39_compensationTrigger_iff (unqualified : FactStatus) (equipment : FactStatus) (loss : FactStatus) (crime : FactStatus) :
-    (article39.expected unqualified equipment loss crime).compensationTrigger = .established ↔
-      (unqualified = .established ∨ equipment = .established) ∧ loss = .established := by
+    ((article39.expected unqualified equipment loss crime).compensationTrigger = .established ↔
+      (unqualified = .established ∨ equipment = .established) ∧ loss = .established) ∧
+    ((article39.expected unqualified equipment loss crime).compensationTrigger = .negated ↔
+      (unqualified = .negated ∧ equipment = .negated) ∨ loss = .negated) := by
   cases unqualified <;> cases equipment <;> cases loss <;> cases crime <;> simp [article39, FactStatus.or, FactStatus.and, eq_comm]
 theorem article39_criminalTrigger_iff (unqualified : FactStatus) (equipment : FactStatus) (loss : FactStatus) (crime : FactStatus) :
-    (article39.expected unqualified equipment loss crime).criminalTrigger = .established ↔
-      (unqualified = .established ∨ equipment = .established) ∧ crime = .established := by
+    ((article39.expected unqualified equipment loss crime).criminalTrigger = .established ↔
+      (unqualified = .established ∨ equipment = .established) ∧ crime = .established) ∧
+    ((article39.expected unqualified equipment loss crime).criminalTrigger = .negated ↔
+      (unqualified = .negated ∧ equipment = .negated) ∨ crime = .negated) := by
   cases unqualified <;> cases equipment <;> cases loss <;> cases crime <;> simp [article39, FactStatus.or, FactStatus.and, eq_comm]
 
 /-- 行政处分与刑事责任两项触发结论。 -/
@@ -209,13 +228,20 @@ theorem article40_established :
   decide
 theorem article40_gates :
     (article40.expected .negated .established .established .established).sanctionTrigger = .negated ∧
-      (article40.expected .established .established .undetermined .established).criminalTrigger = .undetermined := by
+      (article40.expected .established .established .undetermined .established).criminalTrigger = .undetermined ∧
+      (article40.expected .established .established .established .undetermined).criminalTrigger = .undetermined ∧
+      (article40.expected .undetermined .negated .established .established).sanctionTrigger = .negated ∧
+      (article40.expected .established .established .negated .undetermined).criminalTrigger = .negated := by
   decide
 theorem article40_sanctionTrigger_iff (staff : FactStatus) (accident : FactStatus) (loss : FactStatus) (crime : FactStatus) :
-    (article40.expected staff accident loss crime).sanctionTrigger = .established ↔
-      staff = .established ∧ accident = .established := by
+    ((article40.expected staff accident loss crime).sanctionTrigger = .established ↔
+      staff = .established ∧ accident = .established) ∧
+    ((article40.expected staff accident loss crime).sanctionTrigger = .negated ↔
+      staff = .negated ∨ accident = .negated) := by
   cases staff <;> cases accident <;> cases loss <;> cases crime <;> simp [article40, FactStatus.and, eq_comm]
 theorem article40_criminalTrigger_iff (staff : FactStatus) (accident : FactStatus) (loss : FactStatus) (crime : FactStatus) :
-    (article40.expected staff accident loss crime).criminalTrigger = .established ↔
-      staff = .established ∧ accident = .established ∧ loss = .established ∧ crime = .established := by
+    ((article40.expected staff accident loss crime).criminalTrigger = .established ↔
+      staff = .established ∧ accident = .established ∧ loss = .established ∧ crime = .established) ∧
+    ((article40.expected staff accident loss crime).criminalTrigger = .negated ↔
+      staff = .negated ∨ accident = .negated ∨ loss = .negated ∨ crime = .negated) := by
   cases staff <;> cases accident <;> cases loss <;> cases crime <;> simp [article40, FactStatus.and, eq_comm]
