@@ -478,6 +478,20 @@ theorem minorDependentLivingExpenseUntil18_negated_cases
         (by decide +kernel)
     simp [minorDependentLivingExpenseUntil18, ha, hNeg, hAge]
 
+theorem minorDependentLivingExpenseUntil18_undetermined_iff
+    (a : FactStatus) (ageYears : Rat) :
+    minorDependentLivingExpenseUntil18.expected a ageYears =
+        .undetermined ↔
+      ageYears < 0 ∨
+        (a = .undetermined ∧ 0 ≤ ageYears ∧ ageYears < 18) := by
+  by_cases hNeg : ageYears < 0
+  · cases a <;> simp [minorDependentLivingExpenseUntil18, hNeg]
+  · by_cases h18 : 18 ≤ ageYears
+    · cases a <;> simp [minorDependentLivingExpenseUntil18, hNeg, h18,
+        Rat.not_lt.mpr h18]
+    · cases a <;> simp [minorDependentLivingExpenseUntil18, hNeg, h18,
+        Rat.not_lt.mp hNeg, Rat.not_le.mp h18]
+
 theorem minorDependentLivingExpenseUntil18_invalid_age
     (a : FactStatus) (ageYears : Rat)
     (hAge : ageYears < 0) :

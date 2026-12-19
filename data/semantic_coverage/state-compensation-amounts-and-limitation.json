@@ -135,6 +135,12 @@
     "law_id": "cn_02_025",
     "article": "34",
     "module": "CnLaw.Semantics.Constitutional.StateCompensation.AmountsAndLimitation",
+    "theorem": "CnLaw.Semantics.Constitutional.StateCompensation.AmountsAndLimitation.minorDependentLivingExpenseUntil18_undetermined_iff"
+  },
+  {
+    "law_id": "cn_02_025",
+    "article": "34",
+    "module": "CnLaw.Semantics.Constitutional.StateCompensation.AmountsAndLimitation",
     "theorem": "CnLaw.Semantics.Constitutional.StateCompensation.AmountsAndLimitation.minorDependentLivingExpenseUntil18_invalid_age"
   },
   {
