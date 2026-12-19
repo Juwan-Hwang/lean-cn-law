@@ -29,7 +29,7 @@ PR与Issue中无乡村振兴促进法专题。本专题接续其未
 未定只在可能影响结果时传播、不塌陷为否定、也
 不污染无关结论。第2条第1款五类振兴为并列适用
 活动，不要求同时开展，第一项为任一活动触发。
-或者关系不建模为同时必然发生，等字列举不穷尽。
+或者关系不建模为同时必然发生，等字列举不穷尽；第2条第2款包括乡镇和村庄等只是举例、不是定义必要条件，第四项独立显示举例情形；第7条第2款只核每年、农历秋分日与已记录节日身份的一致性，不由日期自动识别节日。
 结论字段依次为第一至第四项职责或者触发状态；
 否定只表示本条该项未触发，不表示其他条文无
 相应职责，见各模型范围说明。
@@ -64,13 +64,18 @@ theorem article1_established :
   decide
 
 theorem article1_gates :
-    (article1.expected .undetermined .undetermined .undetermined .undetermined .undetermined .undetermined).first = .undetermined ∧
-    (article1.expected .negated .negated .negated .negated .negated .negated).first = .negated ∧
-    (article1.expected .established .established .established .established .established .established).first = .established := by
+    article1.expected .negated .established .established .established .established .established = ⟨.negated, .negated, .negated, .negated⟩ ∧
+    article1.expected .undetermined .established .established .established .established .established = ⟨.undetermined, .undetermined, .undetermined, .undetermined⟩ ∧
+    article1.expected .established .negated .established .established .established .established = ⟨.negated, .negated, .established, .established⟩ ∧
+    article1.expected .established .established .established .negated .established .established = ⟨.negated, .established, .established, .established⟩ ∧
+    article1.expected .established .established .established .established .established .negated = ⟨.negated, .established, .established, .negated⟩ ∧
+    article1.expected .established .established .established .established .established .undetermined = ⟨.undetermined, .established, .established, .undetermined⟩ ∧
+    article1.expected .established .established .negated .negated .negated .negated = ⟨.negated, .established, .established, .negated⟩ ∧
+    article1.expected .established .negated .negated .negated .negated .established = ⟨.negated, .negated, .established, .established⟩ := by
   decide
 
 theorem article1_characterization (implementStrategy : FactStatus) (agricultureUpgrade : FactStatus) (ruralProgress : FactStatus) (farmersDevelopment : FactStatus) (modernization : FactStatus) (modernCountry : FactStatus) :
-    (article1.expected implementStrategy agricultureUpgrade ruralProgress farmersDevelopment modernization modernCountry).first = (((((implementStrategy.and agricultureUpgrade).and ruralProgress).and farmersDevelopment).and modernization).and modernCountry) :=
+    article1.expected implementStrategy agricultureUpgrade ruralProgress farmersDevelopment modernization modernCountry = ⟨(((((implementStrategy.and agricultureUpgrade).and ruralProgress).and farmersDevelopment).and modernization).and modernCountry), (implementStrategy.and agricultureUpgrade), (implementStrategy.and ((((agricultureUpgrade.or ruralProgress).or farmersDevelopment).or modernization).or modernCountry)), (implementStrategy.and modernCountry)⟩ :=
   rfl
 
 
@@ -90,13 +95,18 @@ theorem article2Paragraph1_established :
   decide
 
 theorem article2Paragraph1_gates :
-    (article2Paragraph1.expected .undetermined .undetermined .undetermined .undetermined .undetermined .undetermined .undetermined).first = .undetermined ∧
-    (article2Paragraph1.expected .negated .negated .negated .negated .negated .negated .negated).first = .negated ∧
-    (article2Paragraph1.expected .established .established .established .established .established .established .established).first = .established := by
+    article2Paragraph1.expected .negated .established .established .established .established .established .established = ⟨.negated, .negated, .negated, .negated⟩ ∧
+    article2Paragraph1.expected .undetermined .established .established .established .established .established .established = ⟨.undetermined, .undetermined, .undetermined, .undetermined⟩ ∧
+    article2Paragraph1.expected .established .negated .established .established .established .established .established = ⟨.established, .negated, .established, .established⟩ ∧
+    article2Paragraph1.expected .established .established .established .negated .established .established .established = ⟨.established, .established, .established, .established⟩ ∧
+    article2Paragraph1.expected .established .established .established .established .established .established .negated = ⟨.established, .established, .established, .negated⟩ ∧
+    article2Paragraph1.expected .established .established .established .established .established .established .undetermined = ⟨.established, .established, .established, .undetermined⟩ ∧
+    article2Paragraph1.expected .established .established .negated .negated .negated .negated .negated = ⟨.established, .established, .established, .negated⟩ ∧
+    article2Paragraph1.expected .established .negated .negated .negated .negated .negated .established = ⟨.established, .negated, .established, .established⟩ := by
   decide
 
 theorem article2Paragraph1_characterization (implementStrategy : FactStatus) (industryRevitalization : FactStatus) (talentRevitalization : FactStatus) (cultureRevitalization : FactStatus) (ecologyRevitalization : FactStatus) (organizationRevitalization : FactStatus) (urbanRuralIntegration : FactStatus) :
-    (article2Paragraph1.expected implementStrategy industryRevitalization talentRevitalization cultureRevitalization ecologyRevitalization organizationRevitalization urbanRuralIntegration).first = (implementStrategy.and (((((industryRevitalization.or talentRevitalization).or cultureRevitalization).or ecologyRevitalization).or organizationRevitalization).or urbanRuralIntegration)) :=
+    article2Paragraph1.expected implementStrategy industryRevitalization talentRevitalization cultureRevitalization ecologyRevitalization organizationRevitalization urbanRuralIntegration = ⟨(implementStrategy.and (((((industryRevitalization.or talentRevitalization).or cultureRevitalization).or ecologyRevitalization).or organizationRevitalization).or urbanRuralIntegration)), (implementStrategy.and industryRevitalization), (implementStrategy.and (((((industryRevitalization.or talentRevitalization).or cultureRevitalization).or ecologyRevitalization).or organizationRevitalization).or urbanRuralIntegration)), (implementStrategy.and urbanRuralIntegration)⟩ :=
   rfl
 
 
@@ -105,9 +115,9 @@ theorem article2Paragraph1_characterization (implementStrategy : FactStatus) (in
   ⟨{ source := ⟨⟨.registered "cn_05_060", "2021-04-29", 2, "2"⟩, "本法所称乡村，是指城市建成区以外具有自然、社会、经济特征和生产、生活、生态、文化等多重功能的地域综合体，包括乡镇和村庄等。"⟩
      methods := [.literal]
      conclusion := "本法所称乡村，是指城市建成区以外具有自然、社会、经济特征和生产、生活、生态、文化等多重功能的地域综合体，包括乡镇和村庄等。"
-     scopeNote := "只核第2条第2款乡村定义：第一项为地域综合体与城市建成区以外、具有自然社会经济特征、具有生产生活生态文化等多重功能、包括乡镇和村庄等的合取，第二项为地域综合体与城市建成区以外的合取，第三项为地域综合体与四项特征任一的合取，第四项为地域综合体与包括乡镇和村庄等的合取；等多重功能与等列举不穷尽，特征认定为外部事实。"
-     externalFacts := ["是否为地域综合体", "是否在城市建成区以外", "是否具有自然、社会、经济特征", "是否具有生产、生活、生态、文化等多重功能", "是否包括乡镇和村庄等"] },
-   fun regionalComplex outsideBuiltUpArea naturalSocialEconomicFeatures multipleFunctions includesTownshipsVillages => ⟨((((regionalComplex.and outsideBuiltUpArea).and naturalSocialEconomicFeatures).and multipleFunctions).and includesTownshipsVillages), (regionalComplex.and outsideBuiltUpArea), (regionalComplex.and (((outsideBuiltUpArea.or naturalSocialEconomicFeatures).or multipleFunctions).or includesTownshipsVillages)), (regionalComplex.and includesTownshipsVillages)⟩⟩
+     scopeNote := "只核第2条第2款乡村定义：第一项为地域综合体与城市建成区以外、具有自然社会经济特征、具有生产生活生态文化等多重功能的合取，第二项为地域综合体与城市建成区以外的合取，第三项为地域综合体与三项实质特征任一的合取，第四项为地域综合体与包括乡镇和村庄等这一举例情形的合取；包括乡镇和村庄等只是典型类型举例、不是定义成立的必要条件，仅切换该举例项时第一至第三项不变，第四项独立显示举例情形是否成立；等多重功能不穷尽，特征认定为外部事实。"
+     externalFacts := ["是否为地域综合体", "是否在城市建成区以外", "是否具有自然、社会、经济特征", "是否具有生产、生活、生态、文化等多重功能", "是否属于包括乡镇和村庄等举例情形（非定义必要条件）"] },
+   fun regionalComplex outsideBuiltUpArea naturalSocialEconomicFeatures multipleFunctions includesTownshipsVillages => ⟨(((regionalComplex.and outsideBuiltUpArea).and naturalSocialEconomicFeatures).and multipleFunctions), (regionalComplex.and outsideBuiltUpArea), (regionalComplex.and ((outsideBuiltUpArea.or naturalSocialEconomicFeatures).or multipleFunctions)), (regionalComplex.and includesTownshipsVillages)⟩⟩
 
 theorem article2Paragraph2_established :
     article2Paragraph2.expected .established .established .established .established .established = ⟨.established, .established, .established, .established⟩ ∧
@@ -116,13 +126,18 @@ theorem article2Paragraph2_established :
   decide
 
 theorem article2Paragraph2_gates :
-    (article2Paragraph2.expected .undetermined .undetermined .undetermined .undetermined .undetermined).first = .undetermined ∧
-    (article2Paragraph2.expected .negated .negated .negated .negated .negated).first = .negated ∧
-    (article2Paragraph2.expected .established .established .established .established .established).first = .established := by
+    article2Paragraph2.expected .negated .established .established .established .established = ⟨.negated, .negated, .negated, .negated⟩ ∧
+    article2Paragraph2.expected .undetermined .established .established .established .established = ⟨.undetermined, .undetermined, .undetermined, .undetermined⟩ ∧
+    article2Paragraph2.expected .established .negated .established .established .established = ⟨.negated, .negated, .established, .established⟩ ∧
+    article2Paragraph2.expected .established .established .negated .established .established = ⟨.negated, .established, .established, .established⟩ ∧
+    article2Paragraph2.expected .established .established .established .established .negated = ⟨.established, .established, .established, .negated⟩ ∧
+    article2Paragraph2.expected .established .established .established .established .undetermined = ⟨.established, .established, .established, .undetermined⟩ ∧
+    article2Paragraph2.expected .established .established .negated .negated .negated = ⟨.negated, .established, .established, .negated⟩ ∧
+    article2Paragraph2.expected .established .negated .negated .negated .established = ⟨.negated, .negated, .negated, .established⟩ := by
   decide
 
 theorem article2Paragraph2_characterization (regionalComplex : FactStatus) (outsideBuiltUpArea : FactStatus) (naturalSocialEconomicFeatures : FactStatus) (multipleFunctions : FactStatus) (includesTownshipsVillages : FactStatus) :
-    (article2Paragraph2.expected regionalComplex outsideBuiltUpArea naturalSocialEconomicFeatures multipleFunctions includesTownshipsVillages).first = ((((regionalComplex.and outsideBuiltUpArea).and naturalSocialEconomicFeatures).and multipleFunctions).and includesTownshipsVillages) :=
+    article2Paragraph2.expected regionalComplex outsideBuiltUpArea naturalSocialEconomicFeatures multipleFunctions includesTownshipsVillages = ⟨(((regionalComplex.and outsideBuiltUpArea).and naturalSocialEconomicFeatures).and multipleFunctions), (regionalComplex.and outsideBuiltUpArea), (regionalComplex.and ((outsideBuiltUpArea.or naturalSocialEconomicFeatures).or multipleFunctions)), (regionalComplex.and includesTownshipsVillages)⟩ :=
   rfl
 
 
@@ -142,13 +157,18 @@ theorem article3_established :
   decide
 
 theorem article3_gates :
-    (article3.expected .undetermined .undetermined .undetermined .undetermined .undetermined .undetermined .undetermined .undetermined).first = .undetermined ∧
-    (article3.expected .negated .negated .negated .negated .negated .negated .negated .negated).first = .negated ∧
-    (article3.expected .established .established .established .established .established .established .established .established).first = .established := by
+    article3.expected .negated .established .established .established .established .established .established .established = ⟨.negated, .negated, .negated, .negated⟩ ∧
+    article3.expected .undetermined .established .established .established .established .established .established .established = ⟨.undetermined, .undetermined, .undetermined, .undetermined⟩ ∧
+    article3.expected .established .negated .established .established .established .established .established .established = ⟨.negated, .negated, .established, .established⟩ ∧
+    article3.expected .established .established .established .established .negated .established .established .established = ⟨.negated, .established, .established, .established⟩ ∧
+    article3.expected .established .established .established .established .established .established .established .negated = ⟨.negated, .established, .established, .negated⟩ ∧
+    article3.expected .established .established .established .established .established .established .established .undetermined = ⟨.undetermined, .established, .established, .undetermined⟩ ∧
+    article3.expected .established .established .negated .negated .negated .negated .negated .negated = ⟨.negated, .established, .established, .negated⟩ ∧
+    article3.expected .established .negated .negated .negated .negated .negated .negated .established = ⟨.negated, .negated, .established, .established⟩ := by
   decide
 
 theorem article3_characterization (promoteRevitalization : FactStatus) (prosperousIndustry : FactStatus) (livableEcology : FactStatus) (civilizedCustoms : FactStatus) (effectiveGovernance : FactStatus) (prosperousLife : FactStatus) (coordinateConstruction : FactStatus) (distinctiveFunctions : FactStatus) :
-    (article3.expected promoteRevitalization prosperousIndustry livableEcology civilizedCustoms effectiveGovernance prosperousLife coordinateConstruction distinctiveFunctions).first = (((((((promoteRevitalization.and prosperousIndustry).and livableEcology).and civilizedCustoms).and effectiveGovernance).and prosperousLife).and coordinateConstruction).and distinctiveFunctions) :=
+    article3.expected promoteRevitalization prosperousIndustry livableEcology civilizedCustoms effectiveGovernance prosperousLife coordinateConstruction distinctiveFunctions = ⟨(((((((promoteRevitalization.and prosperousIndustry).and livableEcology).and civilizedCustoms).and effectiveGovernance).and prosperousLife).and coordinateConstruction).and distinctiveFunctions), (promoteRevitalization.and prosperousIndustry), (promoteRevitalization.and ((((((prosperousIndustry.or livableEcology).or civilizedCustoms).or effectiveGovernance).or prosperousLife).or coordinateConstruction).or distinctiveFunctions)), (promoteRevitalization.and distinctiveFunctions)⟩ :=
   rfl
 
 
@@ -168,13 +188,15 @@ theorem article5_established :
   decide
 
 theorem article5_gates :
-    (article5.expected .undetermined .undetermined .undetermined).first = .undetermined ∧
-    (article5.expected .negated .negated .negated).first = .negated ∧
-    (article5.expected .established .established .established).first = .established := by
+    article5.expected .negated .established .established = ⟨.negated, .negated, .negated, .negated⟩ ∧
+    article5.expected .undetermined .established .established = ⟨.undetermined, .undetermined, .undetermined, .undetermined⟩ ∧
+    article5.expected .established .negated .established = ⟨.negated, .negated, .established, .established⟩ ∧
+    article5.expected .established .established .negated = ⟨.negated, .established, .established, .negated⟩ ∧
+    article5.expected .established .established .undetermined = ⟨.undetermined, .established, .established, .undetermined⟩ := by
   decide
 
 theorem article5_characterization (state : FactStatus) (twoTierManagementSystem : FactStatus) (collectiveEconomy : FactStatus) :
-    (article5.expected state twoTierManagementSystem collectiveEconomy).first = ((state.and twoTierManagementSystem).and collectiveEconomy) :=
+    article5.expected state twoTierManagementSystem collectiveEconomy = ⟨((state.and twoTierManagementSystem).and collectiveEconomy), (state.and twoTierManagementSystem), (state.and (twoTierManagementSystem.or collectiveEconomy)), (state.and collectiveEconomy)⟩ :=
   rfl
 
 
@@ -194,13 +216,18 @@ theorem article6_established :
   decide
 
 theorem article6_gates :
-    (article6.expected .undetermined .undetermined .undetermined .undetermined .undetermined).first = .undetermined ∧
-    (article6.expected .negated .negated .negated .negated .negated).first = .negated ∧
-    (article6.expected .established .established .established .established .established).first = .established := by
+    article6.expected .negated .established .established .established .established = ⟨.negated, .negated, .negated, .negated⟩ ∧
+    article6.expected .undetermined .established .established .established .established = ⟨.undetermined, .undetermined, .undetermined, .undetermined⟩ ∧
+    article6.expected .established .negated .established .established .established = ⟨.negated, .negated, .established, .established⟩ ∧
+    article6.expected .established .established .negated .established .established = ⟨.negated, .established, .established, .established⟩ ∧
+    article6.expected .established .established .established .established .negated = ⟨.negated, .established, .established, .negated⟩ ∧
+    article6.expected .established .established .established .established .undetermined = ⟨.undetermined, .established, .established, .undetermined⟩ ∧
+    article6.expected .established .established .negated .negated .negated = ⟨.negated, .established, .established, .negated⟩ ∧
+    article6.expected .established .negated .negated .negated .established = ⟨.negated, .negated, .established, .established⟩ := by
   decide
 
 theorem article6_characterization (state : FactStatus) (integrationInstitutions : FactStatus) (factorFlow : FactStatus) (industrySupportsAgriculture : FactStatus) (newUrbanRuralRelations : FactStatus) :
-    (article6.expected state integrationInstitutions factorFlow industrySupportsAgriculture newUrbanRuralRelations).first = ((((state.and integrationInstitutions).and factorFlow).and industrySupportsAgriculture).and newUrbanRuralRelations) :=
+    article6.expected state integrationInstitutions factorFlow industrySupportsAgriculture newUrbanRuralRelations = ⟨((((state.and integrationInstitutions).and factorFlow).and industrySupportsAgriculture).and newUrbanRuralRelations), (state.and integrationInstitutions), (state.and (((integrationInstitutions.or factorFlow).or industrySupportsAgriculture).or newUrbanRuralRelations)), (state.and newUrbanRuralRelations)⟩ :=
   rfl
 
 
@@ -220,13 +247,18 @@ theorem article7Paragraph1_established :
   decide
 
 theorem article7Paragraph1_gates :
-    (article7Paragraph1.expected .undetermined .undetermined .undetermined .undetermined .undetermined).first = .undetermined ∧
-    (article7Paragraph1.expected .negated .negated .negated .negated .negated).first = .negated ∧
-    (article7Paragraph1.expected .established .established .established .established .established).first = .established := by
+    article7Paragraph1.expected .negated .established .established .established .established = ⟨.negated, .negated, .negated, .negated⟩ ∧
+    article7Paragraph1.expected .undetermined .established .established .established .established = ⟨.undetermined, .undetermined, .undetermined, .undetermined⟩ ∧
+    article7Paragraph1.expected .established .negated .established .established .established = ⟨.negated, .negated, .established, .established⟩ ∧
+    article7Paragraph1.expected .established .established .negated .established .established = ⟨.negated, .established, .established, .established⟩ ∧
+    article7Paragraph1.expected .established .established .established .established .negated = ⟨.negated, .established, .established, .negated⟩ ∧
+    article7Paragraph1.expected .established .established .established .established .undetermined = ⟨.undetermined, .established, .established, .undetermined⟩ ∧
+    article7Paragraph1.expected .established .established .negated .negated .negated = ⟨.negated, .established, .established, .negated⟩ ∧
+    article7Paragraph1.expected .established .negated .negated .negated .established = ⟨.negated, .negated, .established, .established⟩ := by
   decide
 
 theorem article7Paragraph1_characterization (state : FactStatus) (coreValuesGuidance : FactStatus) (nationalSpirit : FactStatus) (traditionalCultureProtection : FactStatus) (ruralCultureProsperity : FactStatus) :
-    (article7Paragraph1.expected state coreValuesGuidance nationalSpirit traditionalCultureProtection ruralCultureProsperity).first = ((((state.and coreValuesGuidance).and nationalSpirit).and traditionalCultureProtection).and ruralCultureProsperity) :=
+    article7Paragraph1.expected state coreValuesGuidance nationalSpirit traditionalCultureProtection ruralCultureProsperity = ⟨((((state.and coreValuesGuidance).and nationalSpirit).and traditionalCultureProtection).and ruralCultureProsperity), (state.and coreValuesGuidance), (state.and (((coreValuesGuidance.or nationalSpirit).or traditionalCultureProtection).or ruralCultureProsperity)), (state.and ruralCultureProsperity)⟩ :=
   rfl
 
 
@@ -235,8 +267,8 @@ theorem article7Paragraph1_characterization (state : FactStatus) (coreValuesGuid
   ⟨{ source := ⟨⟨.registered "cn_05_060", "2021-04-29", 7, "2"⟩, "每年农历秋分日为中国农民丰收节。"⟩
      methods := [.literal]
      conclusion := "每年农历秋分日为中国农民丰收节。"
-     scopeNote := "只核第7条第2款：第一项为每年、农历秋分日与中国农民丰收节的合取，第二项为每年与农历秋分日的合取，第三项为每年与农历秋分日或者中国农民丰收节任一的合取，第四项为每年与中国农民丰收节的合取；日期认定为外部事实，不建模历法换算。"
-     externalFacts := ["是否每年", "是否为农历秋分日", "是否为中国农民丰收节"] },
+     scopeNote := "只核第7条第2款的记录一致性：第一项为每年、农历秋分日与已记录为中国农民丰收节三项的合取，第二项为每年与农历秋分日的合取，第三项为每年与农历秋分日或者已记录节日身份任一的合取，第四项为每年与已记录节日身份的合取；节日身份是外部记录入参，本模型不由日期自动识别节日，节日身份未定时第一、四项保留未定；日期认定为外部事实，不建模历法换算。"
+     externalFacts := ["是否每年", "是否为农历秋分日", "是否已记录为中国农民丰收节（外部记录，非由日期推导）"] },
    fun everyYear autumnEquinox harvestFestival => ⟨((everyYear.and autumnEquinox).and harvestFestival), (everyYear.and autumnEquinox), (everyYear.and (autumnEquinox.or harvestFestival)), (everyYear.and harvestFestival)⟩⟩
 
 theorem article7Paragraph2_established :
@@ -246,13 +278,15 @@ theorem article7Paragraph2_established :
   decide
 
 theorem article7Paragraph2_gates :
-    (article7Paragraph2.expected .undetermined .undetermined .undetermined).first = .undetermined ∧
-    (article7Paragraph2.expected .negated .negated .negated).first = .negated ∧
-    (article7Paragraph2.expected .established .established .established).first = .established := by
+    article7Paragraph2.expected .negated .established .established = ⟨.negated, .negated, .negated, .negated⟩ ∧
+    article7Paragraph2.expected .undetermined .established .established = ⟨.undetermined, .undetermined, .undetermined, .undetermined⟩ ∧
+    article7Paragraph2.expected .established .negated .established = ⟨.negated, .negated, .established, .established⟩ ∧
+    article7Paragraph2.expected .established .established .negated = ⟨.negated, .established, .established, .negated⟩ ∧
+    article7Paragraph2.expected .established .established .undetermined = ⟨.undetermined, .established, .established, .undetermined⟩ := by
   decide
 
 theorem article7Paragraph2_characterization (everyYear : FactStatus) (autumnEquinox : FactStatus) (harvestFestival : FactStatus) :
-    (article7Paragraph2.expected everyYear autumnEquinox harvestFestival).first = ((everyYear.and autumnEquinox).and harvestFestival) :=
+    article7Paragraph2.expected everyYear autumnEquinox harvestFestival = ⟨((everyYear.and autumnEquinox).and harvestFestival), (everyYear.and autumnEquinox), (everyYear.and (autumnEquinox.or harvestFestival)), (everyYear.and harvestFestival)⟩ :=
   rfl
 
 
@@ -272,13 +306,18 @@ theorem article8Paragraph1_established :
   decide
 
 theorem article8Paragraph1_gates :
-    (article8Paragraph1.expected .undetermined .undetermined .undetermined .undetermined .undetermined .undetermined .undetermined .undetermined).first = .undetermined ∧
-    (article8Paragraph1.expected .negated .negated .negated .negated .negated .negated .negated .negated).first = .negated ∧
-    (article8Paragraph1.expected .established .established .established .established .established .established .established .established).first = .established := by
+    article8Paragraph1.expected .negated .established .established .established .established .established .established .established = ⟨.negated, .negated, .negated, .negated⟩ ∧
+    article8Paragraph1.expected .undetermined .established .established .established .established .established .established .established = ⟨.undetermined, .undetermined, .undetermined, .undetermined⟩ ∧
+    article8Paragraph1.expected .established .negated .established .established .established .established .established .established = ⟨.negated, .negated, .established, .established⟩ ∧
+    article8Paragraph1.expected .established .established .established .established .negated .established .established .established = ⟨.negated, .established, .established, .established⟩ ∧
+    article8Paragraph1.expected .established .established .established .established .established .established .established .negated = ⟨.negated, .established, .established, .negated⟩ ∧
+    article8Paragraph1.expected .established .established .established .established .established .established .established .undetermined = ⟨.undetermined, .established, .established, .undetermined⟩ ∧
+    article8Paragraph1.expected .established .established .negated .negated .negated .negated .negated .negated = ⟨.negated, .established, .established, .negated⟩ ∧
+    article8Paragraph1.expected .established .negated .negated .negated .negated .negated .negated .established = ⟨.negated, .negated, .established, .established⟩ := by
   decide
 
 theorem article8Paragraph1_characterization (state : FactStatus) (foodSecurityStrategy : FactStatus) (grainInLandAndTechnology : FactStatus) (productionCapacity : FactStatus) (foodSecurityBelt : FactStatus) (processingCirculationReserves : FactStatus) (grainSelfSufficiency : FactStatus) (foodSecurity : FactStatus) :
-    (article8Paragraph1.expected state foodSecurityStrategy grainInLandAndTechnology productionCapacity foodSecurityBelt processingCirculationReserves grainSelfSufficiency foodSecurity).first = (((((((state.and foodSecurityStrategy).and grainInLandAndTechnology).and productionCapacity).and foodSecurityBelt).and processingCirculationReserves).and grainSelfSufficiency).and foodSecurity) :=
+    article8Paragraph1.expected state foodSecurityStrategy grainInLandAndTechnology productionCapacity foodSecurityBelt processingCirculationReserves grainSelfSufficiency foodSecurity = ⟨(((((((state.and foodSecurityStrategy).and grainInLandAndTechnology).and productionCapacity).and foodSecurityBelt).and processingCirculationReserves).and grainSelfSufficiency).and foodSecurity), (state.and foodSecurityStrategy), (state.and ((((((foodSecurityStrategy.or grainInLandAndTechnology).or productionCapacity).or foodSecurityBelt).or processingCirculationReserves).or grainSelfSufficiency).or foodSecurity)), (state.and foodSecurity)⟩ :=
   rfl
 
 
@@ -298,13 +337,18 @@ theorem article8Paragraph2_established :
   decide
 
 theorem article8Paragraph2_gates :
-    (article8Paragraph2.expected .undetermined .undetermined .undetermined .undetermined).first = .undetermined ∧
-    (article8Paragraph2.expected .negated .negated .negated .negated).first = .negated ∧
-    (article8Paragraph2.expected .established .established .established .established).first = .established := by
+    article8Paragraph2.expected .negated .established .established .established = ⟨.negated, .negated, .negated, .negated⟩ ∧
+    article8Paragraph2.expected .undetermined .established .established .established = ⟨.undetermined, .undetermined, .undetermined, .undetermined⟩ ∧
+    article8Paragraph2.expected .established .negated .established .established = ⟨.negated, .negated, .established, .established⟩ ∧
+    article8Paragraph2.expected .established .established .negated .established = ⟨.negated, .established, .established, .established⟩ ∧
+    article8Paragraph2.expected .established .established .established .negated = ⟨.negated, .established, .established, .negated⟩ ∧
+    article8Paragraph2.expected .established .established .established .undetermined = ⟨.undetermined, .established, .established, .undetermined⟩ ∧
+    article8Paragraph2.expected .established .established .negated .negated = ⟨.negated, .established, .established, .negated⟩ ∧
+    article8Paragraph2.expected .established .negated .negated .established = ⟨.negated, .negated, .established, .established⟩ := by
   decide
 
 theorem article8Paragraph2_characterization (state : FactStatus) (grainStandards : FactStatus) (processingYield : FactStatus) (grainSaving : FactStatus) :
-    (article8Paragraph2.expected state grainStandards processingYield grainSaving).first = (((state.and grainStandards).and processingYield).and grainSaving) :=
+    article8Paragraph2.expected state grainStandards processingYield grainSaving = ⟨(((state.and grainStandards).and processingYield).and grainSaving), (state.and grainStandards), (state.and ((grainStandards.or processingYield).or grainSaving)), (state.and grainSaving)⟩ :=
   rfl
 
 
@@ -324,13 +368,18 @@ theorem article9Paragraph1_established :
   decide
 
 theorem article9Paragraph1_gates :
-    (article9Paragraph1.expected .undetermined .undetermined .undetermined .undetermined).first = .undetermined ∧
-    (article9Paragraph1.expected .negated .negated .negated .negated).first = .negated ∧
-    (article9Paragraph1.expected .established .established .established .established).first = .established := by
+    article9Paragraph1.expected .negated .established .established .established = ⟨.negated, .negated, .negated, .negated⟩ ∧
+    article9Paragraph1.expected .undetermined .established .established .established = ⟨.undetermined, .undetermined, .undetermined, .undetermined⟩ ∧
+    article9Paragraph1.expected .established .negated .established .established = ⟨.negated, .negated, .established, .established⟩ ∧
+    article9Paragraph1.expected .established .established .negated .established = ⟨.negated, .established, .established, .established⟩ ∧
+    article9Paragraph1.expected .established .established .established .negated = ⟨.negated, .established, .established, .negated⟩ ∧
+    article9Paragraph1.expected .established .established .established .undetermined = ⟨.undetermined, .established, .established, .undetermined⟩ ∧
+    article9Paragraph1.expected .established .established .negated .negated = ⟨.negated, .established, .established, .negated⟩ ∧
+    article9Paragraph1.expected .established .negated .negated .established = ⟨.negated, .negated, .established, .established⟩ := by
   decide
 
 theorem article9Paragraph1_characterization (state : FactStatus) (centralCoordination : FactStatus) (provincialResponsibility : FactStatus) (localImplementation : FactStatus) :
-    (article9Paragraph1.expected state centralCoordination provincialResponsibility localImplementation).first = (((state.and centralCoordination).and provincialResponsibility).and localImplementation) :=
+    article9Paragraph1.expected state centralCoordination provincialResponsibility localImplementation = ⟨(((state.and centralCoordination).and provincialResponsibility).and localImplementation), (state.and centralCoordination), (state.and ((centralCoordination.or provincialResponsibility).or localImplementation)), (state.and localImplementation)⟩ :=
   rfl
 
 
@@ -350,13 +399,18 @@ theorem article9Paragraph2_established :
   decide
 
 theorem article9Paragraph2_gates :
-    (article9Paragraph2.expected .undetermined .undetermined .undetermined .undetermined .undetermined).first = .undetermined ∧
-    (article9Paragraph2.expected .negated .negated .negated .negated .negated).first = .negated ∧
-    (article9Paragraph2.expected .established .established .established .established .established).first = .established := by
+    article9Paragraph2.expected .negated .established .established .established .established = ⟨.negated, .negated, .negated, .negated⟩ ∧
+    article9Paragraph2.expected .undetermined .established .established .established .established = ⟨.undetermined, .undetermined, .undetermined, .undetermined⟩ ∧
+    article9Paragraph2.expected .established .negated .established .established .established = ⟨.negated, .negated, .established, .established⟩ ∧
+    article9Paragraph2.expected .established .established .negated .established .established = ⟨.negated, .established, .established, .established⟩ ∧
+    article9Paragraph2.expected .established .established .established .established .negated = ⟨.negated, .established, .established, .negated⟩ ∧
+    article9Paragraph2.expected .established .established .established .established .undetermined = ⟨.undetermined, .established, .established, .undetermined⟩ ∧
+    article9Paragraph2.expected .established .established .negated .negated .negated = ⟨.negated, .established, .established, .negated⟩ ∧
+    article9Paragraph2.expected .established .negated .negated .negated .established = ⟨.negated, .negated, .established, .established⟩ := by
   decide
 
 theorem article9Paragraph2_characterization (governments : FactStatus) (includeInPlan : FactStatus) (assessmentSystem : FactStatus) (annualReportSystem : FactStatus) (supervisionSystem : FactStatus) :
-    (article9Paragraph2.expected governments includeInPlan assessmentSystem annualReportSystem supervisionSystem).first = ((((governments.and includeInPlan).and assessmentSystem).and annualReportSystem).and supervisionSystem) :=
+    article9Paragraph2.expected governments includeInPlan assessmentSystem annualReportSystem supervisionSystem = ⟨((((governments.and includeInPlan).and assessmentSystem).and annualReportSystem).and supervisionSystem), (governments.and includeInPlan), (governments.and (((includeInPlan.or assessmentSystem).or annualReportSystem).or supervisionSystem)), (governments.and supervisionSystem)⟩ :=
   rfl
 
 
