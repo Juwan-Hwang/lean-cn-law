@@ -213,7 +213,19 @@
     "law_id": "cn_07_002",
     "article": "76",
     "module": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers.article76Paragraph2_replant_characterization"
+  },
+  {
+    "law_id": "cn_07_002",
+    "article": "76",
+    "module": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers",
     "theorem": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers.article76Paragraph2_trigger_iff"
+  },
+  {
+    "law_id": "cn_07_002",
+    "article": "76",
+    "module": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers.article76Paragraph2_trigger_eq"
   },
   {
     "law_id": "cn_07_002",
@@ -316,6 +328,12 @@
     "article": "81",
     "module": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers",
     "theorem": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers.article81Paragraph1_negated_iff"
+  },
+  {
+    "law_id": "cn_07_002",
+    "article": "81",
+    "module": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers.article81Paragraph1_undetermined_iff"
   },
   {
     "law_id": "cn_07_002",

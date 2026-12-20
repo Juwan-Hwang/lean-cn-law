@@ -21,17 +21,18 @@ import CnLaw.Kernel.Organization
 价款三倍以下罚款；第79条未完成更新造林逾期未完成
 的费用二倍以下罚款与处分触发；第80条拒绝、阻碍
 监督检查的五万元以下罚款与情节严重停产停业整顿
-裁量触发；第81条拒不恢复或者拒不补种的代为履行
-费用承担触发；第82条公安机关行使列明条款行政处罚权
+裁量触发；第81条拒不恢复植被和林业生产条件或者恢复
+不符合国家有关规定、拒不补种树木或者补种不符合
+国家有关规定的代为履行费用承担触发；第82条公安机关行使列明条款行政处罚权
 与治安管理处罚、刑事责任转致触发。
 
 既有登记第77条不重证，故本专题不含该条；第70条
 处分与上级处罚权、第71条侵权责任、第72条国有林业
 企业事业单位处分、第83条定义、第84条施行日期不在
-本专题内。第81条第1款冒号后列举情形镜像规范层未
-逐项给出原文，以单一外部事实入参，待复核补齐列举项
-后逐项拆分，未编造项文；第81条第2款标准制定不在
-本专题结论内。
+本专题内。第81条第1款两项列举情形据镜像规范层
+条件字段拆为拒绝恢复、恢复不符合国家有关规定、
+拒绝补种、补种不符合国家有关规定四项独立外部事实；
+第81条第2款标准制定不在本专题结论内。
 
 金额约定：罚款区间、林木价值、价款与恢复费用以
 整数分计，档次含本数；价值、价款或者费用为负时
@@ -355,11 +356,15 @@ theorem article76Paragraph1_replant_characterization
 theorem article76Paragraph2_established :
     (article76Paragraph2.expected .established 100 10).fine = some ⟨300, 500⟩ ∧
       (article76Paragraph2.expected .established 100 10).replant = some ⟨10, 30⟩ ∧
+      (article76Paragraph2.expected .established 100 2).replant = some ⟨2, 6⟩ ∧
       (article76Paragraph2.expected .established 100 10).trigger = .established := by
   decide
 theorem article76Paragraph2_gates :
     (article76Paragraph2.expected .negated 100 10).fine = none ∧
+      (article76Paragraph2.expected .negated 100 2).replant = none ∧
+      (article76Paragraph2.expected .undetermined 100 2).replant = none ∧
       (article76Paragraph2.expected .undetermined 100 10).trigger = .undetermined ∧
+      (article76Paragraph2.expected .established (-1) 2).replant = some ⟨2, 6⟩ ∧
       (article76Paragraph2.expected .established (-1) 10).replant = some ⟨10, 30⟩ := by
   decide
 theorem article76Paragraph2_fine_characterization
@@ -370,9 +375,17 @@ theorem article76Paragraph2_fine_characterization
   | established => by_cases h : 0 ≤ value <;> simp [article76Paragraph2, h, eq_comm]
   | negated => simp [article76Paragraph2]
   | undetermined => simp [article76Paragraph2]
+theorem article76Paragraph2_replant_characterization
+    (act : FactStatus) (value : Int) (count : Nat) (range : CountRange) :
+    (article76Paragraph2.expected act value count).replant = some range ↔
+      act = .established ∧ range = ⟨count, 3 * count⟩ := by
+  cases act <;> simp [article76Paragraph2, eq_comm]
 theorem article76Paragraph2_trigger_iff (act : FactStatus) (value : Int) (count : Nat) :
     (article76Paragraph2.expected act value count).trigger = .established ↔
       act = .established := by
+  cases act <;> simp [article76Paragraph2]
+theorem article76Paragraph2_trigger_eq (act : FactStatus) (value : Int) (count : Nat) :
+    (article76Paragraph2.expected act value count).trigger = act := by
   cases act <;> simp [article76Paragraph2]
 theorem article76_theft_fine_above_excessive (value : Int) (hvalue : 0 < value) :
     (article76Paragraph1.expected .established value 0).fine = some ⟨5 * value, 10 * value⟩ ∧
@@ -477,27 +490,61 @@ theorem article80_trigger_iff (obstruct serious : FactStatus) :
       obstruct = .established ∧ serious = .established := by
   cases obstruct <;> cases serious <;> simp [article80, FactStatus.and]
 @[legal_model] def article81Paragraph1 :
-    LegalModel (FactStatus → FactStatus) :=
+    LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := .inEdition ⟨"cn_07_002", "2020-07-01"⟩ 81 "1"
         "违反本法规定，有下列情形之一的，由县级以上人民政府林业主管部门依法组织代为履行，代为履行所需费用由违法者承担:"
      methods := [.literal]
-     conclusion := "有列举情形之一的，触发依法组织代为履行且代为履行所需费用由违法者承担。"
-     scopeNote := "只核第81条第1款代为履行费用承担触发；列举情形以单一外部事实入参，代为履行所需费用的数额核定不在本结论内。"
-     externalFacts := ["是否有第81条第1款列举情形之一"] },
-   fun act => act⟩
+     conclusion := "拒不恢复植被和林业生产条件，或者恢复植被和林业生产条件不符合国家有关规定，或者拒不补种树木，或者补种不符合国家有关规定，任一情形触发依法组织代为履行且代为履行所需费用由违法者承担。"
+     scopeNote := "只核第81条第1款两项列举情形的代为履行费用承担触发；拒绝恢复、恢复不符合国家有关规定、拒绝补种、补种不符合国家有关规定逐项独立入参，任一确立即触发、全否不触发、无确立而有未定则保留未定；代为履行所需费用的数额核定与第2款标准制定不在本结论内。"
+     externalFacts := ["是否拒不恢复植被和林业生产条件",
+       "是否恢复植被和林业生产条件不符合国家有关规定",
+       "是否拒不补种树木",
+       "是否补种不符合国家有关规定"] },
+   fun restoreRefused restoreNoncompliant replantRefused replantNoncompliant =>
+     (restoreRefused.or restoreNoncompliant).or
+       (replantRefused.or replantNoncompliant)⟩
 theorem article81Paragraph1_established :
-    article81Paragraph1.expected .established = .established := by
+    article81Paragraph1.expected .established .negated .negated .negated = .established ∧
+      article81Paragraph1.expected .negated .established .negated .negated = .established ∧
+      article81Paragraph1.expected .negated .negated .established .negated = .established ∧
+      article81Paragraph1.expected .negated .negated .negated .established = .established := by
   decide
 theorem article81Paragraph1_gates :
-    article81Paragraph1.expected .negated = .negated ∧
-      article81Paragraph1.expected .undetermined = .undetermined := by
+    article81Paragraph1.expected .negated .negated .negated .negated = .negated ∧
+      article81Paragraph1.expected .negated .negated .negated .undetermined = .undetermined ∧
+      article81Paragraph1.expected .undetermined .negated .negated .negated = .undetermined ∧
+      article81Paragraph1.expected .established .undetermined .undetermined .undetermined =
+        .established := by
   decide
-theorem article81Paragraph1_established_iff (act : FactStatus) :
-    article81Paragraph1.expected act = .established ↔ act = .established := by
-  cases act <;> simp [article81Paragraph1]
-theorem article81Paragraph1_negated_iff (act : FactStatus) :
-    article81Paragraph1.expected act = .negated ↔ act = .negated := by
-  cases act <;> simp [article81Paragraph1]
+theorem article81Paragraph1_established_iff
+    (restoreRefused restoreNoncompliant replantRefused replantNoncompliant : FactStatus) :
+    article81Paragraph1.expected restoreRefused restoreNoncompliant
+        replantRefused replantNoncompliant = .established ↔
+      restoreRefused = .established ∨ restoreNoncompliant = .established ∨
+        replantRefused = .established ∨ replantNoncompliant = .established := by
+  cases restoreRefused <;> cases restoreNoncompliant <;>
+    cases replantRefused <;> cases replantNoncompliant <;>
+    simp [article81Paragraph1, FactStatus.or]
+theorem article81Paragraph1_negated_iff
+    (restoreRefused restoreNoncompliant replantRefused replantNoncompliant : FactStatus) :
+    article81Paragraph1.expected restoreRefused restoreNoncompliant
+        replantRefused replantNoncompliant = .negated ↔
+      restoreRefused = .negated ∧ restoreNoncompliant = .negated ∧
+        replantRefused = .negated ∧ replantNoncompliant = .negated := by
+  cases restoreRefused <;> cases restoreNoncompliant <;>
+    cases replantRefused <;> cases replantNoncompliant <;>
+    simp [article81Paragraph1, FactStatus.or]
+theorem article81Paragraph1_undetermined_iff
+    (restoreRefused restoreNoncompliant replantRefused replantNoncompliant : FactStatus) :
+    article81Paragraph1.expected restoreRefused restoreNoncompliant
+        replantRefused replantNoncompliant = .undetermined ↔
+      restoreRefused ≠ .established ∧ restoreNoncompliant ≠ .established ∧
+        replantRefused ≠ .established ∧ replantNoncompliant ≠ .established ∧
+        (restoreRefused = .undetermined ∨ restoreNoncompliant = .undetermined ∨
+          replantRefused = .undetermined ∨ replantNoncompliant = .undetermined) := by
+  cases restoreRefused <;> cases restoreNoncompliant <;>
+    cases replantRefused <;> cases replantNoncompliant <;>
+    simp [article81Paragraph1, FactStatus.or]
 @[legal_model] def article82Paragraph1 :
     LegalModel (FactStatus → FactStatus) :=
   ⟨{ source := .inEdition ⟨"cn_07_002", "2020-07-01"⟩ 82 "1"
