@@ -130,6 +130,33 @@ theorem article49_floor_le_ceiling (goodsValueCents : Nat)
   dsimp only
   omega
 
+
+theorem article49_confiscate_eq
+    (violation hasGains serious : FactStatus) (goodsValueCents : Nat) :
+    (article49.expected violation hasGains serious
+        goodsValueCents).confiscateGains =
+      violation.and hasGains := rfl
+
+theorem article49_revoke_eq
+    (violation hasGains serious : FactStatus) (goodsValueCents : Nat) :
+    (article49.expected violation hasGains serious
+        goodsValueCents).revokeLicence =
+      violation.and serious := rfl
+
+theorem article49_gains_without_serious (goodsValueCents : Nat) :
+    article49.expected .established .established .negated
+        goodsValueCents =
+      { fine := some ⟨goodsValueCents, 3 * goodsValueCents⟩
+        confiscateGains := .established
+        revokeLicence := .negated } := rfl
+
+theorem article49_serious_without_gains (goodsValueCents : Nat) :
+    article49.expected .established .negated .established
+        goodsValueCents =
+      { fine := some ⟨goodsValueCents, 3 * goodsValueCents⟩
+        confiscateGains := .negated
+        revokeLicence := .established } := rfl
+
 /-! ## 第50条：掺杂掺假、以假充真、以次充好、以不合格冒充合格 -/
 
 /-- 第50条：在产品中掺杂、掺假，以假充真，以次充好，
@@ -233,6 +260,66 @@ theorem article50_ceiling_matches_article49 (goodsValueCents : Nat) :
   · rfl
   · omega
 
+
+theorem article50_confiscate_eq
+    (adulterate fake inferior unqualified hasGains serious : FactStatus)
+    (goodsValueCents : Nat) :
+    (article50.expected adulterate fake inferior unqualified hasGains
+        serious goodsValueCents).confiscateGains =
+      (((adulterate.or fake).or inferior).or unqualified).and
+        hasGains := rfl
+
+theorem article50_revoke_eq
+    (adulterate fake inferior unqualified hasGains serious : FactStatus)
+    (goodsValueCents : Nat) :
+    (article50.expected adulterate fake inferior unqualified hasGains
+        serious goodsValueCents).revokeLicence =
+      (((adulterate.or fake).or inferior).or unqualified).and
+        serious := rfl
+
+theorem article50_each_conduct_gains_serious (goodsValueCents : Nat) :
+    article50.expected .established .negated .negated .negated
+          .established .negated goodsValueCents =
+        { fine := some ⟨(goodsValueCents + 1) / 2, 3 * goodsValueCents⟩
+          confiscateGains := .established
+          revokeLicence := .negated } ∧
+      article50.expected .negated .established .negated .negated
+          .established .negated goodsValueCents =
+        { fine := some ⟨(goodsValueCents + 1) / 2, 3 * goodsValueCents⟩
+          confiscateGains := .established
+          revokeLicence := .negated } ∧
+      article50.expected .negated .negated .established .negated
+          .established .negated goodsValueCents =
+        { fine := some ⟨(goodsValueCents + 1) / 2, 3 * goodsValueCents⟩
+          confiscateGains := .established
+          revokeLicence := .negated } ∧
+      article50.expected .negated .negated .negated .established
+          .established .negated goodsValueCents =
+        { fine := some ⟨(goodsValueCents + 1) / 2, 3 * goodsValueCents⟩
+          confiscateGains := .established
+          revokeLicence := .negated } ∧
+      article50.expected .established .negated .negated .negated
+          .negated .established goodsValueCents =
+        { fine := some ⟨(goodsValueCents + 1) / 2, 3 * goodsValueCents⟩
+          confiscateGains := .negated
+          revokeLicence := .established } ∧
+      article50.expected .negated .established .negated .negated
+          .negated .established goodsValueCents =
+        { fine := some ⟨(goodsValueCents + 1) / 2, 3 * goodsValueCents⟩
+          confiscateGains := .negated
+          revokeLicence := .established } ∧
+      article50.expected .negated .negated .established .negated
+          .negated .established goodsValueCents =
+        { fine := some ⟨(goodsValueCents + 1) / 2, 3 * goodsValueCents⟩
+          confiscateGains := .negated
+          revokeLicence := .established } ∧
+      article50.expected .negated .negated .negated .established
+          .negated .established goodsValueCents =
+        { fine := some ⟨(goodsValueCents + 1) / 2, 3 * goodsValueCents⟩
+          confiscateGains := .negated
+          revokeLicence := .established } := by
+  exact ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+
 /-! ## 第51条：国家明令淘汰的产品 -/
 
 /-- 第51条：生产国家明令淘汰的产品的，销售国家明令淘汰
@@ -288,6 +375,44 @@ theorem article51_ceiling_meets_article49_floor
         goodsValueCents).fine.map FineRange.ceilingCents =
       (article49.expected .established .negated .negated
         goodsValueCents).fine.map FineRange.floorCents := rfl
+
+
+theorem article51_confiscate_eq
+    (produce sell hasGains serious : FactStatus)
+    (goodsValueCents : Nat) :
+    (article51.expected produce sell hasGains serious
+        goodsValueCents).confiscateGains =
+      (produce.or sell).and hasGains := rfl
+
+theorem article51_revoke_eq
+    (produce sell hasGains serious : FactStatus)
+    (goodsValueCents : Nat) :
+    (article51.expected produce sell hasGains serious
+        goodsValueCents).revokeLicence =
+      (produce.or sell).and serious := rfl
+
+theorem article51_each_conduct_gains_serious (goodsValueCents : Nat) :
+    article51.expected .established .negated .established .negated
+          goodsValueCents =
+        { fine := some ⟨0, goodsValueCents⟩
+          confiscateGains := .established
+          revokeLicence := .negated } ∧
+      article51.expected .negated .established .established .negated
+          goodsValueCents =
+        { fine := some ⟨0, goodsValueCents⟩
+          confiscateGains := .established
+          revokeLicence := .negated } ∧
+      article51.expected .established .negated .negated .established
+          goodsValueCents =
+        { fine := some ⟨0, goodsValueCents⟩
+          confiscateGains := .negated
+          revokeLicence := .established } ∧
+      article51.expected .negated .established .negated .established
+          goodsValueCents =
+        { fine := some ⟨0, goodsValueCents⟩
+          confiscateGains := .negated
+          revokeLicence := .established } := by
+  exact ⟨rfl, rfl, rfl, rfl⟩
 
 /-! ## 第52条：销售失效、变质的产品 -/
 
@@ -345,6 +470,44 @@ theorem article52_ceiling_between_51_and_49 (goodsValueCents : Nat) :
       goodsValueCents ≤ 2 * goodsValueCents ∧
       2 * goodsValueCents ≤ 3 * goodsValueCents := by
   exact ⟨rfl, rfl, rfl, by omega, by omega⟩
+
+
+theorem article52_confiscate_eq
+    (expired deteriorated hasGains serious : FactStatus)
+    (goodsValueCents : Nat) :
+    (article52.expected expired deteriorated hasGains serious
+        goodsValueCents).confiscateGains =
+      (expired.or deteriorated).and hasGains := rfl
+
+theorem article52_revoke_eq
+    (expired deteriorated hasGains serious : FactStatus)
+    (goodsValueCents : Nat) :
+    (article52.expected expired deteriorated hasGains serious
+        goodsValueCents).revokeLicence =
+      (expired.or deteriorated).and serious := rfl
+
+theorem article52_each_conduct_gains_serious (goodsValueCents : Nat) :
+    article52.expected .established .negated .established .negated
+          goodsValueCents =
+        { fine := some ⟨0, 2 * goodsValueCents⟩
+          confiscateGains := .established
+          revokeLicence := .negated } ∧
+      article52.expected .negated .established .established .negated
+          goodsValueCents =
+        { fine := some ⟨0, 2 * goodsValueCents⟩
+          confiscateGains := .established
+          revokeLicence := .negated } ∧
+      article52.expected .established .negated .negated .established
+          goodsValueCents =
+        { fine := some ⟨0, 2 * goodsValueCents⟩
+          confiscateGains := .negated
+          revokeLicence := .established } ∧
+      article52.expected .negated .established .negated .established
+          goodsValueCents =
+        { fine := some ⟨0, 2 * goodsValueCents⟩
+          confiscateGains := .negated
+          revokeLicence := .established } := by
+  exact ⟨rfl, rfl, rfl, rfl⟩
 
 /-! ## 第53条：伪造产地、厂名厂址、质量标志 -/
 
@@ -404,6 +567,54 @@ theorem article53_ceiling_matches_article51 (goodsValueCents : Nat) :
       (article51.expected .established .negated .negated .negated
         goodsValueCents).fine := rfl
 
+
+theorem article53_confiscate_eq
+    (origin nameAddress qualityMark hasGains serious : FactStatus)
+    (goodsValueCents : Nat) :
+    (article53.expected origin nameAddress qualityMark hasGains serious
+        goodsValueCents).confiscateGains =
+      ((origin.or nameAddress).or qualityMark).and hasGains := rfl
+
+theorem article53_revoke_eq
+    (origin nameAddress qualityMark hasGains serious : FactStatus)
+    (goodsValueCents : Nat) :
+    (article53.expected origin nameAddress qualityMark hasGains serious
+        goodsValueCents).revokeLicence =
+      ((origin.or nameAddress).or qualityMark).and serious := rfl
+
+theorem article53_each_conduct_gains_serious (goodsValueCents : Nat) :
+    article53.expected .established .negated .negated .established
+          .negated goodsValueCents =
+        { fine := some ⟨0, goodsValueCents⟩
+          confiscateGains := .established
+          revokeLicence := .negated } ∧
+      article53.expected .negated .established .negated .established
+          .negated goodsValueCents =
+        { fine := some ⟨0, goodsValueCents⟩
+          confiscateGains := .established
+          revokeLicence := .negated } ∧
+      article53.expected .negated .negated .established .established
+          .negated goodsValueCents =
+        { fine := some ⟨0, goodsValueCents⟩
+          confiscateGains := .established
+          revokeLicence := .negated } ∧
+      article53.expected .established .negated .negated .negated
+          .established goodsValueCents =
+        { fine := some ⟨0, goodsValueCents⟩
+          confiscateGains := .negated
+          revokeLicence := .established } ∧
+      article53.expected .negated .established .negated .negated
+          .established goodsValueCents =
+        { fine := some ⟨0, goodsValueCents⟩
+          confiscateGains := .negated
+          revokeLicence := .established } ∧
+      article53.expected .negated .negated .established .negated
+          .established goodsValueCents =
+        { fine := some ⟨0, goodsValueCents⟩
+          confiscateGains := .negated
+          revokeLicence := .established } := by
+  exact ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
+
 /-! ## 第55条：销售者从轻或者减轻处罚的资格 -/
 
 /-- 第55条：销售者销售本法第四十九条至第五十三条规定
@@ -445,6 +656,14 @@ theorem article55_undetermined_propagates :
       article55.expected .undetermined .negated .undetermined =
         .negated := by
   exact ⟨rfl, rfl, rfl, rfl⟩
+
+
+theorem article55_eq
+    (sellsProhibited evidenceOfIgnorance sourceDisclosed : FactStatus) :
+    article55.expected sellsProhibited evidenceOfIgnorance
+        sourceDisclosed =
+      (sellsProhibited.and evidenceOfIgnorance).and
+        sourceDisclosed := rfl
 
 /-! ## 第56条：拒绝接受监督检查 -/
 
@@ -502,6 +721,35 @@ theorem article56_no_refusal_no_consequence :
       (article56.expected .undetermined .established
         .established).suspension = .undetermined := by
   exact ⟨rfl, rfl, rfl⟩
+
+
+theorem article56_warning_eq
+    (refusal refuseCorrection particularlySerious : FactStatus) :
+    (article56.expected refusal refuseCorrection
+        particularlySerious).warning = refusal := rfl
+
+theorem article56_suspension_eq
+    (refusal refuseCorrection particularlySerious : FactStatus) :
+    (article56.expected refusal refuseCorrection
+        particularlySerious).suspension =
+      refusal.and refuseCorrection := rfl
+
+theorem article56_revoke_eq
+    (refusal refuseCorrection particularlySerious : FactStatus) :
+    (article56.expected refusal refuseCorrection
+        particularlySerious).revokeLicence =
+      refusal.and particularlySerious := rfl
+
+theorem article56_escalations_without_each_other :
+    article56.expected .established .established .negated =
+        { warning := .established
+          suspension := .established
+          revokeLicence := .negated } ∧
+      article56.expected .established .negated .established =
+        { warning := .established
+          suspension := .negated
+          revokeLicence := .established } := by
+  exact ⟨rfl, rfl⟩
 
 /-! ## 第57条第1款：检验、认证机构伪造结果或者虚假证明 -/
 
@@ -574,6 +822,50 @@ theorem article57Paragraph1_gates :
         .established := by
   exact ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
 
+
+theorem article57Paragraph1_confiscate_eq
+    (subject forgeResult falseCertificate hasGains serious :
+      FactStatus) :
+    (article57Paragraph1.expected subject forgeResult falseCertificate
+        hasGains serious).confiscateGains =
+      (subject.and (forgeResult.or falseCertificate)).and
+        hasGains := rfl
+
+theorem article57Paragraph1_cancel_eq
+    (subject forgeResult falseCertificate hasGains serious :
+      FactStatus) :
+    (article57Paragraph1.expected subject forgeResult falseCertificate
+        hasGains serious).cancelQualification =
+      (subject.and (forgeResult.or falseCertificate)).and
+        serious := rfl
+
+theorem article57Paragraph1_each_conduct_gains_serious :
+    article57Paragraph1.expected .established .established .negated
+          .established .negated =
+        { unitFine := some ⟨5000000, 10000000⟩
+          personFine := some ⟨1000000, 5000000⟩
+          confiscateGains := .established
+          cancelQualification := .negated } ∧
+      article57Paragraph1.expected .established .negated .established
+          .established .negated =
+        { unitFine := some ⟨5000000, 10000000⟩
+          personFine := some ⟨1000000, 5000000⟩
+          confiscateGains := .established
+          cancelQualification := .negated } ∧
+      article57Paragraph1.expected .established .established .negated
+          .negated .established =
+        { unitFine := some ⟨5000000, 10000000⟩
+          personFine := some ⟨1000000, 5000000⟩
+          confiscateGains := .negated
+          cancelQualification := .established } ∧
+      article57Paragraph1.expected .established .negated .established
+          .negated .established =
+        { unitFine := some ⟨5000000, 10000000⟩
+          personFine := some ⟨1000000, 5000000⟩
+          confiscateGains := .negated
+          cancelQualification := .established } := by
+  exact ⟨rfl, rfl, rfl, rfl⟩
+
 /-! ## 第61条：提供便利条件或者制假生产技术 -/
 
 /-- 第61条结果：没收全部收入触发与罚款区间。 -/
@@ -644,6 +936,33 @@ theorem article61_zero_income :
     (article61.expected .negated .negated .negated .established 0).fine =
       some ⟨0, 0⟩ := rfl
 
+
+theorem article61_confiscate_eq
+    (knowing shouldKnow convenience fakeTechnology : FactStatus)
+    (incomeCents : Nat) :
+    (article61.expected knowing shouldKnow convenience fakeTechnology
+        incomeCents).confiscateIncome =
+      ((knowing.or shouldKnow).and convenience).or
+        fakeTechnology := rfl
+
+theorem article61_knowing_only_complete (incomeCents : Nat) :
+    article61.expected .established .negated .established .negated
+        incomeCents =
+      { confiscateIncome := .established
+        fine := some ⟨(incomeCents + 1) / 2, 3 * incomeCents⟩ } := rfl
+
+theorem article61_shouldKnow_only_complete (incomeCents : Nat) :
+    article61.expected .negated .established .established .negated
+        incomeCents =
+      { confiscateIncome := .established
+        fine := some ⟨(incomeCents + 1) / 2, 3 * incomeCents⟩ } := rfl
+
+theorem article61_technology_only_complete (incomeCents : Nat) :
+    article61.expected .negated .negated .negated .established
+        incomeCents =
+      { confiscateIncome := .established
+        fine := some ⟨(incomeCents + 1) / 2, 3 * incomeCents⟩ } := rfl
+
 /-! ## 第63条：隐匿、转移、变卖、损毁查封扣押物品 -/
 
 /-- 第63条结果：罚款区间与没收违法所得触发。 -/
@@ -707,6 +1026,38 @@ theorem article63_range_matches_article49 (goodsValueCents : Nat) :
         goodsValueCents).fine =
       (article49.expected .established .negated .negated
         goodsValueCents).fine := rfl
+
+
+theorem article63_confiscate_eq
+    (conceal transfer sell destroy hasGains : FactStatus)
+    (goodsValueCents : Nat) :
+    (article63.expected conceal transfer sell destroy hasGains
+        goodsValueCents).confiscateGains =
+      (((conceal.or transfer).or sell).or destroy).and
+        hasGains := rfl
+
+theorem article63_each_conduct_gains (goodsValueCents : Nat) :
+    article63.expected .established .negated .negated .negated
+          .established goodsValueCents =
+        { fine := some ⟨goodsValueCents, 3 * goodsValueCents⟩
+          confiscateGains := .established } ∧
+      article63.expected .negated .established .negated .negated
+          .established goodsValueCents =
+        { fine := some ⟨goodsValueCents, 3 * goodsValueCents⟩
+          confiscateGains := .established } ∧
+      article63.expected .negated .negated .established .negated
+          .established goodsValueCents =
+        { fine := some ⟨goodsValueCents, 3 * goodsValueCents⟩
+          confiscateGains := .established } ∧
+      article63.expected .negated .negated .negated .established
+          .established goodsValueCents =
+        { fine := some ⟨goodsValueCents, 3 * goodsValueCents⟩
+          confiscateGains := .established } ∧
+      article63.expected .established .negated .negated .negated
+          .negated goodsValueCents =
+        { fine := some ⟨goodsValueCents, 3 * goodsValueCents⟩
+          confiscateGains := .negated } := by
+  exact ⟨rfl, rfl, rfl, rfl, rfl⟩
 
 /-! ## 第64条：民事赔偿责任优先 -/
 

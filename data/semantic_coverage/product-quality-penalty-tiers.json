@@ -25,6 +25,30 @@
   },
   {
     "law_id": "cn_05_013",
+    "article": "49",
+    "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article49_confiscate_eq"
+  },
+  {
+    "law_id": "cn_05_013",
+    "article": "49",
+    "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article49_revoke_eq"
+  },
+  {
+    "law_id": "cn_05_013",
+    "article": "49",
+    "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article49_gains_without_serious"
+  },
+  {
+    "law_id": "cn_05_013",
+    "article": "49",
+    "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article49_serious_without_gains"
+  },
+  {
+    "law_id": "cn_05_013",
     "article": "50",
     "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
     "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article50_each_conduct_independent"
@@ -61,6 +85,24 @@
   },
   {
     "law_id": "cn_05_013",
+    "article": "50",
+    "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article50_confiscate_eq"
+  },
+  {
+    "law_id": "cn_05_013",
+    "article": "50",
+    "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article50_revoke_eq"
+  },
+  {
+    "law_id": "cn_05_013",
+    "article": "50",
+    "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article50_each_conduct_gains_serious"
+  },
+  {
+    "law_id": "cn_05_013",
     "article": "51",
     "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
     "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article51_each_conduct_independent"
@@ -76,6 +118,24 @@
     "article": "51",
     "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
     "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article51_ceiling_meets_article49_floor"
+  },
+  {
+    "law_id": "cn_05_013",
+    "article": "51",
+    "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article51_confiscate_eq"
+  },
+  {
+    "law_id": "cn_05_013",
+    "article": "51",
+    "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article51_revoke_eq"
+  },
+  {
+    "law_id": "cn_05_013",
+    "article": "51",
+    "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article51_each_conduct_gains_serious"
   },
   {
     "law_id": "cn_05_013",
@@ -97,6 +157,24 @@
   },
   {
     "law_id": "cn_05_013",
+    "article": "52",
+    "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article52_confiscate_eq"
+  },
+  {
+    "law_id": "cn_05_013",
+    "article": "52",
+    "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article52_revoke_eq"
+  },
+  {
+    "law_id": "cn_05_013",
+    "article": "52",
+    "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article52_each_conduct_gains_serious"
+  },
+  {
+    "law_id": "cn_05_013",
     "article": "53",
     "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
     "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article53_each_conduct_independent"
@@ -112,6 +190,24 @@
     "article": "53",
     "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
     "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article53_ceiling_matches_article51"
+  },
+  {
+    "law_id": "cn_05_013",
+    "article": "53",
+    "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article53_confiscate_eq"
+  },
+  {
+    "law_id": "cn_05_013",
+    "article": "53",
+    "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article53_revoke_eq"
+  },
+  {
+    "law_id": "cn_05_013",
+    "article": "53",
+    "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article53_each_conduct_gains_serious"
   },
   {
     "law_id": "cn_05_013",
@@ -133,6 +229,12 @@
   },
   {
     "law_id": "cn_05_013",
+    "article": "55",
+    "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article55_eq"
+  },
+  {
+    "law_id": "cn_05_013",
     "article": "56",
     "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
     "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article56_refusal_only"
@@ -151,6 +253,30 @@
   },
   {
     "law_id": "cn_05_013",
+    "article": "56",
+    "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article56_warning_eq"
+  },
+  {
+    "law_id": "cn_05_013",
+    "article": "56",
+    "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article56_suspension_eq"
+  },
+  {
+    "law_id": "cn_05_013",
+    "article": "56",
+    "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article56_revoke_eq"
+  },
+  {
+    "law_id": "cn_05_013",
+    "article": "56",
+    "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article56_escalations_without_each_other"
+  },
+  {
+    "law_id": "cn_05_013",
     "article": "57",
     "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
     "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article57Paragraph1_each_conduct_independent"
@@ -166,6 +292,24 @@
     "article": "57",
     "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
     "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article57Paragraph1_gates"
+  },
+  {
+    "law_id": "cn_05_013",
+    "article": "57",
+    "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article57Paragraph1_confiscate_eq"
+  },
+  {
+    "law_id": "cn_05_013",
+    "article": "57",
+    "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article57Paragraph1_cancel_eq"
+  },
+  {
+    "law_id": "cn_05_013",
+    "article": "57",
+    "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article57Paragraph1_each_conduct_gains_serious"
   },
   {
     "law_id": "cn_05_013",
@@ -193,6 +337,30 @@
   },
   {
     "law_id": "cn_05_013",
+    "article": "61",
+    "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article61_confiscate_eq"
+  },
+  {
+    "law_id": "cn_05_013",
+    "article": "61",
+    "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article61_knowing_only_complete"
+  },
+  {
+    "law_id": "cn_05_013",
+    "article": "61",
+    "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article61_shouldKnow_only_complete"
+  },
+  {
+    "law_id": "cn_05_013",
+    "article": "61",
+    "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article61_technology_only_complete"
+  },
+  {
+    "law_id": "cn_05_013",
     "article": "63",
     "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
     "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article63_each_conduct_independent"
@@ -208,6 +376,18 @@
     "article": "63",
     "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
     "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article63_range_matches_article49"
+  },
+  {
+    "law_id": "cn_05_013",
+    "article": "63",
+    "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article63_confiscate_eq"
+  },
+  {
+    "law_id": "cn_05_013",
+    "article": "63",
+    "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article63_each_conduct_gains"
   },
   {
     "law_id": "cn_05_013",
