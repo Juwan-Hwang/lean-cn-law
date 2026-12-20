@@ -138,6 +138,22 @@ theorem article51_additional_iff
       conduct = .established ∧ serious = .established := by
   cases conduct <;> cases serious <;> simp [article51, FactStatus.and]
 
+theorem article51_additional_negated_iff
+    (conduct serious : FactStatus) :
+    (article51.expected conduct serious).additionalConsequence =
+        .negated ↔
+      conduct = .negated ∨ serious = .negated := by
+  cases conduct <;> cases serious <;> simp [article51, FactStatus.and]
+
+theorem article51_additional_undetermined_iff
+    (conduct serious : FactStatus) :
+    (article51.expected conduct serious).additionalConsequence =
+        .undetermined ↔
+      (conduct = .established ∧ serious = .undetermined) ∨
+        (conduct = .undetermined ∧ serious = .established) ∨
+        (conduct = .undetermined ∧ serious = .undetermined) := by
+  cases conduct <;> cases serious <;> simp [article51, FactStatus.and]
+
 @[legal_model] def article52 :
     LegalModel (FactStatus → FactStatus → Option FineRange) :=
   ⟨{ source := .inEdition ⟨"cn_04_018", "2017-07-01"⟩ 52 "1"
@@ -264,6 +280,22 @@ theorem article54_additional_iff
       conduct = .established ∧ overdue = .established := by
   cases conduct <;> cases overdue <;> simp [article54, FactStatus.and]
 
+theorem article54_additional_negated_iff
+    (conduct overdue : FactStatus) :
+    (article54.expected conduct overdue).additionalConsequence =
+        .negated ↔
+      conduct = .negated ∨ overdue = .negated := by
+  cases conduct <;> cases overdue <;> simp [article54, FactStatus.and]
+
+theorem article54_additional_undetermined_iff
+    (conduct overdue : FactStatus) :
+    (article54.expected conduct overdue).additionalConsequence =
+        .undetermined ↔
+      (conduct = .established ∧ overdue = .undetermined) ∨
+        (conduct = .undetermined ∧ overdue = .established) ∨
+        (conduct = .undetermined ∧ overdue = .undetermined) := by
+  cases conduct <;> cases overdue <;> simp [article54, FactStatus.and]
+
 @[legal_model] def article55Paragraph1 :
     LegalModel (FactStatus → FactStatus → Int → FineAdditionalResult) :=
   ⟨{ source := .inEdition ⟨"cn_04_018", "2017-07-01"⟩ 55 "1"
@@ -319,6 +351,24 @@ theorem article55Paragraph1_additional_iff
       conduct = .established ∧ serious = .established := by
   cases conduct <;> cases serious <;> simp [article55Paragraph1, FactStatus.and]
 
+theorem article55Paragraph1_additional_negated_iff
+    (conduct serious : FactStatus)
+    (amountCents : Int) :
+    (article55Paragraph1.expected conduct serious amountCents).additionalConsequence =
+        .negated ↔
+      conduct = .negated ∨ serious = .negated := by
+  cases conduct <;> cases serious <;> simp [article55Paragraph1, FactStatus.and]
+
+theorem article55Paragraph1_additional_undetermined_iff
+    (conduct serious : FactStatus)
+    (amountCents : Int) :
+    (article55Paragraph1.expected conduct serious amountCents).additionalConsequence =
+        .undetermined ↔
+      (conduct = .established ∧ serious = .undetermined) ∨
+        (conduct = .undetermined ∧ serious = .established) ∨
+        (conduct = .undetermined ∧ serious = .undetermined) := by
+  cases conduct <;> cases serious <;> simp [article55Paragraph1, FactStatus.and]
+
 @[legal_model] def article55Paragraph2 :
     LegalModel (FactStatus → FactStatus → Int → FineAdditionalResult) :=
   ⟨{ source := .inEdition ⟨"cn_04_018", "2017-07-01"⟩ 55 "2"
@@ -372,6 +422,24 @@ theorem article55Paragraph2_additional_iff
     (article55Paragraph2.expected conduct serious amountCents).additionalConsequence =
         .established ↔
       conduct = .established ∧ serious = .established := by
+  cases conduct <;> cases serious <;> simp [article55Paragraph2, FactStatus.and]
+
+theorem article55Paragraph2_additional_negated_iff
+    (conduct serious : FactStatus)
+    (amountCents : Int) :
+    (article55Paragraph2.expected conduct serious amountCents).additionalConsequence =
+        .negated ↔
+      conduct = .negated ∨ serious = .negated := by
+  cases conduct <;> cases serious <;> simp [article55Paragraph2, FactStatus.and]
+
+theorem article55Paragraph2_additional_undetermined_iff
+    (conduct serious : FactStatus)
+    (amountCents : Int) :
+    (article55Paragraph2.expected conduct serious amountCents).additionalConsequence =
+        .undetermined ↔
+      (conduct = .established ∧ serious = .undetermined) ∨
+        (conduct = .undetermined ∧ serious = .established) ∨
+        (conduct = .undetermined ∧ serious = .undetermined) := by
   cases conduct <;> cases serious <;> simp [article55Paragraph2, FactStatus.and]
 
 @[legal_model] def article56 :
@@ -434,6 +502,52 @@ theorem article56_additional_iff
         conduct2 = .established ∨
         conduct3 = .established) ∧ serious = .established := by
   cases conduct1 <;> cases conduct2 <;> cases conduct3 <;> cases serious <;> simp [article56, FactStatus.or, FactStatus.and]
+
+theorem article56_additional_negated_iff
+    (conduct1 conduct2 conduct3 serious : FactStatus)
+    (amountCents : Int) :
+    (article56.expected conduct1 conduct2 conduct3 serious amountCents).additionalConsequence =
+        .negated ↔
+      (conduct1 = .negated ∧ conduct2 = .negated ∧
+        conduct3 = .negated) ∨ serious = .negated := by
+  cases conduct1 <;> cases conduct2 <;> cases conduct3 <;> cases serious <;>
+    simp [article56, FactStatus.or, FactStatus.and]
+
+theorem article56_additional_undetermined_iff
+    (conduct1 conduct2 conduct3 serious : FactStatus)
+    (amountCents : Int) :
+    (article56.expected conduct1 conduct2 conduct3 serious amountCents).additionalConsequence =
+        .undetermined ↔
+      (serious = .undetermined ∧
+        (conduct1 = .established ∨ conduct2 = .established ∨
+          conduct3 = .established)) ∨
+        (serious = .established ∧
+          conduct1 ≠ .established ∧ conduct2 ≠ .established ∧
+            conduct3 ≠ .established ∧
+          (conduct1 = .undetermined ∨ conduct2 = .undetermined ∨
+            conduct3 = .undetermined)) ∨
+        (serious = .undetermined ∧
+          conduct1 ≠ .established ∧ conduct2 ≠ .established ∧
+            conduct3 ≠ .established ∧
+          (conduct1 = .undetermined ∨ conduct2 = .undetermined ∨
+            conduct3 = .undetermined)) := by
+  cases conduct1 <;> cases conduct2 <;> cases conduct3 <;> cases serious <;>
+    simp [article56, FactStatus.or, FactStatus.and]
+
+theorem article56_each_conduct_serious_undetermined :
+    article56.expected .negated .established .negated .undetermined 100 =
+        ⟨some ⟨100, 200⟩, .undetermined⟩ ∧
+      article56.expected .negated .negated .established .undetermined 100 =
+        ⟨some ⟨100, 200⟩, .undetermined⟩ ∧
+      article56.expected .established .negated .negated .undetermined 100 =
+        ⟨some ⟨100, 200⟩, .undetermined⟩ ∧
+      article56.expected .negated .established .negated .undetermined (-1) =
+        ⟨none, .undetermined⟩ ∧
+      article56.expected .negated .negated .established .established (-1) =
+        ⟨none, .established⟩ ∧
+      article56.expected .negated .established .negated .negated 100 =
+        ⟨some ⟨100, 200⟩, .negated⟩ := by
+  decide
 
 @[legal_model] def article57Paragraph1 :
     LegalModel (FactStatus → FactStatus → Int → Option FineRange) :=
@@ -542,6 +656,24 @@ theorem article58_additional_iff
       conduct = .established ∧ serious = .established := by
   cases conduct <;> cases serious <;> simp [article58, FactStatus.and]
 
+theorem article58_additional_negated_iff
+    (conduct serious : FactStatus)
+    (amountCents : Int) :
+    (article58.expected conduct serious amountCents).additionalConsequence =
+        .negated ↔
+      conduct = .negated ∨ serious = .negated := by
+  cases conduct <;> cases serious <;> simp [article58, FactStatus.and]
+
+theorem article58_additional_undetermined_iff
+    (conduct serious : FactStatus)
+    (amountCents : Int) :
+    (article58.expected conduct serious amountCents).additionalConsequence =
+        .undetermined ↔
+      (conduct = .established ∧ serious = .undetermined) ∨
+        (conduct = .undetermined ∧ serious = .established) ∨
+        (conduct = .undetermined ∧ serious = .undetermined) := by
+  cases conduct <;> cases serious <;> simp [article58, FactStatus.and]
+
 @[legal_model] def article59 :
     LegalModel (FactStatus → FactStatus → Int → FineAdditionalResult) :=
   ⟨{ source := .inEdition ⟨"cn_04_018", "2017-07-01"⟩ 59 "1"
@@ -594,6 +726,22 @@ theorem article59_additional_iff
     (article59.expected conduct serious amountCents).additionalConsequence =
         .established ↔
       conduct = .established ∧ serious = .established := by
+  cases conduct <;> cases serious <;> simp [article59, FactStatus.and]
+
+theorem article59_additional_negated_iff
+    (conduct serious : FactStatus) (amountCents : Int) :
+    (article59.expected conduct serious amountCents).additionalConsequence =
+        .negated ↔
+      conduct = .negated ∨ serious = .negated := by
+  cases conduct <;> cases serious <;> simp [article59, FactStatus.and]
+
+theorem article59_additional_undetermined_iff
+    (conduct serious : FactStatus) (amountCents : Int) :
+    (article59.expected conduct serious amountCents).additionalConsequence =
+        .undetermined ↔
+      (conduct = .established ∧ serious = .undetermined) ∨
+        (conduct = .undetermined ∧ serious = .established) ∨
+        (conduct = .undetermined ∧ serious = .undetermined) := by
   cases conduct <;> cases serious <;> simp [article59, FactStatus.and]
 
 @[legal_model] def article60Investor :
@@ -688,6 +836,22 @@ theorem article60Unit_additional_iff
       unit = .established ∧ still = .established := by
   cases unit <;> cases still <;> simp [article60Unit, FactStatus.and]
 
+theorem article60Unit_additional_negated_iff
+    (unit still : FactStatus) :
+    (article60Unit.expected unit still).additionalConsequence =
+        .negated ↔
+      unit = .negated ∨ still = .negated := by
+  cases unit <;> cases still <;> simp [article60Unit, FactStatus.and]
+
+theorem article60Unit_additional_undetermined_iff
+    (unit still : FactStatus) :
+    (article60Unit.expected unit still).additionalConsequence =
+        .undetermined ↔
+      (unit = .established ∧ still = .undetermined) ∨
+        (unit = .undetermined ∧ still = .established) ∨
+        (unit = .undetermined ∧ still = .undetermined) := by
+  cases unit <;> cases still <;> simp [article60Unit, FactStatus.and]
+
 @[legal_model] def article61 :
     LegalModel (FactStatus → Option FineRange) :=
   ⟨{ source := .inEdition ⟨"cn_04_018", "2017-07-01"⟩ 61 "1"
@@ -779,6 +943,20 @@ theorem article62_negated_iff
     cases conduct4 <;> cases conduct5 <;> cases conduct6 <;>
     decide
 
+theorem article62_undetermined_iff
+    (conduct1 conduct2 conduct3 conduct4 conduct5 conduct6 : FactStatus) :
+    article62.expected conduct1 conduct2 conduct3 conduct4 conduct5 conduct6 =
+        .undetermined ↔
+      conduct1 ≠ .established ∧ conduct2 ≠ .established ∧
+        conduct3 ≠ .established ∧ conduct4 ≠ .established ∧
+        conduct5 ≠ .established ∧ conduct6 ≠ .established ∧
+        (conduct1 = .undetermined ∨ conduct2 = .undetermined ∨
+          conduct3 = .undetermined ∨ conduct4 = .undetermined ∨
+          conduct5 = .undetermined ∨ conduct6 = .undetermined) := by
+  cases conduct1 <;> cases conduct2 <;> cases conduct3 <;>
+    cases conduct4 <;> cases conduct5 <;> cases conduct6 <;>
+    decide
+
 @[legal_model] def article63 :
     LegalModel (FactStatus → FactStatus → FactStatus → Article63Result) :=
   ⟨{ source := .inEdition ⟨"cn_04_018", "2017-07-01"⟩ 63 "1"
@@ -824,6 +1002,42 @@ theorem article63_compensation_iff
     (article63.expected conduct serious loss).compensation =
         .established ↔
       conduct = .established ∧ loss = .established := by
+  cases conduct <;> cases serious <;> cases loss <;>
+    simp [article63, FactStatus.and]
+
+theorem article63_serious_negated_iff
+    (conduct serious loss : FactStatus) :
+    (article63.expected conduct serious loss).seriousConsequence =
+        .negated ↔
+      conduct = .negated ∨ serious = .negated := by
+  cases conduct <;> cases serious <;> cases loss <;>
+    simp [article63, FactStatus.and]
+
+theorem article63_serious_undetermined_iff
+    (conduct serious loss : FactStatus) :
+    (article63.expected conduct serious loss).seriousConsequence =
+        .undetermined ↔
+      (conduct = .established ∧ serious = .undetermined) ∨
+        (conduct = .undetermined ∧ serious = .established) ∨
+        (conduct = .undetermined ∧ serious = .undetermined) := by
+  cases conduct <;> cases serious <;> cases loss <;>
+    simp [article63, FactStatus.and]
+
+theorem article63_compensation_negated_iff
+    (conduct serious loss : FactStatus) :
+    (article63.expected conduct serious loss).compensation =
+        .negated ↔
+      conduct = .negated ∨ loss = .negated := by
+  cases conduct <;> cases serious <;> cases loss <;>
+    simp [article63, FactStatus.and]
+
+theorem article63_compensation_undetermined_iff
+    (conduct serious loss : FactStatus) :
+    (article63.expected conduct serious loss).compensation =
+        .undetermined ↔
+      (conduct = .established ∧ loss = .undetermined) ∨
+        (conduct = .undetermined ∧ loss = .established) ∨
+        (conduct = .undetermined ∧ loss = .undetermined) := by
   cases conduct <;> cases serious <;> cases loss <;>
     simp [article63, FactStatus.and]
 
