@@ -147,6 +147,29 @@ theorem article115_range_properties (valueCents : Nat)
   dsimp only
   omega
 
+/-- 第115条全称规格：未取得许可证确立且生产或者销售任一确立时，对任意货值金额罚款恒为基数（不足十万元按十万元计算）十五倍至三十倍，上限倍数与下限同锁。 -/
+theorem article115_fine_full (unlicensed producing selling : FactStatus)
+    (amountCents : Nat) :
+    unlicensed = .established →
+      (producing = .established ∨ selling = .established) →
+      article115.expected unlicensed producing selling (some amountCents) =
+        some ⟨15 * max amountCents 10000000,
+          30 * max amountCents 10000000⟩ := by
+  intro hunlicensed hconduct
+  cases unlicensed <;> cases producing <;> cases selling <;>
+    first | rfl | (exfalso; contradiction)
+
+/-- 第115条无结果全称规格：触发未确立（未取得许可证未确立，或者生产与销售均未确立的任意组合）或者货值金额无法核定时，对任意其余入参区间恒无结果。 -/
+theorem article115_fine_none (unlicensed producing selling : FactStatus)
+    (valueCents : Option Nat) :
+    (¬ (unlicensed = .established ∧
+        (producing = .established ∨ selling = .established)) ∨
+      valueCents = none) →
+    article115.expected unlicensed producing selling valueCents = none := by
+  intro h
+  cases unlicensed <;> cases producing <;> cases selling <;>
+    cases valueCents <;> first | rfl | (exfalso; simp at h)
+
 /-! ## 第116条：生产、销售假药 -/
 
 @[legal_model] def article116 :
@@ -207,6 +230,49 @@ theorem article116_gates (valueCents : Nat) :
       (article116.expected .undetermined .negated .established
         (some valueCents)).fine = none := by
   exact ⟨rfl, rfl⟩
+
+/-- 第116条全称规格：生产或者销售假药任一确立时，对任意情节严重状态与任意货值金额，主罚款恒为基数十五倍至三十倍。 -/
+theorem article116_fine_full (producing selling serious : FactStatus)
+    (amountCents : Nat) :
+    (producing = .established ∨ selling = .established) →
+      (article116.expected producing selling serious
+          (some amountCents)).fine =
+        some ⟨15 * max amountCents 10000000,
+          30 * max amountCents 10000000⟩ := by
+  intro hconduct
+  cases producing <;> cases selling <;> cases serious <;>
+    first | rfl | (exfalso; simp at hconduct)
+
+/-- 第116条无结果全称规格：生产与销售均未确立或者货值金额无法核定时，对任意情节严重状态主罚款恒无结果。 -/
+theorem article116_fine_none (producing selling serious : FactStatus)
+    (valueCents : Option Nat) :
+    (¬ (producing = .established ∨ selling = .established) ∨
+      valueCents = none) →
+    (article116.expected producing selling serious valueCents).fine =
+      none := by
+  intro h
+  cases producing <;> cases selling <;> cases serious <;>
+    cases valueCents <;> first | rfl | (exfalso; simp at h)
+
+/-- 第116条情节严重后果三态全称刻画：对任意行为、情节严重状态与任意货值金额，后果确立、被否定、未定分别与法定条件充要对应。 -/
+theorem article116_serious_consequence_spec
+    (producing selling serious : FactStatus) (valueCents : Option Nat) :
+    ((article116.expected producing selling serious
+        valueCents).seriousConsequence = .established ↔
+      (producing = .established ∨ selling = .established) ∧
+        serious = .established) ∧
+    ((article116.expected producing selling serious
+        valueCents).seriousConsequence = .negated ↔
+      (producing = .negated ∧ selling = .negated) ∨
+        serious = .negated) ∧
+    ((article116.expected producing selling serious
+        valueCents).seriousConsequence = .undetermined ↔
+      ¬ ((producing = .established ∨ selling = .established) ∧
+          serious = .established) ∧
+        ¬ ((producing = .negated ∧ selling = .negated) ∨
+          serious = .negated)) := by
+  cases producing <;> cases selling <;> cases serious <;>
+    simp [article116, FactStatus.or, FactStatus.and]
 
 /-! ## 第118条：责任人员所获收入罚款与拘留资格 -/
 
@@ -278,6 +344,53 @@ theorem article118_floor_is_least_thirty_percent (incomeCents : Nat)
   cases h
   dsimp only
   omega
+
+/-- 第118条全称规格：假药分支确立，或者劣药与情节严重均确立时，对任意所获收入责任人员罚款恒为百分之三十至三倍。 -/
+theorem article118_fine_full (fake substandard serious : FactStatus)
+    (incomeCents : Nat) :
+    (fake = .established ∨
+        (substandard = .established ∧ serious = .established)) →
+      (article118.expected fake substandard serious
+          (some incomeCents)).fine =
+        some ⟨(3 * incomeCents + 9) / 10, 3 * incomeCents⟩ := by
+  intro htrigger
+  cases fake <;> cases substandard <;> cases serious <;>
+    first | rfl | (exfalso; simp at htrigger)
+
+/-- 第118条无结果全称规格：触发未确立的任意组合或者所获收入无法核定时，责任人员罚款恒无结果。 -/
+theorem article118_fine_none (fake substandard serious : FactStatus)
+    (incomeCents : Option Nat) :
+    (¬ (fake = .established ∨
+        (substandard = .established ∧ serious = .established)) ∨
+      incomeCents = none) →
+    (article118.expected fake substandard serious incomeCents).fine =
+      none := by
+  intro h
+  cases fake <;> cases substandard <;> cases serious <;>
+    cases incomeCents <;> first | rfl | (exfalso; simp at h)
+
+/-- 第118条拘留资格三态全称刻画：对任意入参，资格确立、被否定、未定分别与假药分支及劣药加情节严重分支的法定条件充要对应。 -/
+theorem article118_detention_spec (fake substandard serious : FactStatus)
+    (incomeCents : Option Nat) :
+    ((article118.expected fake substandard serious
+        incomeCents).detentionEligibility = .established ↔
+      fake = .established ∨
+        (substandard = .established ∧ serious = .established)) ∧
+    ((article118.expected fake substandard serious
+        incomeCents).detentionEligibility = .negated ↔
+      fake = .negated ∧
+        (substandard = .negated ∨ serious = .negated)) ∧
+    ((article118.expected fake substandard serious
+        incomeCents).detentionEligibility = .undetermined ↔
+      ¬ (fake = .established ∨
+          (substandard = .established ∧ serious = .established)) ∧
+        ¬ (fake = .negated ∧
+          (substandard = .negated ∨ serious = .negated))) := by
+  have hdetention : (article118.expected fake substandard serious
+        incomeCents).detentionEligibility =
+      fake.or (substandard.and serious) := rfl
+  rw [hdetention]
+  cases fake <;> cases substandard <;> cases serious <;> decide
 
 /-! ## 第120条：知道或者应当知道而提供便利条件 -/
 
@@ -352,6 +465,63 @@ theorem article120_serious_floor_is_normal_ceiling (incomeCents : Nat)
   cases hs
   dsimp only
   omega
+
+/-- 第120条普通档全称规格：知道或者应当知道任一确立、提供便利确立且情节严重被否定时，对任意违法收入罚款恒为基数（不足五万元按五万元计算）一倍至五倍。 -/
+theorem article120_normal_tier_full
+    (knowing shouldKnow facilitating serious : FactStatus)
+    (incomeCents : Nat) :
+    (knowing = .established ∨ shouldKnow = .established) →
+      facilitating = .established →
+      serious = .negated →
+      article120.expected knowing shouldKnow facilitating serious
+          (some incomeCents) =
+        some ⟨max incomeCents 5000000, 5 * max incomeCents 5000000⟩ := by
+  intro hknowledge hfacilitating hserious
+  cases knowing <;> cases shouldKnow <;> cases facilitating <;>
+    cases serious <;> first | rfl | (exfalso; contradiction)
+
+/-- 第120条严重档全称规格：知道或者应当知道任一确立、提供便利与情节严重均确立时，对任意违法收入罚款恒为基数五倍至十五倍，严重档上限倍数全区间锁定，不只下限衔接。 -/
+theorem article120_serious_tier_full
+    (knowing shouldKnow facilitating serious : FactStatus)
+    (incomeCents : Nat) :
+    (knowing = .established ∨ shouldKnow = .established) →
+      facilitating = .established →
+      serious = .established →
+      article120.expected knowing shouldKnow facilitating serious
+          (some incomeCents) =
+        some ⟨5 * max incomeCents 5000000,
+          15 * max incomeCents 5000000⟩ := by
+  intro hknowledge hfacilitating hserious
+  cases knowing <;> cases shouldKnow <;> cases facilitating <;>
+    cases serious <;> first | rfl | (exfalso; contradiction)
+
+/-- 第120条无结果全称规格：触发未确立、情节严重未定或者违法收入无法核定的任意组合下，区间恒无结果，不以普通档冒充。 -/
+theorem article120_fine_none
+    (knowing shouldKnow facilitating serious : FactStatus)
+    (incomeCents : Option Nat) :
+    (¬ ((knowing = .established ∨ shouldKnow = .established) ∧
+        facilitating = .established) ∨
+      serious = .undetermined ∨ incomeCents = none) →
+    article120.expected knowing shouldKnow facilitating serious
+        incomeCents = none := by
+  intro h
+  cases knowing <;> cases shouldKnow <;> cases facilitating <;>
+    cases serious <;> cases incomeCents <;>
+    first | rfl | (exfalso; simp at h)
+
+/-- 审查异值固定对照：违法收入六万元（6000000分）时，知道或者应当知道任一单独确立的严重档均为三十万元至九十万元（30000000至90000000分），拒绝严重档上限改十四倍的八十四万元变体；普通档为六万元至三十万元，情节严重未定或者收入无法核定时无区间。 -/
+theorem article120_sixty_thousand_yuan_fixed :
+    article120.expected .established .negated .established .established
+        (some 6000000) = some ⟨30000000, 90000000⟩ ∧
+      article120.expected .negated .established .established .established
+          (some 6000000) = some ⟨30000000, 90000000⟩ ∧
+      article120.expected .established .negated .established .negated
+          (some 6000000) = some ⟨6000000, 30000000⟩ ∧
+      article120.expected .established .negated .established .undetermined
+          (some 6000000) = none ∧
+      article120.expected .established .negated .established .established
+          none = none := by
+  exact ⟨rfl, rfl, rfl, rfl, rfl⟩
 
 /-! ## 第122条：许可证或者批准证明文件违法 -/
 
@@ -444,6 +614,123 @@ theorem article122_serious_floor_is_normal_ceiling (gainsCents : Nat)
   dsimp only
   omega
 
+/-- 第122条普通档全称规格：伪造、变造、出租、出借、非法买卖任一确立且情节严重被否定时，对任意违法所得主罚款恒为基数（不足十万元按十万元计算）一倍至五倍。 -/
+theorem article122_normal_tier_full
+    (forging altering renting lending trading serious : FactStatus)
+    (gainsCents : Nat) :
+    (forging = .established ∨ altering = .established ∨
+        renting = .established ∨ lending = .established ∨
+        trading = .established) →
+      serious = .negated →
+      (article122.expected forging altering renting lending trading serious
+          (some gainsCents)).fine =
+        some ⟨max gainsCents 10000000, 5 * max gainsCents 10000000⟩ := by
+  intro hconduct hserious
+  cases forging <;> cases altering <;> cases renting <;> cases lending <;>
+    cases trading <;> cases serious <;>
+    first | rfl | (exfalso; contradiction)
+
+/-- 第122条严重档全称规格：五类行为任一确立且情节严重确立时，对任意违法所得主罚款恒为基数五倍至十五倍，严重档上限倍数全区间锁定。 -/
+theorem article122_serious_tier_full
+    (forging altering renting lending trading serious : FactStatus)
+    (gainsCents : Nat) :
+    (forging = .established ∨ altering = .established ∨
+        renting = .established ∨ lending = .established ∨
+        trading = .established) →
+      serious = .established →
+      (article122.expected forging altering renting lending trading serious
+          (some gainsCents)).fine =
+        some ⟨5 * max gainsCents 10000000,
+          15 * max gainsCents 10000000⟩ := by
+  intro hconduct hserious
+  cases forging <;> cases altering <;> cases renting <;> cases lending <;>
+    cases trading <;> cases serious <;>
+    first | rfl | (exfalso; contradiction)
+
+/-- 第122条责任人员罚款全称规格：五类行为任一确立且情节严重确立时，对任意违法所得（含无法核定）责任人员罚款恒为二万元至二十万元，条件独立于所得金额。 -/
+theorem article122_personnel_fine_of_serious
+    (forging altering renting lending trading serious : FactStatus)
+    (gainsCents : Option Nat) :
+    (forging = .established ∨ altering = .established ∨
+        renting = .established ∨ lending = .established ∨
+        trading = .established) →
+      serious = .established →
+      (article122.expected forging altering renting lending trading serious
+          gainsCents).personnelFine = some ⟨2000000, 20000000⟩ := by
+  intro hconduct hserious
+  cases forging <;> cases altering <;> cases renting <;> cases lending <;>
+    cases trading <;> cases serious <;>
+    first | rfl | (exfalso; contradiction)
+
+/-- 第122条责任人员罚款无结果全称规格：五类行为均未确立或者情节严重未确立的任意组合下，对任意违法所得责任人员罚款恒无结果。 -/
+theorem article122_personnel_fine_none_of_not_serious
+    (forging altering renting lending trading serious : FactStatus)
+    (gainsCents : Option Nat) :
+    ¬ ((forging = .established ∨ altering = .established ∨
+          renting = .established ∨ lending = .established ∨
+          trading = .established) ∧
+        serious = .established) →
+    (article122.expected forging altering renting lending trading serious
+        gainsCents).personnelFine = none := by
+  intro h
+  cases forging <;> cases altering <;> cases renting <;> cases lending <;>
+    cases trading <;> cases serious <;>
+    first | rfl | (exfalso; simp at h)
+
+/-- 第122条主罚款无结果全称规格：五类行为均未确立、情节严重未定或者违法所得无法核定的任意组合下，主罚款恒无结果。 -/
+theorem article122_fine_none
+    (forging altering renting lending trading serious : FactStatus)
+    (gainsCents : Option Nat) :
+    (¬ (forging = .established ∨ altering = .established ∨
+          renting = .established ∨ lending = .established ∨
+          trading = .established) ∨
+      serious = .undetermined ∨ gainsCents = none) →
+    (article122.expected forging altering renting lending trading serious
+        gainsCents).fine = none := by
+  intro h
+  cases forging <;> cases altering <;> cases renting <;> cases lending <;>
+    cases trading <;> cases serious <;> cases gainsCents <;>
+    first | rfl | (exfalso; simp at h)
+
+/-- 第122条逐行为固定对照：伪造、变造、出租、出借、非法买卖各自单独确立、情节严重确立、违法所得二十万元时，主罚款均为一百万元至三百万元且责任人员罚款均为二万元至二十万元；仅出借确立而违法所得无法核定时主罚款无结果但责任人员罚款仍成立。 -/
+theorem article122_each_conduct_serious_fixed :
+    (article122.expected .established .negated .negated .negated .negated
+        .established (some 20000000)).fine =
+        some ⟨100000000, 300000000⟩ ∧
+      (article122.expected .established .negated .negated .negated .negated
+          .established (some 20000000)).personnelFine =
+        some ⟨2000000, 20000000⟩ ∧
+      (article122.expected .negated .established .negated .negated .negated
+          .established (some 20000000)).fine =
+        some ⟨100000000, 300000000⟩ ∧
+      (article122.expected .negated .established .negated .negated .negated
+          .established (some 20000000)).personnelFine =
+        some ⟨2000000, 20000000⟩ ∧
+      (article122.expected .negated .negated .established .negated .negated
+          .established (some 20000000)).fine =
+        some ⟨100000000, 300000000⟩ ∧
+      (article122.expected .negated .negated .established .negated .negated
+          .established (some 20000000)).personnelFine =
+        some ⟨2000000, 20000000⟩ ∧
+      (article122.expected .negated .negated .negated .established .negated
+          .established (some 20000000)).fine =
+        some ⟨100000000, 300000000⟩ ∧
+      (article122.expected .negated .negated .negated .established .negated
+          .established (some 20000000)).personnelFine =
+        some ⟨2000000, 20000000⟩ ∧
+      (article122.expected .negated .negated .negated .negated .established
+          .established (some 20000000)).fine =
+        some ⟨100000000, 300000000⟩ ∧
+      (article122.expected .negated .negated .negated .negated .established
+          .established (some 20000000)).personnelFine =
+        some ⟨2000000, 20000000⟩ ∧
+      (article122.expected .negated .negated .negated .established .negated
+          .established none).fine = none ∧
+      (article122.expected .negated .negated .negated .established .negated
+          .established none).personnelFine =
+        some ⟨2000000, 20000000⟩ := by
+  exact ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+
 /-! ## 第123条：骗取许可 -/
 
 @[legal_model] def article123 :
@@ -505,6 +792,26 @@ theorem article123_main_ceiling_tenfold_floor (range : FineRange)
   cases h
   exact ⟨rfl, by decide⟩
 
+/-- 第123条全称规格：对任意两类骗取手段与情节严重状态，主罚款与责任人员罚款的区间及无结果分支均按法定条件充要刻画，任一手段单独确立均触发。 -/
+theorem article123_full_spec
+    (falseMaterials otherMeans serious : FactStatus) :
+    ((article123.expected falseMaterials otherMeans serious).fine =
+        some ⟨50000000, 500000000⟩ ↔
+      falseMaterials = .established ∨ otherMeans = .established) ∧
+    ((article123.expected falseMaterials otherMeans serious).fine =
+        none ↔
+      ¬ (falseMaterials = .established ∨
+        otherMeans = .established)) ∧
+    ((article123.expected falseMaterials otherMeans serious).personnelFine =
+        some ⟨2000000, 20000000⟩ ↔
+      (falseMaterials = .established ∨ otherMeans = .established) ∧
+        serious = .established) ∧
+    ((article123.expected falseMaterials otherMeans serious).personnelFine =
+        none ↔
+      ¬ ((falseMaterials = .established ∨ otherMeans = .established) ∧
+        serious = .established)) := by
+  cases falseMaterials <;> cases otherMeans <;> cases serious <;> decide
+
 /-! ## 第124条第1款：列举行为主罚款（镜像情节严重句截断） -/
 
 @[legal_model] def article124Paragraph1 :
@@ -552,6 +859,15 @@ theorem article124Paragraph1_same_range_as_articles115_116
           (some valueCents)).fine := by
   exact ⟨rfl, rfl⟩
 
+/-- 第124条第1款无结果全称规格：列举行为未确立（被否定或者未定）或者货值金额无法核定时，对任意其余入参主罚款恒无结果；与已确立时任意货值金额的十五倍至三十倍公式合为完整规格。 -/
+theorem article124Paragraph1_none_without_conduct_or_value
+    (listedConduct : FactStatus) (valueCents : Option Nat) :
+    (listedConduct ≠ .established ∨ valueCents = none) →
+      article124Paragraph1.expected listedConduct valueCents = none := by
+  intro h
+  cases listedConduct <;> cases valueCents <;>
+    first | rfl | (exfalso; simp at h)
+
 /-! ## 第124条第3款：少量进口情节较轻减轻或者免予处罚 -/
 
 @[legal_model] def article124Paragraph3 :
@@ -581,3 +897,22 @@ theorem article124Paragraph3_undetermined_propagates :
       article124Paragraph3.expected .undetermined .established =
         .undetermined := by
   exact ⟨rfl, rfl⟩
+
+/-- 第124条第3款三态全称刻画：对任意两项入参，减轻或者免予处罚资格确立、被否定、未定分别与两项合取的法定条件充要对应。 -/
+theorem article124Paragraph3_full_spec
+    (unapprovedSmallImport minorCircumstances : FactStatus) :
+    (article124Paragraph3.expected unapprovedSmallImport
+        minorCircumstances = .established ↔
+      unapprovedSmallImport = .established ∧
+        minorCircumstances = .established) ∧
+    (article124Paragraph3.expected unapprovedSmallImport
+        minorCircumstances = .negated ↔
+      unapprovedSmallImport = .negated ∨
+        minorCircumstances = .negated) ∧
+    (article124Paragraph3.expected unapprovedSmallImport
+        minorCircumstances = .undetermined ↔
+      ¬ (unapprovedSmallImport = .established ∧
+          minorCircumstances = .established) ∧
+        ¬ (unapprovedSmallImport = .negated ∨
+          minorCircumstances = .negated)) := by
+  cases unapprovedSmallImport <;> cases minorCircumstances <;> decide
