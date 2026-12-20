@@ -225,6 +225,51 @@ theorem article96_tier_relation :
       (5000000 : Nat) = 10 * 500000 ∧ (2000000 : Nat) = 10 * 200000 := by
   decide
 
+
+theorem article96_person_characterization
+    (conduct1 conduct2 conduct3 conduct4 serious : FactStatus) (range : FineRange) :
+    (article96.expected conduct1 conduct2 conduct3 conduct4 serious).personFine =
+        some range ↔
+      (conduct1 = .established ∨
+        conduct2 = .established ∨
+        conduct3 = .established ∨
+        conduct4 = .established) ∧
+        range = ⟨200000, 2000000⟩ := by
+  cases conduct1 <;> cases conduct2 <;> cases conduct3 <;> cases conduct4 <;> cases serious <;>
+    simp [article96, FactStatus.or, FactStatus.and, eq_comm]
+
+theorem article96_serious_consequence_characterization
+    (conduct1 conduct2 conduct3 conduct4 serious : FactStatus) :
+    ((article96.expected conduct1 conduct2 conduct3 conduct4 serious).seriousConsequence =
+        .established ↔
+      (conduct1 = .established ∨ conduct2 = .established ∨
+        conduct3 = .established ∨ conduct4 = .established) ∧
+        serious = .established) ∧
+    ((article96.expected conduct1 conduct2 conduct3 conduct4 serious).seriousConsequence =
+        .negated ↔
+      (conduct1 = .negated ∧ conduct2 = .negated ∧
+        conduct3 = .negated ∧ conduct4 = .negated) ∨
+        serious = .negated) ∧
+    ((article96.expected conduct1 conduct2 conduct3 conduct4 serious).seriousConsequence =
+        .undetermined ↔
+      ((¬(conduct1 = .established ∨ conduct2 = .established ∨
+          conduct3 = .established ∨ conduct4 = .established) ∧
+        ¬(conduct1 = .negated ∧ conduct2 = .negated ∧
+          conduct3 = .negated ∧ conduct4 = .negated)) ∧
+        serious ≠ .negated) ∨
+      ((conduct1 = .established ∨ conduct2 = .established ∨
+          conduct3 = .established ∨ conduct4 = .established) ∧
+        serious = .undetermined)) := by
+  cases conduct1 <;> cases conduct2 <;> cases conduct3 <;> cases conduct4 <;> cases serious <;>
+    decide
+
+theorem article96_fourth_conduct_full_result :
+    article96.expected .negated .negated .negated .established .established =
+        ⟨some ⟨500000, 5000000⟩, some ⟨200000, 2000000⟩, .established⟩ ∧
+      article96.expected .negated .negated .negated .established .undetermined =
+        ⟨some ⟨500000, 5000000⟩, some ⟨200000, 2000000⟩, .undetermined⟩ := by
+  exact ⟨rfl, rfl⟩
+
 /-! ## 第97条：旅行社所列行为与违法所得五万元门槛 -/
 
 @[legal_model] def article97 :
@@ -289,6 +334,19 @@ theorem article97_person_independent_of_gains
       (article97.expected .undetermined serious illegalGainsCents).personFine =
         none := by
   cases serious <;> exact ⟨rfl, rfl, rfl⟩
+
+
+theorem article97_serious_consequence_characterization
+    (conduct serious : FactStatus) (illegalGainsCents : Int) :
+    ((article97.expected conduct serious illegalGainsCents).seriousConsequence = .established ↔
+      conduct = .established ∧ serious = .established) ∧
+    ((article97.expected conduct serious illegalGainsCents).seriousConsequence = .negated ↔
+      conduct = .negated ∨ serious = .negated) ∧
+    ((article97.expected conduct serious illegalGainsCents).seriousConsequence = .undetermined ↔
+      (conduct = .undetermined ∧ serious ≠ .negated) ∨
+      (conduct = .established ∧ serious = .undetermined)) := by
+  cases conduct <;> cases serious <;>
+    simp [article97, FactStatus.and]
 
 /-! ## 第98条：违反第三十五条与违法所得三十万元门槛 -/
 
@@ -355,6 +413,19 @@ theorem article98_person_independent_of_gains
         none := by
   cases serious <;> exact ⟨rfl, rfl, rfl⟩
 
+
+theorem article98_serious_consequence_characterization
+    (conduct serious : FactStatus) (illegalGainsCents : Int) :
+    ((article98.expected conduct serious illegalGainsCents).seriousConsequence = .established ↔
+      conduct = .established ∧ serious = .established) ∧
+    ((article98.expected conduct serious illegalGainsCents).seriousConsequence = .negated ↔
+      conduct = .negated ∨ serious = .negated) ∧
+    ((article98.expected conduct serious illegalGainsCents).seriousConsequence = .undetermined ↔
+      (conduct = .undetermined ∧ serious ≠ .negated) ∨
+      (conduct = .established ∧ serious = .undetermined)) := by
+  cases conduct <;> cases serious <;>
+    simp [article98, FactStatus.and]
+
 /-! ## 第99条：未履行报告义务 -/
 
 @[legal_model] def article99 :
@@ -408,6 +479,28 @@ theorem article99_tier_relation :
         some ⟨200000, 2000000⟩ ∧
       (5000000 : Nat) = 10 * 500000 ∧ (2000000 : Nat) = 10 * 200000 := by
   decide
+
+
+theorem article99_person_characterization
+    (conduct1 serious : FactStatus) (range : FineRange) :
+    (article99.expected conduct1 serious).personFine =
+        some range ↔
+      conduct1 = .established ∧
+        range = ⟨200000, 2000000⟩ := by
+  cases conduct1 <;> cases serious <;>
+    simp [article99, FactStatus.and, eq_comm]
+
+theorem article99_serious_consequence_characterization
+    (conduct1 serious : FactStatus) :
+    ((article99.expected conduct1 serious).seriousConsequence = .established ↔
+      conduct1 = .established ∧ serious = .established) ∧
+    ((article99.expected conduct1 serious).seriousConsequence = .negated ↔
+      conduct1 = .negated ∨ serious = .negated) ∧
+    ((article99.expected conduct1 serious).seriousConsequence = .undetermined ↔
+      (conduct1 = .undetermined ∧ serious ≠ .negated) ∨
+      (conduct1 = .established ∧ serious = .undetermined)) := by
+  cases conduct1 <;> cases serious <;>
+    decide
 
 /-! ## 第100条：旅行社所列行为与滞留等严重后果 -/
 
@@ -463,6 +556,28 @@ theorem article100_tier_relation :
       (30000000 : Nat) = 10 * 3000000 ∧ (2000000 : Nat) = 10 * 200000 := by
   decide
 
+
+theorem article100_person_characterization
+    (conduct1 seriousConsequence : FactStatus) (range : FineRange) :
+    (article100.expected conduct1 seriousConsequence).personFine =
+        some range ↔
+      conduct1 = .established ∧
+        range = ⟨200000, 2000000⟩ := by
+  cases conduct1 <;> cases seriousConsequence <;>
+    simp [article100, FactStatus.and, eq_comm]
+
+theorem article100_serious_consequence_characterization
+    (conduct1 seriousConsequence : FactStatus) :
+    ((article100.expected conduct1 seriousConsequence).seriousConsequence = .established ↔
+      conduct1 = .established ∧ seriousConsequence = .established) ∧
+    ((article100.expected conduct1 seriousConsequence).seriousConsequence = .negated ↔
+      conduct1 = .negated ∨ seriousConsequence = .negated) ∧
+    ((article100.expected conduct1 seriousConsequence).seriousConsequence = .undetermined ↔
+      (conduct1 = .undetermined ∧ seriousConsequence ≠ .negated) ∨
+      (conduct1 = .established ∧ seriousConsequence = .undetermined)) := by
+  cases conduct1 <;> cases seriousConsequence <;>
+    decide
+
 /-! ## 第101条：安排参观参与违法违规项目活动 -/
 
 @[legal_model] def article101 :
@@ -516,6 +631,28 @@ theorem article101_tier_relation :
         some ⟨200000, 2000000⟩ ∧
       (20000000 : Nat) = 10 * 2000000 ∧ (2000000 : Nat) = 10 * 200000 := by
   decide
+
+
+theorem article101_person_characterization
+    (conduct1 serious : FactStatus) (range : FineRange) :
+    (article101.expected conduct1 serious).personFine =
+        some range ↔
+      conduct1 = .established ∧
+        range = ⟨200000, 2000000⟩ := by
+  cases conduct1 <;> cases serious <;>
+    simp [article101, FactStatus.and, eq_comm]
+
+theorem article101_serious_consequence_characterization
+    (conduct1 serious : FactStatus) :
+    ((article101.expected conduct1 serious).seriousConsequence = .established ↔
+      conduct1 = .established ∧ serious = .established) ∧
+    ((article101.expected conduct1 serious).seriousConsequence = .negated ↔
+      conduct1 = .negated ∨ serious = .negated) ∧
+    ((article101.expected conduct1 serious).seriousConsequence = .undetermined ↔
+      (conduct1 = .undetermined ∧ serious ≠ .negated) ∨
+      (conduct1 = .established ∧ serious = .undetermined)) := by
+  cases conduct1 <;> cases serious <;>
+    decide
 
 /-! ## 第102条第1款：无证导游领队活动 -/
 

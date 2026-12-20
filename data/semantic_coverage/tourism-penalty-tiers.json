@@ -49,6 +49,24 @@
   },
   {
     "law_id": "cn_05_045",
+    "article": "96",
+    "module": "CnLaw.Semantics.Economic.Tourism.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.Tourism.PenaltyTiers.article96_person_characterization"
+  },
+  {
+    "law_id": "cn_05_045",
+    "article": "96",
+    "module": "CnLaw.Semantics.Economic.Tourism.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.Tourism.PenaltyTiers.article96_serious_consequence_characterization"
+  },
+  {
+    "law_id": "cn_05_045",
+    "article": "96",
+    "module": "CnLaw.Semantics.Economic.Tourism.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.Tourism.PenaltyTiers.article96_fourth_conduct_full_result"
+  },
+  {
+    "law_id": "cn_05_045",
     "article": "97",
     "module": "CnLaw.Semantics.Economic.Tourism.PenaltyTiers",
     "theorem": "CnLaw.Semantics.Economic.Tourism.PenaltyTiers.article97_tiers_adjoin"
@@ -70,6 +88,12 @@
     "article": "97",
     "module": "CnLaw.Semantics.Economic.Tourism.PenaltyTiers",
     "theorem": "CnLaw.Semantics.Economic.Tourism.PenaltyTiers.article97_person_independent_of_gains"
+  },
+  {
+    "law_id": "cn_05_045",
+    "article": "97",
+    "module": "CnLaw.Semantics.Economic.Tourism.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.Tourism.PenaltyTiers.article97_serious_consequence_characterization"
   },
   {
     "law_id": "cn_05_045",
@@ -97,6 +121,12 @@
   },
   {
     "law_id": "cn_05_045",
+    "article": "98",
+    "module": "CnLaw.Semantics.Economic.Tourism.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.Tourism.PenaltyTiers.article98_serious_consequence_characterization"
+  },
+  {
+    "law_id": "cn_05_045",
     "article": "99",
     "module": "CnLaw.Semantics.Economic.Tourism.PenaltyTiers",
     "theorem": "CnLaw.Semantics.Economic.Tourism.PenaltyTiers.article99_each_conduct_independent"
@@ -118,6 +148,18 @@
     "article": "99",
     "module": "CnLaw.Semantics.Economic.Tourism.PenaltyTiers",
     "theorem": "CnLaw.Semantics.Economic.Tourism.PenaltyTiers.article99_tier_relation"
+  },
+  {
+    "law_id": "cn_05_045",
+    "article": "99",
+    "module": "CnLaw.Semantics.Economic.Tourism.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.Tourism.PenaltyTiers.article99_person_characterization"
+  },
+  {
+    "law_id": "cn_05_045",
+    "article": "99",
+    "module": "CnLaw.Semantics.Economic.Tourism.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.Tourism.PenaltyTiers.article99_serious_consequence_characterization"
   },
   {
     "law_id": "cn_05_045",
@@ -145,6 +187,18 @@
   },
   {
     "law_id": "cn_05_045",
+    "article": "100",
+    "module": "CnLaw.Semantics.Economic.Tourism.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.Tourism.PenaltyTiers.article100_person_characterization"
+  },
+  {
+    "law_id": "cn_05_045",
+    "article": "100",
+    "module": "CnLaw.Semantics.Economic.Tourism.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.Tourism.PenaltyTiers.article100_serious_consequence_characterization"
+  },
+  {
+    "law_id": "cn_05_045",
     "article": "101",
     "module": "CnLaw.Semantics.Economic.Tourism.PenaltyTiers",
     "theorem": "CnLaw.Semantics.Economic.Tourism.PenaltyTiers.article101_each_conduct_independent"
@@ -166,6 +220,18 @@
     "article": "101",
     "module": "CnLaw.Semantics.Economic.Tourism.PenaltyTiers",
     "theorem": "CnLaw.Semantics.Economic.Tourism.PenaltyTiers.article101_tier_relation"
+  },
+  {
+    "law_id": "cn_05_045",
+    "article": "101",
+    "module": "CnLaw.Semantics.Economic.Tourism.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.Tourism.PenaltyTiers.article101_person_characterization"
+  },
+  {
+    "law_id": "cn_05_045",
+    "article": "101",
+    "module": "CnLaw.Semantics.Economic.Tourism.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.Tourism.PenaltyTiers.article101_serious_consequence_characterization"
   },
   {
     "law_id": "cn_05_045",
