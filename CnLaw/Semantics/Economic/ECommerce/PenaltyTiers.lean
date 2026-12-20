@@ -357,8 +357,8 @@ theorem article79_negated_iff (privacy security : FactStatus) :
   ⟨{ source := ⟨⟨.registered "cn_05_052", "2019-01-01", 80, "1"⟩,
         "电子商务平台经营者有下列行为之一的，由有关主管部门责令限期改正；逾期不改正的，处二万元以上十万元以下的罚款；情节严重的，责令停业整顿，并处十万元以上五十万元以下的罚款："⟩
      methods := [.literal]
-     conclusion := "四类列举行为任一确立时，逾期不改正档罚款二万元以上十万元以下，情节严重档十万元以上五十万元以下并停业整顿触发成立。"
-     scopeNote := "只核第80条第1款罚款区间与停业整顿触发；责令限期改正与第2款另有规定依照其规定不在本结论内；未逾期且情节不严重时只有责令改正、罚款无结果；情节严重未定时罚款与停业整顿均不能确定，不以逾期档冒充。"
+     conclusion := "四类列举行为任一确立时，逾期不改正档罚款二万元以上十万元以下，情节严重档十万元以上五十万元以下并停业整顿触发成立；情节严重档按独立读法不以逾期不改正为前提，此为解释前提，待法学复核。"
+     scopeNote := "只核第80条第1款罚款区间与停业整顿触发；情节严重情形是否须先逾期不改正，条文未明示，本模型按独立读法处理（严重档不以逾期为前提），该解释前提待法学复核，不冒充条文已定；责令限期改正与第2款另有规定依照其规定不在本结论内；未逾期且情节不严重时只有责令改正、罚款无结果；情节严重未定时罚款与停业整顿均不能确定，不以逾期档冒充。"
      externalFacts := ["是否不履行本法第二十七条规定的核验、登记义务",
        "是否不按照本法第二十八条规定向市场监督管理部门、税务部门报送有关信息",
        "是否不按照本法第二十九条规定对违法情形采取必要的处置措施，或者未向有关主管部门报告",
@@ -550,6 +550,204 @@ theorem article83_same_fine_tiers_as_article82 :
         article82.expected .established .negated .established ∧
       (article83.expected .established .negated .negated
         .established).shutdown = .established := by
+  exact ⟨rfl, rfl, rfl⟩
+
+
+/-! ## 完整规格与逐行为单独对照（审查修复）
+
+以下全称规格对任意行为向量、身份、严重及逾期状态
+给出完整输出（区间、停业与转致一并刻画），并以
+仅单项行为成立、其余被否定的固定对照逐项锁定，
+使把停业/转致改接单一行为或漏掉具体行为的变体
+必然被拒绝。第80条严重档不以逾期为前提是独立
+读法的解释前提，待法学复核。 -/
+
+theorem article76Paragraph1_full_spec (c1 c2 c3 p : FactStatus) :
+    article76Paragraph1.expected c1 c2 c3 p =
+      match (c1.or c2).or c3, p with
+      | .established, .negated => ⟨some ⟨0, 1000000⟩, .negated⟩
+      | .established, .established => ⟨none, .established⟩
+      | .established, .undetermined => ⟨none, .undetermined⟩
+      | .negated, _ => ⟨none, .negated⟩
+      | .undetermined, _ => ⟨none, .undetermined⟩ := by
+  cases h : (c1.or c2).or c3 <;> cases hp : p <;>
+    simp [article76Paragraph1, h]
+
+theorem article76Paragraph1_each_conduct_alone_platform_referral :
+    article76Paragraph1.expected .established .negated .negated
+        .established = ⟨none, .established⟩ ∧
+      article76Paragraph1.expected .negated .established .negated
+        .established = ⟨none, .established⟩ ∧
+      article76Paragraph1.expected .negated .negated .established
+        .established = ⟨none, .established⟩ := by
+  exact ⟨rfl, rfl, rfl⟩
+
+theorem article76Paragraph1_each_conduct_alone_nonplatform :
+    article76Paragraph1.expected .established .negated .negated
+        .negated = ⟨some ⟨0, 1000000⟩, .negated⟩ ∧
+      article76Paragraph1.expected .negated .established .negated
+        .negated = ⟨some ⟨0, 1000000⟩, .negated⟩ ∧
+      article76Paragraph1.expected .negated .negated .established
+        .negated = ⟨some ⟨0, 1000000⟩, .negated⟩ := by
+  exact ⟨rfl, rfl, rfl⟩
+
+theorem article76Paragraph2_full_spec (failure : FactStatus) :
+    article76Paragraph2.expected failure =
+      match failure with
+      | .established => some ⟨2000000, 10000000⟩
+      | _ => none := by
+  cases failure <;> rfl
+
+theorem article77_full_spec (search bundling serious : FactStatus) :
+    article77.expected search bundling serious =
+      match search.or bundling, serious with
+      | .established, .negated => some ⟨5000000, 20000000⟩
+      | .established, .established => some ⟨20000000, 50000000⟩
+      | _, _ => none := by
+  cases h : search.or bundling <;> cases hs : serious <;>
+    simp [article77, h]
+
+theorem article77_each_conduct_alone_both_tiers :
+    article77.expected .established .negated .negated =
+        some ⟨5000000, 20000000⟩ ∧
+      article77.expected .negated .established .negated =
+        some ⟨5000000, 20000000⟩ ∧
+      article77.expected .established .negated .established =
+        some ⟨20000000, 50000000⟩ ∧
+      article77.expected .negated .established .established =
+        some ⟨20000000, 50000000⟩ := by
+  exact ⟨rfl, rfl, rfl, rfl⟩
+
+theorem article78_full_spec
+    (undisclosed unreasonable delay serious : FactStatus) :
+    article78.expected undisclosed unreasonable delay serious =
+      match (undisclosed.or unreasonable).or delay, serious with
+      | .established, .negated => some ⟨5000000, 20000000⟩
+      | .established, .established => some ⟨20000000, 50000000⟩
+      | _, _ => none := by
+  cases h : (undisclosed.or unreasonable).or delay <;>
+    cases hs : serious <;> simp [article78, h]
+
+theorem article78_each_conduct_alone_both_tiers :
+    article78.expected .established .negated .negated .negated =
+        some ⟨5000000, 20000000⟩ ∧
+      article78.expected .negated .established .negated .negated =
+        some ⟨5000000, 20000000⟩ ∧
+      article78.expected .negated .negated .established .negated =
+        some ⟨5000000, 20000000⟩ ∧
+      article78.expected .established .negated .negated .established =
+        some ⟨20000000, 50000000⟩ ∧
+      article78.expected .negated .established .negated .established =
+        some ⟨20000000, 50000000⟩ ∧
+      article78.expected .negated .negated .established .established =
+        some ⟨20000000, 50000000⟩ := by
+  exact ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
+
+theorem article79_full_spec (privacy security : FactStatus) :
+    article79.expected privacy security = privacy.or security := rfl
+
+theorem article79_undetermined_iff (privacy security : FactStatus) :
+    article79.expected privacy security = .undetermined ↔
+      (privacy = .undetermined ∧ security ≠ .established) ∨
+        (security = .undetermined ∧ privacy ≠ .established) := by
+  cases privacy <;> cases security <;> decide
+
+theorem article80Paragraph1_full_spec
+    (c1 c2 c3 c4 overdue serious : FactStatus) :
+    article80Paragraph1.expected c1 c2 c3 c4 overdue serious =
+      match ((c1.or c2).or c3).or c4, serious, overdue with
+      | .established, .established, _ =>
+          ⟨some ⟨10000000, 50000000⟩, .established⟩
+      | .established, .negated, .established =>
+          ⟨some ⟨2000000, 10000000⟩, .negated⟩
+      | .established, .negated, .negated => ⟨none, .negated⟩
+      | .established, .negated, .undetermined => ⟨none, .negated⟩
+      | .established, .undetermined, _ => ⟨none, .undetermined⟩
+      | .negated, _, _ => ⟨none, .negated⟩
+      | .undetermined, _, _ => ⟨none, .undetermined⟩ := by
+  cases h : ((c1.or c2).or c3).or c4 <;> cases hs : serious <;>
+    cases ho : overdue <;> simp [article80Paragraph1, h]
+
+theorem article80Paragraph1_each_conduct_alone_serious_shutdown :
+    article80Paragraph1.expected .established .negated .negated .negated
+        .negated .established =
+        ⟨some ⟨10000000, 50000000⟩, .established⟩ ∧
+      article80Paragraph1.expected .negated .established .negated .negated
+        .negated .established =
+        ⟨some ⟨10000000, 50000000⟩, .established⟩ ∧
+      article80Paragraph1.expected .negated .negated .established .negated
+        .negated .established =
+        ⟨some ⟨10000000, 50000000⟩, .established⟩ ∧
+      article80Paragraph1.expected .negated .negated .negated .established
+        .negated .established =
+        ⟨some ⟨10000000, 50000000⟩, .established⟩ := by
+  exact ⟨rfl, rfl, rfl, rfl⟩
+
+theorem article80Paragraph1_each_conduct_alone_overdue :
+    article80Paragraph1.expected .established .negated .negated .negated
+        .established .negated =
+        ⟨some ⟨2000000, 10000000⟩, .negated⟩ ∧
+      article80Paragraph1.expected .negated .established .negated .negated
+        .established .negated =
+        ⟨some ⟨2000000, 10000000⟩, .negated⟩ ∧
+      article80Paragraph1.expected .negated .negated .established .negated
+        .established .negated =
+        ⟨some ⟨2000000, 10000000⟩, .negated⟩ ∧
+      article80Paragraph1.expected .negated .negated .negated .established
+        .established .negated =
+        ⟨some ⟨2000000, 10000000⟩, .negated⟩ := by
+  exact ⟨rfl, rfl, rfl, rfl⟩
+
+theorem article82_full_spec (restriction fee serious : FactStatus) :
+    article82.expected restriction fee serious =
+      match restriction.or fee, serious with
+      | .established, .negated => some ⟨5000000, 50000000⟩
+      | .established, .established => some ⟨50000000, 200000000⟩
+      | _, _ => none := by
+  cases h : restriction.or fee <;> cases hs : serious <;>
+    simp [article82, h]
+
+theorem article82_each_conduct_alone_both_tiers :
+    article82.expected .established .negated .negated =
+        some ⟨5000000, 50000000⟩ ∧
+      article82.expected .negated .established .negated =
+        some ⟨5000000, 50000000⟩ ∧
+      article82.expected .established .negated .established =
+        some ⟨50000000, 200000000⟩ ∧
+      article82.expected .negated .established .established =
+        some ⟨50000000, 200000000⟩ := by
+  exact ⟨rfl, rfl, rfl, rfl⟩
+
+theorem article83_full_spec
+    (measures review safety serious : FactStatus) :
+    article83.expected measures review safety serious =
+      match (measures.or review).or safety, serious with
+      | .established, .negated =>
+          ⟨some ⟨5000000, 50000000⟩, .negated⟩
+      | .established, .established =>
+          ⟨some ⟨50000000, 200000000⟩, .established⟩
+      | .established, .undetermined => ⟨none, .undetermined⟩
+      | .negated, _ => ⟨none, .negated⟩
+      | .undetermined, _ => ⟨none, .undetermined⟩ := by
+  cases h : (measures.or review).or safety <;> cases hs : serious <;>
+    simp [article83, h]
+
+theorem article83_each_conduct_alone_serious_shutdown :
+    article83.expected .established .negated .negated .established =
+        ⟨some ⟨50000000, 200000000⟩, .established⟩ ∧
+      article83.expected .negated .established .negated .established =
+        ⟨some ⟨50000000, 200000000⟩, .established⟩ ∧
+      article83.expected .negated .negated .established .established =
+        ⟨some ⟨50000000, 200000000⟩, .established⟩ := by
+  exact ⟨rfl, rfl, rfl⟩
+
+theorem article83_each_conduct_alone_normal :
+    article83.expected .established .negated .negated .negated =
+        ⟨some ⟨5000000, 50000000⟩, .negated⟩ ∧
+      article83.expected .negated .established .negated .negated =
+        ⟨some ⟨5000000, 50000000⟩, .negated⟩ ∧
+      article83.expected .negated .negated .established .negated =
+        ⟨some ⟨5000000, 50000000⟩, .negated⟩ := by
   exact ⟨rfl, rfl, rfl⟩
 
 end CnLaw.Semantics.Economic.ECommerce.PenaltyTiers

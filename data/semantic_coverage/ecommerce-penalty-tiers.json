@@ -190,5 +190,113 @@
     "article": "83",
     "module": "CnLaw.Semantics.Economic.ECommerce.PenaltyTiers",
     "theorem": "CnLaw.Semantics.Economic.ECommerce.PenaltyTiers.article83_same_fine_tiers_as_article82"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "76",
+    "module": "CnLaw.Semantics.Economic.ECommerce.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.PenaltyTiers.article76Paragraph1_full_spec"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "76",
+    "module": "CnLaw.Semantics.Economic.ECommerce.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.PenaltyTiers.article76Paragraph1_each_conduct_alone_platform_referral"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "76",
+    "module": "CnLaw.Semantics.Economic.ECommerce.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.PenaltyTiers.article76Paragraph1_each_conduct_alone_nonplatform"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "76",
+    "module": "CnLaw.Semantics.Economic.ECommerce.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.PenaltyTiers.article76Paragraph2_full_spec"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "77",
+    "module": "CnLaw.Semantics.Economic.ECommerce.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.PenaltyTiers.article77_full_spec"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "77",
+    "module": "CnLaw.Semantics.Economic.ECommerce.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.PenaltyTiers.article77_each_conduct_alone_both_tiers"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "78",
+    "module": "CnLaw.Semantics.Economic.ECommerce.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.PenaltyTiers.article78_full_spec"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "78",
+    "module": "CnLaw.Semantics.Economic.ECommerce.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.PenaltyTiers.article78_each_conduct_alone_both_tiers"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "79",
+    "module": "CnLaw.Semantics.Economic.ECommerce.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.PenaltyTiers.article79_full_spec"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "79",
+    "module": "CnLaw.Semantics.Economic.ECommerce.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.PenaltyTiers.article79_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "80",
+    "module": "CnLaw.Semantics.Economic.ECommerce.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.PenaltyTiers.article80Paragraph1_full_spec"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "80",
+    "module": "CnLaw.Semantics.Economic.ECommerce.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.PenaltyTiers.article80Paragraph1_each_conduct_alone_serious_shutdown"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "80",
+    "module": "CnLaw.Semantics.Economic.ECommerce.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.PenaltyTiers.article80Paragraph1_each_conduct_alone_overdue"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "82",
+    "module": "CnLaw.Semantics.Economic.ECommerce.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.PenaltyTiers.article82_full_spec"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "82",
+    "module": "CnLaw.Semantics.Economic.ECommerce.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.PenaltyTiers.article82_each_conduct_alone_both_tiers"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "83",
+    "module": "CnLaw.Semantics.Economic.ECommerce.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.PenaltyTiers.article83_full_spec"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "83",
+    "module": "CnLaw.Semantics.Economic.ECommerce.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.PenaltyTiers.article83_each_conduct_alone_serious_shutdown"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "83",
+    "module": "CnLaw.Semantics.Economic.ECommerce.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.PenaltyTiers.article83_each_conduct_alone_normal"
   }
 ]
