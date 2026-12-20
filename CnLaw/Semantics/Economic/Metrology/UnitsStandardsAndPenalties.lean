@@ -86,6 +86,19 @@ theorem lawfulUnitUse_nonlegal_needs_both :
         .established = .undetermined := by
   exact ⟨rfl, rfl, rfl⟩
 
+theorem lawfulUnitUse_negated_iff (a b c d : FactStatus) :
+    lawfulUnitUse.expected a b c d = .negated ↔
+      a = .negated ∧ b = .negated ∧ (c = .negated ∨ d = .negated) := by
+  cases a <;> cases b <;> cases c <;> cases d <;> decide
+
+theorem lawfulUnitUse_undetermined_iff (a b c d : FactStatus) :
+    lawfulUnitUse.expected a b c d = .undetermined ↔
+      ¬ (a = .established ∨ b = .established ∨
+          (c = .established ∧ d = .established)) ∧
+        ¬ (a = .negated ∧ b = .negated ∧
+          (c = .negated ∨ d = .negated)) := by
+  cases a <;> cases b <;> cases c <;> cases d <;> decide
+
 /-- 第6条社会公用计量标准器具：县级以上地方人民政府
 计量行政部门根据本地区的需要可以建立，经上级人民
 政府计量行政部门主持考核合格后使用。建立许可与
@@ -131,6 +144,40 @@ theorem publicStandard_establishment_and_subject :
         .established .undetermined).usePermitted =
         .undetermined := by
   exact ⟨rfl, rfl, rfl, rfl⟩
+
+theorem publicStandard_establishment_established_iff (a b c d : FactStatus) :
+    (publicStandard.expected a b c d).establishmentPermitted =
+        .established ↔
+      a = .established ∧ b = .established := by
+  cases a <;> cases b <;> cases c <;> cases d <;> decide
+
+theorem publicStandard_establishment_negated_iff (a b c d : FactStatus) :
+    (publicStandard.expected a b c d).establishmentPermitted =
+        .negated ↔
+      a = .established ∧ b = .negated := by
+  cases a <;> cases b <;> cases c <;> cases d <;> decide
+
+theorem publicStandard_establishment_undetermined_iff (a b c d : FactStatus) :
+    (publicStandard.expected a b c d).establishmentPermitted =
+        .undetermined ↔
+      ¬ a = .established ∨ b = .undetermined := by
+  cases a <;> cases b <;> cases c <;> cases d <;> decide
+
+theorem publicStandard_use_negated_iff (a b c d : FactStatus) :
+    (publicStandard.expected a b c d).usePermitted = .negated ↔
+      a = .established ∧ (c = .negated ∨ d = .negated) := by
+  cases a <;> cases b <;> cases c <;> cases d <;> decide
+
+theorem publicStandard_use_undetermined_iff (a b c d : FactStatus) :
+    (publicStandard.expected a b c d).usePermitted = .undetermined ↔
+      ¬ (a = .established ∧ c = .established ∧ d = .established) ∧
+        ¬ (a = .established ∧ (c = .negated ∨ d = .negated)) := by
+  cases a <;> cases b <;> cases c <;> cases d <;> decide
+
+theorem publicStandard_no_need_no_establishment :
+    publicStandard.expected .established .negated .established
+        .established = ⟨.negated, .established⟩ := by
+  rfl
 
 /-- 第7条部门计量标准器具：国务院有关主管部门和省、
 自治区、直辖市人民政府有关主管部门根据本部门的
@@ -184,6 +231,45 @@ theorem departmentStandard_nonhighest_undetermined :
         .established .established
         .established).establishmentPermitted = .undetermined := by
   exact ⟨rfl, rfl, rfl⟩
+
+theorem departmentStandard_establishment_established_iff (a b c d e : FactStatus) :
+    (departmentStandard.expected a b c d e).establishmentPermitted =
+        .established ↔
+      a = .established ∧ b = .established := by
+  cases a <;> cases b <;> cases c <;> cases d <;> cases e <;> decide
+
+theorem departmentStandard_establishment_negated_iff (a b c d e : FactStatus) :
+    (departmentStandard.expected a b c d e).establishmentPermitted =
+        .negated ↔
+      a = .established ∧ b = .negated := by
+  cases a <;> cases b <;> cases c <;> cases d <;> cases e <;> decide
+
+theorem departmentStandard_establishment_undetermined_iff (a b c d e : FactStatus) :
+    (departmentStandard.expected a b c d e).establishmentPermitted =
+        .undetermined ↔
+      ¬ a = .established ∨ b = .undetermined := by
+  cases a <;> cases b <;> cases c <;> cases d <;> cases e <;> decide
+
+theorem departmentStandard_highest_use_negated_iff (a b c d e : FactStatus) :
+    (departmentStandard.expected a b c d e).highestUsePermitted =
+        .negated ↔
+      a = .established ∧ c = .established ∧
+        (d = .negated ∨ e = .negated) := by
+  cases a <;> cases b <;> cases c <;> cases d <;> cases e <;> decide
+
+theorem departmentStandard_highest_use_undetermined_iff (a b c d e : FactStatus) :
+    (departmentStandard.expected a b c d e).highestUsePermitted =
+        .undetermined ↔
+      ¬ (a = .established ∧ c = .established ∧ d = .established ∧
+          e = .established) ∧
+        ¬ (a = .established ∧ c = .established ∧
+          (d = .negated ∨ e = .negated)) := by
+  cases a <;> cases b <;> cases c <;> cases d <;> cases e <;> decide
+
+theorem departmentStandard_no_special_need_no_establishment :
+    departmentStandard.expected .established .negated .established
+        .established .established = ⟨.negated, .established⟩ := by
+  rfl
 
 /-- 第25条强制检定责任：属于强制检定范围的计量器具，
 未按照规定申请检定、或者检定不合格继续使用，两种
@@ -243,6 +329,48 @@ theorem compulsoryVerificationPenalty_undetermined :
         .undetermined := by
   exact ⟨rfl, rfl⟩
 
+theorem compulsoryVerificationPenalty_fine_established_iff (a b c d : FactStatus) :
+    (compulsoryVerificationPenalty.expected a b c d).discretionaryFineEligible = .established ↔
+      a = .established ∧
+        (b = .negated ∨ (c = .negated ∧ d = .established)) := by
+  cases a <;> cases b <;> cases c <;> cases d <;> decide
+
+theorem compulsoryVerificationPenalty_stop_use_negated_iff (a b c d : FactStatus) :
+    (compulsoryVerificationPenalty.expected a b c d).stopUseOrder =
+        .negated ↔
+      a = .negated ∨
+        (b = .established ∧ (c = .established ∨ d = .negated)) := by
+  cases a <;> cases b <;> cases c <;> cases d <;> decide
+
+theorem compulsoryVerificationPenalty_fine_negated_iff (a b c d : FactStatus) :
+    (compulsoryVerificationPenalty.expected a b c d).discretionaryFineEligible = .negated ↔
+      a = .negated ∨
+        (b = .established ∧ (c = .established ∨ d = .negated)) := by
+  cases a <;> cases b <;> cases c <;> cases d <;> decide
+
+theorem compulsoryVerificationPenalty_stop_use_undetermined_iff (a b c d : FactStatus) :
+    (compulsoryVerificationPenalty.expected a b c d).stopUseOrder =
+        .undetermined ↔
+      ¬ (a = .established ∧
+        (b = .negated ∨ (c = .negated ∧ d = .established))) ∧
+        ¬ (a = .negated ∨
+        (b = .established ∧ (c = .established ∨ d = .negated))) := by
+  cases a <;> cases b <;> cases c <;> cases d <;> decide
+
+theorem compulsoryVerificationPenalty_fine_undetermined_iff (a b c d : FactStatus) :
+    (compulsoryVerificationPenalty.expected a b c d).discretionaryFineEligible = .undetermined ↔
+      ¬ (a = .established ∧
+        (b = .negated ∨ (c = .negated ∧ d = .established))) ∧
+        ¬ (a = .negated ∨
+        (b = .established ∧ (c = .established ∨ d = .negated))) := by
+  cases a <;> cases b <;> cases c <;> cases d <;> decide
+
+theorem compulsoryVerificationPenalty_unapplied_full_record :
+    compulsoryVerificationPenalty.expected .established .negated
+        .undetermined .undetermined =
+      ⟨.established, .established⟩ := by
+  rfl
+
 /-- 第26条使用不合格计量器具或者破坏准确度的责任：
 使用不合格的计量器具、破坏计量器具准确度两种行为
 并列，任一确立且给国家和消费者造成损失时，责令
@@ -285,15 +413,64 @@ theorem lossLiability_no_loss_no_liability :
         .established).compensateLoss = .undetermined := by
   exact ⟨rfl, rfl, rfl, rfl⟩
 
+theorem lossLiability_confiscate_established_iff (a b c : FactStatus) :
+    (lossLiability.expected a b c).confiscate = .established ↔
+      (a = .established ∨ b = .established) ∧ c = .established := by
+  cases a <;> cases b <;> cases c <;> decide
+
+theorem lossLiability_fine_established_iff (a b c : FactStatus) :
+    (lossLiability.expected a b c).discretionaryFineEligible =
+        .established ↔
+      (a = .established ∨ b = .established) ∧ c = .established := by
+  cases a <;> cases b <;> cases c <;> decide
+
+theorem lossLiability_compensate_negated_iff (a b c : FactStatus) :
+    (lossLiability.expected a b c).compensateLoss = .negated ↔
+      (a = .negated ∧ b = .negated) ∨ c = .negated := by
+  cases a <;> cases b <;> cases c <;> decide
+
+theorem lossLiability_confiscate_negated_iff (a b c : FactStatus) :
+    (lossLiability.expected a b c).confiscate = .negated ↔
+      (a = .negated ∧ b = .negated) ∨ c = .negated := by
+  cases a <;> cases b <;> cases c <;> decide
+
+theorem lossLiability_fine_negated_iff (a b c : FactStatus) :
+    (lossLiability.expected a b c).discretionaryFineEligible =
+        .negated ↔
+      (a = .negated ∧ b = .negated) ∨ c = .negated := by
+  cases a <;> cases b <;> cases c <;> decide
+
+theorem lossLiability_compensate_undetermined_iff (a b c : FactStatus) :
+    (lossLiability.expected a b c).compensateLoss = .undetermined ↔
+      ¬ ((a = .established ∨ b = .established) ∧ c = .established) ∧ ¬ ((a = .negated ∧ b = .negated) ∨ c = .negated) := by
+  cases a <;> cases b <;> cases c <;> decide
+
+theorem lossLiability_confiscate_undetermined_iff (a b c : FactStatus) :
+    (lossLiability.expected a b c).confiscate = .undetermined ↔
+      ¬ ((a = .established ∨ b = .established) ∧ c = .established) ∧ ¬ ((a = .negated ∧ b = .negated) ∨ c = .negated) := by
+  cases a <;> cases b <;> cases c <;> decide
+
+theorem lossLiability_fine_undetermined_iff (a b c : FactStatus) :
+    (lossLiability.expected a b c).discretionaryFineEligible =
+        .undetermined ↔
+      ¬ ((a = .established ∨ b = .established) ∧ c = .established) ∧ ¬ ((a = .negated ∧ b = .negated) ∨ c = .negated) := by
+  cases a <;> cases b <;> cases c <;> decide
+
+theorem lossLiability_unqualified_use_full_record :
+    lossLiability.expected .established .negated .established =
+      ⟨.established, .established, .established⟩ := by
+  rfl
+
 /-- 第27条以欺骗消费者为目的的计量器具责任：制造、
 销售、使用三种行为并列，任一确立且以欺骗消费者
 为目的时，没收计量器具和违法所得，处以罚款
 （强制性罚款，与可以并处罚款相区分）；情节严重的，
-并依照刑法有关规定追究刑事责任。 -/
+刑事分量只标出依照刑法有关规定追究的接口，仍须
+另核犯罪构成与直接责任人员，不判定刑责成立。 -/
 @[legal_model] structure DeceptiveInstrumentResult where
   confiscate : FactStatus
   mandatoryFine : FactStatus
-  criminalLiability : FactStatus
+  criminalLiabilityInterface : FactStatus
 
 @[legal_model] def deceptiveInstrumentPenalty :
     LegalModel (FactStatus → FactStatus → FactStatus →
@@ -301,8 +478,8 @@ theorem lossLiability_no_loss_no_liability :
   ⟨{ source := ⟨⟨.registered "cn_05_005", "2018-10-26", 27, "1"⟩,
         "制造、销售、使用以欺骗消费者为目的的计量器具的，没收计量器具和违法所得，处以罚款；情节严重的，并对个人或者单位直接责任人员依照刑法有关规定追究刑事责任"⟩
      methods := [.literal]
-     conclusion := "制造、销售、使用以欺骗消费者为目的的计量器具的，没收计量器具和违法所得，处以罚款；情节严重的追究刑事责任。"
-     scopeNote := "只核第27条没收、处以罚款与情节严重时刑事责任的触发；罚款数额与刑法具体罪名条文未在本条规定，不在本模型内。"
+     conclusion := "制造、销售、使用以欺骗消费者为目的的计量器具的，没收计量器具和违法所得，处以罚款；情节严重的，刑事分量只标出依照刑法有关规定追究的接口，仍须另核犯罪构成与直接责任人员。"
+     scopeNote := "只核第27条没收、处以罚款与情节严重时依刑法追究的接口触发；刑事分量不判定犯罪构成与直接责任人员，罚款数额与刑法具体罪名条文未在本条规定，不在本模型内。"
      externalFacts := ["是否制造所核计量器具",
        "是否销售所核计量器具",
        "是否使用所核计量器具",
@@ -323,7 +500,7 @@ theorem deceptiveInstrumentPenalty_base_iff
 
 theorem deceptiveInstrumentPenalty_criminal_iff
     (a b c d e : FactStatus) :
-    (deceptiveInstrumentPenalty.expected a b c d e).criminalLiability =
+    (deceptiveInstrumentPenalty.expected a b c d e).criminalLiabilityInterface =
         .established ↔
       (a = .established ∨ b = .established ∨ c = .established) ∧
         d = .established ∧ e = .established := by
@@ -336,9 +513,64 @@ theorem deceptiveInstrumentPenalty_independent_acts :
       (deceptiveInstrumentPenalty.expected .established .negated
         .negated .negated .established).mandatoryFine = .negated ∧
       (deceptiveInstrumentPenalty.expected .established .negated
-        .negated .established .undetermined).criminalLiability =
+        .negated .established .undetermined).criminalLiabilityInterface =
         .undetermined := by
   exact ⟨rfl, rfl, rfl⟩
+
+theorem deceptiveInstrumentPenalty_confiscate_established_iff (a b c d e : FactStatus) :
+    (deceptiveInstrumentPenalty.expected a b c d e).confiscate =
+        .established ↔
+      (a = .established ∨ b = .established ∨ c = .established) ∧
+        d = .established := by
+  cases a <;> cases b <;> cases c <;> cases d <;> cases e <;> decide
+
+theorem deceptiveInstrumentPenalty_confiscate_negated_iff (a b c d e : FactStatus) :
+    (deceptiveInstrumentPenalty.expected a b c d e).confiscate =
+        .negated ↔
+      (a = .negated ∧ b = .negated ∧ c = .negated) ∨ d = .negated := by
+  cases a <;> cases b <;> cases c <;> cases d <;> cases e <;> decide
+
+theorem deceptiveInstrumentPenalty_fine_negated_iff (a b c d e : FactStatus) :
+    (deceptiveInstrumentPenalty.expected a b c d e).mandatoryFine =
+        .negated ↔
+      (a = .negated ∧ b = .negated ∧ c = .negated) ∨ d = .negated := by
+  cases a <;> cases b <;> cases c <;> cases d <;> cases e <;> decide
+
+theorem deceptiveInstrumentPenalty_criminal_negated_iff (a b c d e : FactStatus) :
+    (deceptiveInstrumentPenalty.expected a b c d e).criminalLiabilityInterface = .negated ↔
+      (a = .negated ∧ b = .negated ∧ c = .negated) ∨
+        d = .negated ∨ e = .negated := by
+  cases a <;> cases b <;> cases c <;> cases d <;> cases e <;> decide
+
+theorem deceptiveInstrumentPenalty_confiscate_undetermined_iff (a b c d e : FactStatus) :
+    (deceptiveInstrumentPenalty.expected a b c d e).confiscate =
+        .undetermined ↔
+      ¬ ((a = .established ∨ b = .established ∨ c = .established) ∧
+        d = .established) ∧
+        ¬ ((a = .negated ∧ b = .negated ∧ c = .negated) ∨ d = .negated) := by
+  cases a <;> cases b <;> cases c <;> cases d <;> cases e <;> decide
+
+theorem deceptiveInstrumentPenalty_fine_undetermined_iff (a b c d e : FactStatus) :
+    (deceptiveInstrumentPenalty.expected a b c d e).mandatoryFine =
+        .undetermined ↔
+      ¬ ((a = .established ∨ b = .established ∨ c = .established) ∧
+        d = .established) ∧
+        ¬ ((a = .negated ∧ b = .negated ∧ c = .negated) ∨ d = .negated) := by
+  cases a <;> cases b <;> cases c <;> cases d <;> cases e <;> decide
+
+theorem deceptiveInstrumentPenalty_criminal_undetermined_iff (a b c d e : FactStatus) :
+    (deceptiveInstrumentPenalty.expected a b c d e).criminalLiabilityInterface = .undetermined ↔
+      ¬ ((a = .established ∨ b = .established ∨ c = .established) ∧
+        d = .established ∧ e = .established) ∧
+        ¬ ((a = .negated ∧ b = .negated ∧ c = .negated) ∨
+        d = .negated ∨ e = .negated) := by
+  cases a <;> cases b <;> cases c <;> cases d <;> cases e <;> decide
+
+theorem deceptiveInstrumentPenalty_manufacture_only_full_record :
+    deceptiveInstrumentPenalty.expected .established .negated
+        .negated .established .undetermined =
+      ⟨.established, .established, .undetermined⟩ := by
+  rfl
 
 /-- 第31条处罚决定的强制执行申请：对罚款、没收违法
 所得的行政处罚决定，期满不起诉又不履行的，由作出
@@ -385,5 +617,19 @@ theorem penaltyEnforcementApplication_undetermined :
       penaltyEnforcementApplication.expected .undetermined
         .negated .negated .negated = .negated := by
   exact ⟨rfl, rfl⟩
+
+theorem penaltyEnforcementApplication_negated_iff (a b c d : FactStatus) :
+    penaltyEnforcementApplication.expected a b c d = .negated ↔
+      a = .negated ∨ b = .negated ∨ c = .established ∨
+        d = .established := by
+  cases a <;> cases b <;> cases c <;> cases d <;> decide
+
+theorem penaltyEnforcementApplication_undetermined_iff (a b c d : FactStatus) :
+    penaltyEnforcementApplication.expected a b c d = .undetermined ↔
+      ¬ (a = .established ∧ b = .established ∧ c = .negated ∧
+          d = .negated) ∧
+        ¬ (a = .negated ∨ b = .negated ∨ c = .established ∨
+          d = .established) := by
+  cases a <;> cases b <;> cases c <;> cases d <;> decide
 
 end CnLaw.Semantics.Economic.Metrology.UnitsStandardsAndPenalties
