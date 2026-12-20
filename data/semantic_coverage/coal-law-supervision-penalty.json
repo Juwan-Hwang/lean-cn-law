@@ -25,6 +25,18 @@
   },
   {
     "law_id": "cn_07_010",
+    "article": "53",
+    "module": "CnLaw.Semantics.Ecology.CoalLaw.SupervisionAndPenalty",
+    "theorem": "CnLaw.Semantics.Ecology.CoalLaw.SupervisionAndPenalty.article53_firstTrigger_negated_iff"
+  },
+  {
+    "law_id": "cn_07_010",
+    "article": "53",
+    "module": "CnLaw.Semantics.Ecology.CoalLaw.SupervisionAndPenalty",
+    "theorem": "CnLaw.Semantics.Ecology.CoalLaw.SupervisionAndPenalty.article53_secondTrigger_negated_iff"
+  },
+  {
+    "law_id": "cn_07_010",
     "article": "54",
     "module": "CnLaw.Semantics.Ecology.CoalLaw.SupervisionAndPenalty",
     "theorem": "CnLaw.Semantics.Ecology.CoalLaw.SupervisionAndPenalty.article54_established"
@@ -70,6 +82,18 @@
     "article": "55",
     "module": "CnLaw.Semantics.Ecology.CoalLaw.SupervisionAndPenalty",
     "theorem": "CnLaw.Semantics.Ecology.CoalLaw.SupervisionAndPenalty.article55Paragraph1_secondTrigger_iff"
+  },
+  {
+    "law_id": "cn_07_010",
+    "article": "55",
+    "module": "CnLaw.Semantics.Ecology.CoalLaw.SupervisionAndPenalty",
+    "theorem": "CnLaw.Semantics.Ecology.CoalLaw.SupervisionAndPenalty.article55Paragraph1_firstTrigger_negated_iff"
+  },
+  {
+    "law_id": "cn_07_010",
+    "article": "55",
+    "module": "CnLaw.Semantics.Ecology.CoalLaw.SupervisionAndPenalty",
+    "theorem": "CnLaw.Semantics.Ecology.CoalLaw.SupervisionAndPenalty.article55Paragraph1_secondTrigger_negated_iff"
   },
   {
     "law_id": "cn_07_010",
@@ -169,6 +193,12 @@
   },
   {
     "law_id": "cn_07_010",
+    "article": "59",
+    "module": "CnLaw.Semantics.Ecology.CoalLaw.SupervisionAndPenalty",
+    "theorem": "CnLaw.Semantics.Ecology.CoalLaw.SupervisionAndPenalty.article59_trigger_negated_iff"
+  },
+  {
+    "law_id": "cn_07_010",
     "article": "63",
     "module": "CnLaw.Semantics.Ecology.CoalLaw.SupervisionAndPenalty",
     "theorem": "CnLaw.Semantics.Ecology.CoalLaw.SupervisionAndPenalty.article63_established"
@@ -190,6 +220,18 @@
     "article": "63",
     "module": "CnLaw.Semantics.Ecology.CoalLaw.SupervisionAndPenalty",
     "theorem": "CnLaw.Semantics.Ecology.CoalLaw.SupervisionAndPenalty.article63_secondTrigger_iff"
+  },
+  {
+    "law_id": "cn_07_010",
+    "article": "63",
+    "module": "CnLaw.Semantics.Ecology.CoalLaw.SupervisionAndPenalty",
+    "theorem": "CnLaw.Semantics.Ecology.CoalLaw.SupervisionAndPenalty.article63_firstTrigger_negated_iff"
+  },
+  {
+    "law_id": "cn_07_010",
+    "article": "63",
+    "module": "CnLaw.Semantics.Ecology.CoalLaw.SupervisionAndPenalty",
+    "theorem": "CnLaw.Semantics.Ecology.CoalLaw.SupervisionAndPenalty.article63_secondTrigger_negated_iff"
   },
   {
     "law_id": "cn_07_010",
@@ -262,5 +304,17 @@
     "article": "66",
     "module": "CnLaw.Semantics.Ecology.CoalLaw.SupervisionAndPenalty",
     "theorem": "CnLaw.Semantics.Ecology.CoalLaw.SupervisionAndPenalty.article66_secondTrigger_iff"
+  },
+  {
+    "law_id": "cn_07_010",
+    "article": "66",
+    "module": "CnLaw.Semantics.Ecology.CoalLaw.SupervisionAndPenalty",
+    "theorem": "CnLaw.Semantics.Ecology.CoalLaw.SupervisionAndPenalty.article66_firstTrigger_negated_iff"
+  },
+  {
+    "law_id": "cn_07_010",
+    "article": "66",
+    "module": "CnLaw.Semantics.Ecology.CoalLaw.SupervisionAndPenalty",
+    "theorem": "CnLaw.Semantics.Ecology.CoalLaw.SupervisionAndPenalty.article66_secondTrigger_negated_iff"
   }
 ]

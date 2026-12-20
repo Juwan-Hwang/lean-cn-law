@@ -16,9 +16,11 @@ import CnLaw.Kernel.Organization
 现场检查的权力与被检查对象提供方便的义务；第56条
 监督检查人员要求违反煤炭法律、法规的煤矿企业和
 煤炭经营企业依法改正的权力与出示证件的义务；
-第59条在煤炭产品中掺杂、掺假，以次充好的违法
-所得一倍以上五倍以下罚款与刑事责任转致触发；
-第63条列举行为的治安管理处罚与刑事责任转致触发；
+第59条经明文转引第43条第2款，煤矿企业或者
+煤炭经营企业在煤炭产品中掺杂、掺假，以次充好的
+违法所得一倍以上五倍以下罚款与刑事责任转致触发；
+第63条列举行为的治安管理处罚转致核查入口与
+刑事责任转致触发；
 第64条煤矿企业管理人员违章指挥、强令职工冒险
 作业，发生重大伤亡事故的刑事责任转致触发；第65条
 煤矿企业管理人员对煤矿事故隐患不采取措施予以
@@ -37,9 +39,17 @@ import CnLaw.Kernel.Organization
 罚款；违法所得为零时一倍至五倍区间退化为仅含
 零。责令停止销售、没收违法所得不在本专题结论
 内；监督检查、要求改正、行政处分与转致只核触发
-结论。并列行为与并列主体逐项独立入参，构成犯罪
-等附加事实未定时相应结论保留未定，且不污染不
-依赖该事实的区间或者触发。
+结论。第59条主体限于第43条第2款所列煤矿企业
+与煤炭经营企业，两类主体资格逐项独立入参，任一
+确立才门控罚款区间与刑事转致，两类均非时两项
+不得肯定，身份待核保留未定。第63条第一分量
+明确为「依照治安管理处罚法处罚的转致核查入口」，
+不是实体治安处罚认定：已构成犯罪时不得读成同一
+行为应予治安处罚，实体适用尚须核尚不够刑事处罚
+等治安管理处罚法条件，不在本专题结论内。并列
+行为与并列主体逐项独立入参，构成犯罪等附加事实
+未定时相应结论保留未定，且不污染不依赖该事实的
+区间或者触发。
 -/
 
 namespace CnLaw.Semantics.Ecology.CoalLaw.SupervisionAndPenalty
@@ -73,6 +83,11 @@ theorem factStatus_and_established_iff (a b : FactStatus) :
     (a.and b) = .established ↔ a = .established ∧ b = .established := by
   cases a <;> cases b <;> simp [FactStatus.and]
 
+@[legal_auxiliary "三值合取否定条件，供附加事实门控的刻画证明"]
+theorem factStatus_and_negated_iff (a b : FactStatus) :
+    (a.and b) = .negated ↔ a = .negated ∨ b = .negated := by
+  cases a <;> cases b <;> simp [FactStatus.and]
+
 @[legal_model] def article53 :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → TwoTriggerResult) :=
   ⟨{ source := .inEdition ⟨"cn_07_010", "2016-11-07"⟩ 53 "1"
@@ -92,7 +107,11 @@ theorem article53_established :
 theorem article53_gates :
     (article53.expected .established .negated .negated .established).firstTrigger = .negated ∧
       (article53.expected .established .negated .negated .established).secondTrigger = .established ∧
-      (article53.expected .undetermined .negated .established .established).firstTrigger = .undetermined := by
+      (article53.expected .undetermined .negated .established .established).firstTrigger = .undetermined ∧
+      (article53.expected .established .negated .established .undetermined).firstTrigger = .established ∧
+      (article53.expected .established .negated .established .undetermined).secondTrigger = .undetermined ∧
+      (article53.expected .established .negated .undetermined .negated).firstTrigger = .undetermined ∧
+      (article53.expected .established .negated .undetermined .negated).secondTrigger = .negated := by
   decide
 theorem article53_firstTrigger_iff (coalDept relevantDept mine trading : FactStatus) :
     (article53.expected coalDept relevantDept mine trading).firstTrigger = .established ↔
@@ -101,6 +120,14 @@ theorem article53_firstTrigger_iff (coalDept relevantDept mine trading : FactSta
 theorem article53_secondTrigger_iff (coalDept relevantDept mine trading : FactStatus) :
     (article53.expected coalDept relevantDept mine trading).secondTrigger = .established ↔
       (coalDept = .established ∨ relevantDept = .established) ∧ trading = .established := by
+  cases coalDept <;> cases relevantDept <;> cases mine <;> cases trading <;> simp [article53, FactStatus.or, FactStatus.and]
+theorem article53_firstTrigger_negated_iff (coalDept relevantDept mine trading : FactStatus) :
+    (article53.expected coalDept relevantDept mine trading).firstTrigger = .negated ↔
+      (coalDept = .negated ∧ relevantDept = .negated) ∨ mine = .negated := by
+  cases coalDept <;> cases relevantDept <;> cases mine <;> cases trading <;> simp [article53, FactStatus.or, FactStatus.and]
+theorem article53_secondTrigger_negated_iff (coalDept relevantDept mine trading : FactStatus) :
+    (article53.expected coalDept relevantDept mine trading).secondTrigger = .negated ↔
+      (coalDept = .negated ∧ relevantDept = .negated) ∨ trading = .negated := by
   cases coalDept <;> cases relevantDept <;> cases mine <;> cases trading <;> simp [article53, FactStatus.or, FactStatus.and]
 
 @[legal_model] def article54 :
@@ -151,7 +178,11 @@ theorem article55Paragraph1_established :
 theorem article55Paragraph1_gates :
     (article55Paragraph1.expected .established .negated .negated .negated).firstTrigger = .negated ∧
       (article55Paragraph1.expected .undetermined .established .negated .negated).firstTrigger = .undetermined ∧
-      (article55Paragraph1.expected .negated .established .established .established).secondTrigger = .negated := by
+      (article55Paragraph1.expected .negated .established .established .established).secondTrigger = .negated ∧
+      (article55Paragraph1.expected .established .negated .negated .undetermined).firstTrigger = .undetermined ∧
+      (article55Paragraph1.expected .established .negated .negated .undetermined).secondTrigger = .established ∧
+      (article55Paragraph1.expected .undetermined .negated .negated .negated).firstTrigger = .negated ∧
+      (article55Paragraph1.expected .undetermined .negated .negated .negated).secondTrigger = .undetermined := by
   decide
 theorem article55Paragraph1_firstTrigger_iff (conducting mine trading user : FactStatus) :
     (article55Paragraph1.expected conducting mine trading user).firstTrigger = .established ↔
@@ -161,6 +192,15 @@ theorem article55Paragraph1_firstTrigger_iff (conducting mine trading user : Fac
 theorem article55Paragraph1_secondTrigger_iff (conducting mine trading user : FactStatus) :
     (article55Paragraph1.expected conducting mine trading user).secondTrigger = .established ↔
       conducting = .established := by
+  cases conducting <;> cases mine <;> cases trading <;> cases user <;> simp [article55Paragraph1, FactStatus.or, FactStatus.and]
+theorem article55Paragraph1_firstTrigger_negated_iff (conducting mine trading user : FactStatus) :
+    (article55Paragraph1.expected conducting mine trading user).firstTrigger = .negated ↔
+      conducting = .negated ∨
+        (mine = .negated ∧ trading = .negated ∧ user = .negated) := by
+  cases conducting <;> cases mine <;> cases trading <;> cases user <;> simp [article55Paragraph1, FactStatus.or, FactStatus.and]
+theorem article55Paragraph1_secondTrigger_negated_iff (conducting mine trading user : FactStatus) :
+    (article55Paragraph1.expected conducting mine trading user).secondTrigger = .negated ↔
+      conducting = .negated := by
   cases conducting <;> cases mine <;> cases trading <;> cases user <;> simp [article55Paragraph1, FactStatus.or, FactStatus.and]
 
 @[legal_model] def article55Paragraph2 :
@@ -250,54 +290,164 @@ theorem article56Paragraph2_negated_iff (inspector conducting : FactStatus) :
   cases inspector <;> cases conducting <;> simp [article56Paragraph2, FactStatus.and]
 
 @[legal_model] def article59 :
-    LegalModel (FactStatus → FactStatus → FactStatus → Int → FactStatus → FineTriggerResult) :=
+    LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus → Int → FactStatus → FineTriggerResult) :=
   ⟨{ source := .inEdition ⟨"cn_07_010", "2016-11-07"⟩ 59 "1"
         "违反本法第四十三条的规定，在煤炭产品中掺杂、掺假，以次充好的，责令停止销售，没收违法所得，并处违法所得一倍以上五倍以下的罚款；构成犯罪的，由司法机关依法追究刑事责任。"
      methods := [.literal]
-     conclusion := "在煤炭产品中掺杂、掺假或者以次充好的，并处违法所得一倍以上五倍以下罚款；构成犯罪的，触发由司法机关依法追究刑事责任。"
-     scopeNote := "只核第59条罚款区间与刑事责任转致触发；责令停止销售、没收违法所得不在本结论内；掺杂、掺假、以次充好逐项独立入参，违法所得以整数分计，为负时区间无结果，为零时区间退化为仅含零，构成犯罪未定不污染罚款区间。"
-     externalFacts := ["是否在煤炭产品中掺杂",
+     conclusion := "煤矿企业或者煤炭经营企业违反第43条第2款规定，在煤炭产品中掺杂、掺假或者以次充好的，并处违法所得一倍以上五倍以下罚款；构成犯罪的，触发由司法机关依法追究刑事责任。两类企业均非者不据本条肯定罚款区间与刑事转致，身份待核保留未定。"
+     scopeNote := "只核第59条罚款区间与刑事责任转致触发；第59条经明文转引第43条第2款，主体限煤矿企业与煤炭经营企业，两类主体资格逐项独立入参，任一确立才门控两项结论，两类均非时两项不得肯定、身份待核保留未定；责令停止销售、没收违法所得不在本结论内；掺杂、掺假、以次充好逐项独立入参，违法所得以整数分计，为负时区间无结果，为零时区间退化为仅含零，构成犯罪未定不污染罚款区间。"
+     supporting := [⟨.inEdition ⟨"cn_07_010", "2016-11-07"⟩ 43 "2"
+        "煤矿企业和煤炭经营企业不得在煤炭中掺杂、掺假，以次充好。",
+        .relatedProvision, "第59条明文转引第43条，主体限煤矿企业与煤炭经营企业。"⟩]
+     externalFacts := ["行为人是否煤矿企业",
+       "行为人是否煤炭经营企业",
+       "是否在煤炭产品中掺杂",
        "是否在煤炭产品中掺假",
        "是否在煤炭产品中以次充好",
        "违法所得（整数分）",
        "是否构成犯罪"] },
-   fun adulterate fake inferior gain crime => ⟨match (adulterate.or fake).or inferior with | .established => if 0 ≤ gain then some ⟨gain, 5 * gain⟩ else none | _ => none, ((adulterate.or fake).or inferior).and crime⟩⟩
+   fun mineEnterprise tradingEnterprise adulterate fake inferior gain crime =>
+     ⟨match ((mineEnterprise.or tradingEnterprise).and ((adulterate.or fake).or inferior)) with
+        | .established => if 0 ≤ gain then some ⟨gain, 5 * gain⟩ else none
+        | _ => none,
+      ((mineEnterprise.or tradingEnterprise).and ((adulterate.or fake).or inferior)).and crime⟩⟩
 theorem article59_established :
-    (article59.expected .established .negated .negated 100 .negated).fine = some ⟨100, 500⟩ ∧
-      (article59.expected .negated .negated .established 0 .established).fine = some ⟨0, 0⟩ ∧
-      (article59.expected .negated .established .negated 100 .established).trigger = .established := by
+    (article59.expected .negated .established .negated .established .negated 100 .established).fine = some ⟨100, 500⟩ ∧
+      (article59.expected .negated .established .negated .established .negated 100 .established).trigger = .established ∧
+      (article59.expected .established .negated .negated .negated .established 0 .established).fine = some ⟨0, 0⟩ ∧
+      (article59.expected .established .negated .established .negated .negated 1 .negated).fine = some ⟨1, 5⟩ := by
   decide
 theorem article59_gates :
-    (article59.expected .negated .negated .negated 100 .established).fine = none ∧
-      (article59.expected .undetermined .negated .negated 100 .established).fine = none ∧
-      (article59.expected .established .negated .negated (-1) .established).fine = none ∧
-      (article59.expected .established .negated .negated (-1) .established).trigger = .established ∧
-      (article59.expected .established .negated .negated 100 .undetermined).fine = some ⟨100, 500⟩ := by
+    (article59.expected .negated .negated .negated .established .negated 100 .established).fine = none ∧
+      (article59.expected .negated .negated .negated .established .negated 100 .established).trigger = .negated ∧
+      (article59.expected .undetermined .negated .negated .established .negated 100 .established).fine = none ∧
+      (article59.expected .undetermined .negated .negated .established .negated 100 .established).trigger = .undetermined ∧
+      (article59.expected .established .negated .negated .established .negated 100 .undetermined).fine = some ⟨100, 500⟩ ∧
+      (article59.expected .established .negated .negated .established .negated 100 .undetermined).trigger = .undetermined ∧
+      (article59.expected .established .negated .established .negated .negated (-1) .established).fine = none ∧
+      (article59.expected .established .negated .established .negated .negated (-1) .established).trigger = .established ∧
+      (article59.expected .established .negated .negated .negated .negated 100 .established).fine = none ∧
+      (article59.expected .established .negated .undetermined .negated .negated 100 .established).fine = none := by
   decide
 theorem article59_fine_characterization
-    (adulterate fake inferior : FactStatus) (gain : Int) (crime : FactStatus)
-    (range : FineRange) :
-    (article59.expected adulterate fake inferior gain crime).fine = some range ↔
-      (adulterate = .established ∨ fake = .established ∨ inferior = .established) ∧
+    (mineEnterprise tradingEnterprise adulterate fake inferior : FactStatus) (gain : Int)
+    (crime : FactStatus) (range : FineRange) :
+    (article59.expected mineEnterprise tradingEnterprise adulterate fake inferior gain crime).fine =
+        some range ↔
+      (mineEnterprise = .established ∨ tradingEnterprise = .established) ∧
+        (adulterate = .established ∨ fake = .established ∨ inferior = .established) ∧
         0 ≤ gain ∧ range = ⟨gain, 5 * gain⟩ := by
-  cases adulterate <;> cases fake <;> cases inferior <;> cases crime <;>
-    by_cases h : 0 ≤ gain <;> simp [article59, FactStatus.or, FactStatus.and, h, eq_comm]
+  have key : ((mineEnterprise.or tradingEnterprise).and
+        ((adulterate.or fake).or inferior)) = .established ↔
+      (mineEnterprise = .established ∨ tradingEnterprise = .established) ∧
+        ((adulterate = .established ∨ fake = .established) ∨
+          inferior = .established) := by
+    rw [factStatus_and_established_iff, factStatus_or_established_iff,
+      factStatus_or_established_iff, factStatus_or_established_iff]
+  show (match ((mineEnterprise.or tradingEnterprise).and
+        ((adulterate.or fake).or inferior)) with
+      | .established => if 0 ≤ gain then some ⟨gain, 5 * gain⟩ else none
+      | _ => none) = some range ↔ _
+  cases hviol : ((mineEnterprise.or tradingEnterprise).and
+      ((adulterate.or fake).or inferior)) with
+  | established =>
+      have hsub := key.mp hviol
+      by_cases hg : 0 ≤ gain
+      · show (if 0 ≤ gain then some ⟨gain, 5 * gain⟩ else none) = some range ↔ _
+        simp only [hg, ↓reduceIte]
+        constructor
+        · intro h
+          exact ⟨hsub.1, by cases hsub.2 with
+            | inl h2 => cases h2 with
+              | inl h2 => exact Or.inl h2
+              | inr h2 => exact Or.inr (Or.inl h2)
+            | inr h2 => exact Or.inr (Or.inr h2), trivial, by
+            injection h with h'; exact h'.symm⟩
+        · rintro ⟨-, -, -, rfl⟩
+          rfl
+      · show (if 0 ≤ gain then some ⟨gain, 5 * gain⟩ else none) = some range ↔ _
+        simp [hg]
+  | negated =>
+      show none = some range ↔ _
+      simp only [reduceCtorEq, false_iff]
+      rintro ⟨h1, h2, -, -⟩
+      have hest := key.mpr ⟨h1, by cases h2 with
+        | inl h2 => exact Or.inl (Or.inl h2)
+        | inr h2 => cases h2 with
+          | inl h2 => exact Or.inl (Or.inr h2)
+          | inr h2 => exact Or.inr h2⟩
+      rw [hviol] at hest
+      exact absurd hest (by decide)
+  | undetermined =>
+      show none = some range ↔ _
+      simp only [reduceCtorEq, false_iff]
+      rintro ⟨h1, h2, -, -⟩
+      have hest := key.mpr ⟨h1, by cases h2 with
+        | inl h2 => exact Or.inl (Or.inl h2)
+        | inr h2 => cases h2 with
+          | inl h2 => exact Or.inl (Or.inr h2)
+          | inr h2 => exact Or.inr h2⟩
+      rw [hviol] at hest
+      exact absurd hest (by decide)
 theorem article59_trigger_iff
-    (adulterate fake inferior : FactStatus) (gain : Int) (crime : FactStatus) :
-    (article59.expected adulterate fake inferior gain crime).trigger = .established ↔
-      (adulterate = .established ∨ fake = .established ∨ inferior = .established) ∧
+    (mineEnterprise tradingEnterprise adulterate fake inferior : FactStatus) (gain : Int)
+    (crime : FactStatus) :
+    (article59.expected mineEnterprise tradingEnterprise adulterate fake inferior gain crime).trigger =
+        .established ↔
+      (mineEnterprise = .established ∨ tradingEnterprise = .established) ∧
+        (adulterate = .established ∨ fake = .established ∨ inferior = .established) ∧
         crime = .established := by
-  cases adulterate <;> cases fake <;> cases inferior <;> cases crime <;>
-    simp [article59, FactStatus.or, FactStatus.and]
+  show (((mineEnterprise.or tradingEnterprise).and
+      ((adulterate.or fake).or inferior)).and crime) = .established ↔ _
+  rw [factStatus_and_established_iff, factStatus_and_established_iff,
+    factStatus_or_established_iff, factStatus_or_established_iff,
+    factStatus_or_established_iff]
+  constructor
+  · rintro ⟨⟨h1, (h2 | h2) | h2⟩, h3⟩
+    · exact ⟨h1, Or.inl h2, h3⟩
+    · exact ⟨h1, Or.inr (Or.inl h2), h3⟩
+    · exact ⟨h1, Or.inr (Or.inr h2), h3⟩
+  · rintro ⟨h1, h2 | (h2 | h2), h3⟩
+    · exact ⟨⟨h1, Or.inl (Or.inl h2)⟩, h3⟩
+    · exact ⟨⟨h1, Or.inl (Or.inr h2)⟩, h3⟩
+    · exact ⟨⟨h1, Or.inr h2⟩, h3⟩
+theorem article59_trigger_negated_iff
+    (mineEnterprise tradingEnterprise adulterate fake inferior : FactStatus) (gain : Int)
+    (crime : FactStatus) :
+    (article59.expected mineEnterprise tradingEnterprise adulterate fake inferior gain crime).trigger =
+        .negated ↔
+      (mineEnterprise = .negated ∧ tradingEnterprise = .negated) ∨
+        (adulterate = .negated ∧ fake = .negated ∧ inferior = .negated) ∨
+        crime = .negated := by
+  show (((mineEnterprise.or tradingEnterprise).and
+      ((adulterate.or fake).or inferior)).and crime) = .negated ↔ _
+  rw [factStatus_and_negated_iff, factStatus_and_negated_iff,
+    FactStatus.or_eq_negated_iff, FactStatus.or_eq_negated_iff,
+    FactStatus.or_eq_negated_iff]
+  constructor
+  · intro h
+    cases h with
+    | inl h =>
+        cases h with
+        | inl h => exact Or.inl h
+        | inr h => exact Or.inr (Or.inl ⟨h.1.1, h.1.2, h.2⟩)
+    | inr h => exact Or.inr (Or.inr h)
+  · intro h
+    cases h with
+    | inl h => exact Or.inl (Or.inl h)
+    | inr h =>
+        cases h with
+        | inl h => exact Or.inl (Or.inr ⟨⟨h.1, h.2.1⟩, h.2.2⟩)
+        | inr h => exact Or.inr h
 
 @[legal_model] def article63 :
     LegalModel (FactStatus → FactStatus → TwoTriggerResult) :=
   ⟨{ source := .inEdition ⟨"cn_07_010", "2016-11-07"⟩ 63 "1"
         "有下列行为之一的，由公安机关依照治安管理处罚法的有关规定处罚；构成犯罪的，由司法机关依法追究刑事责任："
      methods := [.literal]
-     conclusion := "有列举行为之一的，触发由公安机关依照治安管理处罚法的有关规定处罚；构成犯罪的，触发由司法机关依法追究刑事责任。"
-     scopeNote := "只核第63条治安管理处罚与刑事责任转致触发；冒号后列举行为镜像规范层未逐项给出原文，以单一外部事实入参，构成犯罪未定不污染治安管理处罚触发。"
-     externalFacts := ["是否有第63条列举行为之一",
+     conclusion := "有列举行为之一的，第一分量仅为依照治安管理处罚法处罚的转致核查入口，提示由公安机关依照治安管理处罚法的有关规定核查处罚适用，不是实体治安处罚认定；已构成犯罪时不得据此读成同一行为应予治安处罚，实体适用尚须核尚不够刑事处罚等治安管理处罚法条件。构成犯罪的，第二分量触发由司法机关依法追究刑事责任。"
+     scopeNote := "只核第63条治安管理处罚转致核查入口与刑事责任转致触发；第一分量明确为转致核查入口而非实体治安处罚认定，已构成犯罪时不肯定同一行为应予治安处罚，尚不够刑事处罚等实体条件不在本结论内；冒号后列举行为镜像规范层未逐项给出原文，以单一外部事实入参，构成犯罪未定不污染转致核查入口。"
+     externalFacts := ["是否有第63条列举行为之一（第一分量仅为治安管理处罚转致核查入口）",
        "是否构成犯罪"] },
    fun listedAct crime => ⟨listedAct, listedAct.and crime⟩⟩
 theorem article63_established :
@@ -307,7 +457,12 @@ theorem article63_established :
 theorem article63_gates :
     (article63.expected .negated .established).firstTrigger = .negated ∧
       (article63.expected .established .undetermined).firstTrigger = .established ∧
-      (article63.expected .established .undetermined).secondTrigger = .undetermined := by
+      (article63.expected .established .undetermined).secondTrigger = .undetermined ∧
+      (article63.expected .established .established).firstTrigger = .established ∧
+      (article63.expected .undetermined .established).firstTrigger = .undetermined ∧
+      (article63.expected .undetermined .established).secondTrigger = .undetermined ∧
+      (article63.expected .undetermined .negated).firstTrigger = .undetermined ∧
+      (article63.expected .undetermined .negated).secondTrigger = .negated := by
   decide
 theorem article63_firstTrigger_iff (listedAct crime : FactStatus) :
     (article63.expected listedAct crime).firstTrigger = .established ↔
@@ -316,6 +471,14 @@ theorem article63_firstTrigger_iff (listedAct crime : FactStatus) :
 theorem article63_secondTrigger_iff (listedAct crime : FactStatus) :
     (article63.expected listedAct crime).secondTrigger = .established ↔
       listedAct = .established ∧ crime = .established := by
+  cases listedAct <;> cases crime <;> simp [article63, FactStatus.and]
+theorem article63_firstTrigger_negated_iff (listedAct crime : FactStatus) :
+    (article63.expected listedAct crime).firstTrigger = .negated ↔
+      listedAct = .negated := by
+  cases listedAct <;> cases crime <;> simp [article63, FactStatus.and]
+theorem article63_secondTrigger_negated_iff (listedAct crime : FactStatus) :
+    (article63.expected listedAct crime).secondTrigger = .negated ↔
+      listedAct = .negated ∨ crime = .negated := by
   cases listedAct <;> cases crime <;> simp [article63, FactStatus.and]
 
 @[legal_model] def article64 :
@@ -395,7 +558,11 @@ theorem article66_established :
 theorem article66_gates :
     (article66.expected .negated .negated .negated .established).firstTrigger = .negated ∧
       (article66.expected .established .negated .negated .undetermined).firstTrigger = .established ∧
-      (article66.expected .established .negated .negated .undetermined).secondTrigger = .undetermined := by
+      (article66.expected .established .negated .negated .undetermined).secondTrigger = .undetermined ∧
+      (article66.expected .negated .established .negated .undetermined).firstTrigger = .established ∧
+      (article66.expected .negated .established .negated .undetermined).secondTrigger = .undetermined ∧
+      (article66.expected .negated .negated .undetermined .negated).firstTrigger = .undetermined ∧
+      (article66.expected .negated .negated .undetermined .negated).secondTrigger = .negated := by
   decide
 theorem article66_firstTrigger_iff (neglect favoritism abuse crime : FactStatus) :
     (article66.expected neglect favoritism abuse crime).firstTrigger = .established ↔
@@ -405,4 +572,13 @@ theorem article66_secondTrigger_iff (neglect favoritism abuse crime : FactStatus
     (article66.expected neglect favoritism abuse crime).secondTrigger = .established ↔
       (neglect = .established ∨ favoritism = .established ∨ abuse = .established) ∧
         crime = .established := by
+  cases neglect <;> cases favoritism <;> cases abuse <;> cases crime <;> simp [article66, FactStatus.or, FactStatus.and]
+theorem article66_firstTrigger_negated_iff (neglect favoritism abuse crime : FactStatus) :
+    (article66.expected neglect favoritism abuse crime).firstTrigger = .negated ↔
+      neglect = .negated ∧ favoritism = .negated ∧ abuse = .negated := by
+  cases neglect <;> cases favoritism <;> cases abuse <;> cases crime <;> simp [article66, FactStatus.or, FactStatus.and]
+theorem article66_secondTrigger_negated_iff (neglect favoritism abuse crime : FactStatus) :
+    (article66.expected neglect favoritism abuse crime).secondTrigger = .negated ↔
+      (neglect = .negated ∧ favoritism = .negated ∧ abuse = .negated) ∨
+        crime = .negated := by
   cases neglect <;> cases favoritism <;> cases abuse <;> cases crime <;> simp [article66, FactStatus.or, FactStatus.and]
