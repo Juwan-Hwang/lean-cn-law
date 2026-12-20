@@ -94,7 +94,7 @@ open CnLaw CnLaw.Organization
         "违反本法规定处理个人信息，或者处理个人信息未履行本法规定的个人信息保护义务的，由履行个人信息保护职责的部门责令改正，给予警告，没收违法所得，对违法处理个人信息的应用程序，责令暂停或者终止提供服务；拒不改正的，并处一百万元以下罚款；对直接负责的主管人员和其他直接责任人员处一万元以上十万元以下罚款。"⟩
      methods := [.literal]
      conclusion := "违反本法规定处理个人信息，或者处理个人信息未履行本法规定的个人信息保护义务，任一确立且拒不改正时，组织罚款为一百万元以下，直接负责的主管人员和其他直接责任人员罚款为一万元以上十万元以下。"
-     scopeNote := "只核第66条第1款两项罚款区间；责令改正、给予警告、没收违法所得、责令暂停或者终止提供服务不在本结论内；组织罚款下限为零表示条文未设最低额；责任人员罚款按本款句序与组织罚款同以拒不改正为前提，该前提范围待法学复核；拒不改正被否定或者未定时两项区间均无结果，不编码为零罚款。"
+     scopeNote := "只核第66条第1款两项罚款区间；责令改正、给予警告、没收违法所得、责令暂停或者终止提供服务不在本结论内；组织罚款下限为零表示条文未设最低额；责任人员罚款按本款句序与组织罚款同以拒不改正为前提，该前提范围有解释空间、待法学复核：已改正（拒不改正被否定）时本稿人员罚无区间，独立处罚读法仍给一万元以上十万元以下；拒不改正被否定或者未定时本稿两项区间均无结果，不编码为零罚款。"
      externalFacts := ["是否违反本法规定处理个人信息",
        "是否处理个人信息未履行本法规定的个人信息保护义务",
        "经责令改正后是否拒不改正"] },
@@ -143,6 +143,37 @@ theorem article66Paragraph1_person_ceiling_tenth_of_organization :
       (100000000 : Nat) = 10 * 10000000 := by
   exact ⟨rfl, rfl, rfl⟩
 
+/-- 责任人员罚款的独立全称刻画：本稿按句序同以拒不改正为
+前提（该前提范围待法学复核，已改正时本稿无区间、独立处罚
+读法仍给一万元以上十万元以下）；拒不改正被否定或者未定时
+人员罚无区间。 -/
+theorem article66Paragraph1_person_characterization
+    (unlawfulProcessing failureOfDuty refusesCorrection : FactStatus)
+    (range : FineRange) :
+    ((article66Paragraph1.expected unlawfulProcessing failureOfDuty
+        refusesCorrection).personFine = some range ↔
+      (unlawfulProcessing = .established ∨
+        failureOfDuty = .established) ∧
+        refusesCorrection = .established ∧
+        range = ⟨1000000, 10000000⟩) ∧
+    ((article66Paragraph1.expected unlawfulProcessing failureOfDuty
+        refusesCorrection).personFine = none ↔
+      ¬ ((unlawfulProcessing = .established ∨
+          failureOfDuty = .established) ∧
+        refusesCorrection = .established)) := by
+  cases unlawfulProcessing <;> cases failureOfDuty <;>
+    cases refusesCorrection <;>
+    simp [article66Paragraph1, FactStatus.or, FactStatus.and, eq_comm]
+
+theorem article66Paragraph1_only_failure_of_duty_person :
+    article66Paragraph1.expected .negated .established .established =
+        ⟨some ⟨0, 100000000⟩, some ⟨1000000, 10000000⟩⟩ ∧
+      (article66Paragraph1.expected .negated .established
+        .negated).personFine = none ∧
+      (article66Paragraph1.expected .negated .established
+        .undetermined).personFine = none := by
+  exact ⟨rfl, rfl, rfl⟩
+
 /-! ## 第66条第2款：情节严重时五千万元或者营业额百分之五 -/
 
 @[legal_model] def article66Paragraph2 :
@@ -151,7 +182,7 @@ theorem article66Paragraph1_person_ceiling_tenth_of_organization :
         "有前款规定的违法行为，情节严重的，由省级以上履行个人信息保护职责的部门责令改正，没收违法所得，并处五千万元以下或者上一年度营业额百分之五以下罚款，并可以责令暂停相关业务或者停业整顿、通报有关主管部门吊销相关业务许可或者吊销营业执照；对直接负责的主管人员和其他直接责任人员处十万元以上一百万元以下罚款，并可以决定禁止其在一定期限内担任相关企业的董事、监事、高级管理人员和个人信息保护负责人。"⟩
      methods := [.literal]
      conclusion := "有第66条第1款规定的违法行为且情节严重时，组织罚款为五千万元以下或者上一年度营业额百分之五以下，两上限取较大者为区间上限；直接负责的主管人员和其他直接责任人员罚款为十万元以上一百万元以下；暂停相关业务或者停业整顿、吊销相关业务许可或者吊销营业执照与一定期限内任职禁止的触发成立。"
-     scopeNote := "只核第66条第2款两项罚款区间与两项资格触发；责令改正、没收违法所得不在本结论内，「可以」裁量与任职禁止期限不在结论内；组织罚款下限为零表示条文未设最低额，百分之五上限取不超过上一年度营业额百分之五的最大整数分；上一年度营业额为负时组织罚款无结果，但责任人员罚款与资格触发不参与该计算、不受污染；情节严重未定时两项区间无结果、触发未定，不以第1款普通档冒充。"
+     scopeNote := "只核第66条第2款两项罚款区间与两项资格触发；责令改正、没收违法所得不在本结论内，「可以」裁量与任职禁止期限不在结论内；组织罚款下限为零表示条文未设最低额，百分之五上限取不超过上一年度营业额百分之五的最大整数分；两上限取较大者只宜解释为两种许可范围的外包络，不能据此决定个案选档或者实罚零元，该口径待法学复核；上一年度营业额为负时组织罚款无结果，但责任人员罚款与资格触发不参与该计算、不受污染；情节严重未定时两项区间无结果、触发未定，不以第1款普通档冒充。"
      externalFacts := ["是否违反本法规定处理个人信息",
        "是否处理个人信息未履行本法规定的个人信息保护义务",
        "是否情节严重",
@@ -227,6 +258,108 @@ theorem article66Paragraph2_ceiling_monotone
       Nat.div_le_div_right (Int.toNat_le_toNat h)
     omega
   · simp [article66Paragraph2, FactStatus.or, FactStatus.and, h₁]
+
+/-- 责任人员罚款的独立全称刻画：对任意三态入参与任意
+上一年度营业额（含负值）成立，营业额不参与人员罚计算。 -/
+theorem article66Paragraph2_person_characterization
+    (unlawfulProcessing failureOfDuty serious : FactStatus)
+    (priorYearTurnoverCents : Int) (range : FineRange) :
+    ((article66Paragraph2.expected unlawfulProcessing failureOfDuty serious
+        priorYearTurnoverCents).personFine = some range ↔
+      (unlawfulProcessing = .established ∨
+        failureOfDuty = .established) ∧
+        serious = .established ∧
+        range = ⟨10000000, 100000000⟩) ∧
+    ((article66Paragraph2.expected unlawfulProcessing failureOfDuty serious
+        priorYearTurnoverCents).personFine = none ↔
+      ¬ ((unlawfulProcessing = .established ∨
+          failureOfDuty = .established) ∧
+        serious = .established)) := by
+  cases unlawfulProcessing <;> cases failureOfDuty <;> cases serious <;>
+    simp [article66Paragraph2, FactStatus.or, FactStatus.and, eq_comm]
+
+theorem article66Paragraph2_suspension_or_revocation_characterization
+    (unlawfulProcessing failureOfDuty serious : FactStatus)
+    (priorYearTurnoverCents : Int) :
+    ((article66Paragraph2.expected unlawfulProcessing failureOfDuty serious
+        priorYearTurnoverCents).suspensionOrRevocation = .established ↔
+      (unlawfulProcessing = .established ∨
+        failureOfDuty = .established) ∧ serious = .established) ∧
+    ((article66Paragraph2.expected unlawfulProcessing failureOfDuty serious
+        priorYearTurnoverCents).suspensionOrRevocation = .negated ↔
+      (unlawfulProcessing = .negated ∧ failureOfDuty = .negated) ∨
+        serious = .negated) ∧
+    ((article66Paragraph2.expected unlawfulProcessing failureOfDuty serious
+        priorYearTurnoverCents).suspensionOrRevocation = .undetermined ↔
+      (((unlawfulProcessing = .undetermined ∨
+            failureOfDuty = .undetermined) ∧
+          unlawfulProcessing ≠ .established ∧
+          failureOfDuty ≠ .established) ∧
+        (serious = .established ∨ serious = .undetermined)) ∨
+        ((unlawfulProcessing = .established ∨
+            failureOfDuty = .established) ∧
+          serious = .undetermined)) := by
+  cases unlawfulProcessing <;> cases failureOfDuty <;> cases serious <;>
+    simp [article66Paragraph2, FactStatus.or, FactStatus.and]
+
+theorem article66Paragraph2_position_ban_characterization
+    (unlawfulProcessing failureOfDuty serious : FactStatus)
+    (priorYearTurnoverCents : Int) :
+    ((article66Paragraph2.expected unlawfulProcessing failureOfDuty serious
+        priorYearTurnoverCents).positionBan = .established ↔
+      (unlawfulProcessing = .established ∨
+        failureOfDuty = .established) ∧ serious = .established) ∧
+    ((article66Paragraph2.expected unlawfulProcessing failureOfDuty serious
+        priorYearTurnoverCents).positionBan = .negated ↔
+      (unlawfulProcessing = .negated ∧ failureOfDuty = .negated) ∨
+        serious = .negated) ∧
+    ((article66Paragraph2.expected unlawfulProcessing failureOfDuty serious
+        priorYearTurnoverCents).positionBan = .undetermined ↔
+      (((unlawfulProcessing = .undetermined ∨
+            failureOfDuty = .undetermined) ∧
+          unlawfulProcessing ≠ .established ∧
+          failureOfDuty ≠ .established) ∧
+        (serious = .established ∨ serious = .undetermined)) ∨
+        ((unlawfulProcessing = .established ∨
+            failureOfDuty = .established) ∧
+          serious = .undetermined)) := by
+  cases unlawfulProcessing <;> cases failureOfDuty <;> cases serious <;>
+    simp [article66Paragraph2, FactStatus.or, FactStatus.and]
+
+/-- 仅未履行保护义务成立、违法处理被否定、情节严重成立的
+对照：上一年度营业额二十亿元时组织上限一亿元、人员罚款
+十万元以上一百万元以下、两项资格触发均成立；营业额为负时
+组织区间无结果，人员罚款与两项资格触发不变。 -/
+theorem article66Paragraph2_only_failure_of_duty_serious :
+    article66Paragraph2.expected .negated .established .established
+        200000000000 =
+        ⟨some ⟨0, 10000000000⟩, some ⟨10000000, 100000000⟩,
+          .established, .established⟩ ∧
+      article66Paragraph2.expected .negated .established .established
+          (-1) =
+        ⟨none, some ⟨10000000, 100000000⟩,
+          .established, .established⟩ := by
+  decide
+
+/-- 人员罚款与两项资格触发对任意营业额取值不变，负营业额
+不污染其余输出。 -/
+theorem article66Paragraph2_person_and_qualifications_turnover_independent
+    (unlawfulProcessing failureOfDuty serious : FactStatus)
+    (turnover₁ turnover₂ : Int) :
+    (article66Paragraph2.expected unlawfulProcessing failureOfDuty serious
+        turnover₁).personFine =
+      (article66Paragraph2.expected unlawfulProcessing failureOfDuty serious
+        turnover₂).personFine ∧
+    (article66Paragraph2.expected unlawfulProcessing failureOfDuty serious
+        turnover₁).suspensionOrRevocation =
+      (article66Paragraph2.expected unlawfulProcessing failureOfDuty serious
+        turnover₂).suspensionOrRevocation ∧
+    (article66Paragraph2.expected unlawfulProcessing failureOfDuty serious
+        turnover₁).positionBan =
+      (article66Paragraph2.expected unlawfulProcessing failureOfDuty serious
+        turnover₂).positionBan := by
+  cases unlawfulProcessing <;> cases failureOfDuty <;> cases serious <;>
+    simp [article66Paragraph2, FactStatus.or, FactStatus.and]
 
 /-! ## 第67条：违法行为记入信用档案并公示 -/
 
@@ -530,6 +663,48 @@ theorem article70_all_subjects_equal
         (article70.expected violation manyRightsInfringed).designatedOrganization := by
   exact ⟨rfl, rfl⟩
 
+theorem article70_procuratorate_characterization
+    (violation manyRightsInfringed : FactStatus) :
+    ((article70.expected violation manyRightsInfringed).procuratorate =
+        .established ↔
+      violation = .established ∧ manyRightsInfringed = .established) ∧
+    ((article70.expected violation manyRightsInfringed).procuratorate =
+        .negated ↔
+      violation = .negated ∨ manyRightsInfringed = .negated) ∧
+    ((article70.expected violation manyRightsInfringed).procuratorate =
+        .undetermined ↔
+      (violation = .undetermined ∨ manyRightsInfringed = .undetermined) ∧
+        violation ≠ .negated ∧ manyRightsInfringed ≠ .negated) := by
+  cases violation <;> cases manyRightsInfringed <;> decide +revert
+
+theorem article70_consumer_organization_characterization
+    (violation manyRightsInfringed : FactStatus) :
+    ((article70.expected violation manyRightsInfringed).consumerOrganization =
+        .established ↔
+      violation = .established ∧ manyRightsInfringed = .established) ∧
+    ((article70.expected violation manyRightsInfringed).consumerOrganization =
+        .negated ↔
+      violation = .negated ∨ manyRightsInfringed = .negated) ∧
+    ((article70.expected violation manyRightsInfringed).consumerOrganization =
+        .undetermined ↔
+      (violation = .undetermined ∨ manyRightsInfringed = .undetermined) ∧
+        violation ≠ .negated ∧ manyRightsInfringed ≠ .negated) := by
+  cases violation <;> cases manyRightsInfringed <;> decide +revert
+
+theorem article70_designated_organization_characterization
+    (violation manyRightsInfringed : FactStatus) :
+    ((article70.expected violation manyRightsInfringed).designatedOrganization =
+        .established ↔
+      violation = .established ∧ manyRightsInfringed = .established) ∧
+    ((article70.expected violation manyRightsInfringed).designatedOrganization =
+        .negated ↔
+      violation = .negated ∨ manyRightsInfringed = .negated) ∧
+    ((article70.expected violation manyRightsInfringed).designatedOrganization =
+        .undetermined ↔
+      (violation = .undetermined ∨ manyRightsInfringed = .undetermined) ∧
+        violation ≠ .negated ∧ manyRightsInfringed ≠ .negated) := by
+  cases violation <;> cases manyRightsInfringed <;> decide +revert
+
 /-! ## 第71条：治安管理处罚与刑事责任转致 -/
 
 @[legal_model] def article71 :
@@ -574,6 +749,36 @@ theorem article71_criminal_iff
     (article71.expected violation publicSecurityAct crime).criminalLiability =
         .established ↔
       violation = .established ∧ crime = .established := by
+  cases violation <;> cases publicSecurityAct <;> cases crime <;>
+    decide +revert
+
+theorem article71_public_security_characterization
+    (violation publicSecurityAct crime : FactStatus) :
+    ((article71.expected violation publicSecurityAct crime).publicSecurityPunishment =
+        .established ↔
+      violation = .established ∧ publicSecurityAct = .established) ∧
+    ((article71.expected violation publicSecurityAct crime).publicSecurityPunishment =
+        .negated ↔
+      violation = .negated ∨ publicSecurityAct = .negated) ∧
+    ((article71.expected violation publicSecurityAct crime).publicSecurityPunishment =
+        .undetermined ↔
+      (violation = .undetermined ∨ publicSecurityAct = .undetermined) ∧
+        violation ≠ .negated ∧ publicSecurityAct ≠ .negated) := by
+  cases violation <;> cases publicSecurityAct <;> cases crime <;>
+    decide +revert
+
+theorem article71_criminal_characterization
+    (violation publicSecurityAct crime : FactStatus) :
+    ((article71.expected violation publicSecurityAct crime).criminalLiability =
+        .established ↔
+      violation = .established ∧ crime = .established) ∧
+    ((article71.expected violation publicSecurityAct crime).criminalLiability =
+        .negated ↔
+      violation = .negated ∨ crime = .negated) ∧
+    ((article71.expected violation publicSecurityAct crime).criminalLiability =
+        .undetermined ↔
+      (violation = .undetermined ∨ crime = .undetermined) ∧
+        violation ≠ .negated ∧ crime ≠ .negated) := by
   cases violation <;> cases publicSecurityAct <;> cases crime <;>
     decide +revert
 
