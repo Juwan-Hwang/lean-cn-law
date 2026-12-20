@@ -54,17 +54,21 @@ open CnLaw CnLaw.Organization
 /-- 第52条：金融机构有本条列举情形之一的，责令限期改正；
 情节较重的，给予警告或者处二十万元以下罚款；情节严重
 或者逾期未改正的，处二十万元以上二百万元以下罚款。
-情节较重与情节严重或者逾期未改正为并列档次条件，各自
-独立入参；两档同时确立属输入矛盾，不产生罚款区间，
-待法学复核何档优先。 -/
+情节较重与情节严重是互斥的程度判断，两者同时确立且
+逾期未确立时属程度冲突，暂不选档，待法学复核何档优先；
+逾期未改正则是限期届满后的独立后续事实，与先前的程度
+判断不相斥：情节较重、尚未严重而逾期未改正的，仍命中
+二十万元以上二百万元以下档，不标成矛盾。罚款区间为
+none 只表示暂不选档（无档确立、档次未定或者程度冲突），
+不表示罚款区间不可用。 -/
 @[legal_model] def article52 :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus →
       InstitutionPenalty) :=
   ⟨{ source := ⟨⟨.registered "cn_05_039", "2025-01-01", 52, "1"⟩,
         "金融机构有下列情形之一的，由国务院反洗钱行政主管部门或者其设区的市级以上派出机构责令限期改正；情节较重的，给予警告或者处二十万元以下罚款；情节严重或者逾期未改正的，处二十万元以上二百万元以下罚款，可以根据情形在职责范围内或者建议有关金融管理部门限制或者禁止其开展相关业务"⟩
      methods := [.literal]
-     conclusion := "有第52条列举情形之一即责令限期改正；情节较重档罚款上限二十万元，情节严重或者逾期未改正档罚款二十万元以上二百万元以下。"
-     scopeNote := "只核第52条责令限期改正与两档罚款区间；警告、限制或者禁止开展相关业务属裁量事项不建模为必然结论；列举情形的具体认定属外部事实。"
+     conclusion := "有第52条列举情形之一即责令限期改正；情节较重且未严重、未逾期档罚款上限二十万元，情节严重或者逾期未改正档罚款二十万元以上二百万元以下，逾期是独立后续事实，情节较重后逾期未改正仍入高档。"
+     scopeNote := "只核第52条责令限期改正与两档罚款区间；情节较重与情节严重同时确立且逾期未确立时属程度冲突暂不选档，区间为无只表示暂不选档、不表示区间不可用；警告、限制或者禁止开展相关业务属裁量事项不建模为必然结论；列举情形的具体认定属外部事实。"
      externalFacts := ["金融机构是否有本法第五十二条列举情形之一",
        "情节是否较重",
        "情节是否严重",
@@ -73,14 +77,16 @@ open CnLaw CnLaw.Organization
      ⟨violation,
       match violation with
       | .established =>
-        match heavier, severe.or overdue with
-        | .established, .negated =>
+        match heavier, severe, overdue with
+        | _, _, .established =>
+          some ⟨some 20000000, 200000000⟩
+        | .established, .negated, .negated =>
           some ⟨none, 20000000⟩
-        | .negated, .established =>
+        | .negated, .established, _ =>
           some ⟨some 20000000, 200000000⟩
-        | .undetermined, .established =>
+        | .undetermined, .established, _ =>
           some ⟨some 20000000, 200000000⟩
-        | _, _ => none
+        | _, _, _ => none
       | .negated => none
       | .undetermined => none⟩⟩
 
@@ -96,18 +102,15 @@ theorem article52_heavier_tier
     (h : severe.or overdue = .negated) :
     (article52.expected .established .established severe overdue).fineRange =
       some ⟨none, 20000000⟩ := by
-  simp only [article52]
-  rw [h]
+  cases severe <;> cases overdue <;> simp_all [article52, FactStatus.or]
 
 theorem article52_severe_tier (heavier : FactStatus)
     (h : heavier ≠ .established) (severe overdue : FactStatus)
     (h2 : severe.or overdue = .established) :
     (article52.expected .established heavier severe overdue).fineRange =
       some ⟨some 20000000, 200000000⟩ := by
-  cases heavier with
-  | established => exact absurd rfl h
-  | negated => simp only [article52]; rw [h2]
-  | undetermined => simp only [article52]; rw [h2]
+  cases heavier <;> cases severe <;> cases overdue <;>
+    simp_all [article52, FactStatus.or]
 
 theorem article52_severe_or_overdue_independent :
     (article52.expected .established .negated .established
@@ -120,12 +123,56 @@ theorem article52_severe_or_overdue_independent :
         .negated).fineRange = none := by
   exact ⟨rfl, rfl, rfl⟩
 
-theorem article52_both_tiers_conflict :
-    (article52.expected .established .established .established
-        .negated).fineRange = none ∧
+/-- 程度冲突与事后逾期拆开复验：情节较重且按期改正
+（未严重、未逾期）入上限二十万元档；较重、未严重而
+逾期未改正入二十万元以上二百万元以下档；期限未知
+（逾期未定）暂不选档；较重与严重同时确立且未逾期是
+程度冲突暂不选档，但逾期确立时逾期作为独立后续事实
+仍保留高档依据。 -/
+theorem article52_degree_conflict_overdue_independent :
+    (article52.expected .established .established .negated
+        .negated).fineRange = some ⟨none, 20000000⟩ ∧
       (article52.expected .established .established .negated
-        .established).fineRange = none := by
-  exact ⟨rfl, rfl⟩
+        .established).fineRange =
+        some ⟨some 20000000, 200000000⟩ ∧
+      (article52.expected .established .established .negated
+        .undetermined).fineRange = none ∧
+      (article52.expected .established .established .established
+        .negated).fineRange = none ∧
+      (article52.expected .established .established .established
+        .established).fineRange =
+        some ⟨some 20000000, 200000000⟩ ∧
+      (article52.expected .established .undetermined .negated
+        .established).fineRange =
+        some ⟨some 20000000, 200000000⟩ := by
+  exact ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
+
+/-- 第52条罚款区间的完整刻画：低档、高档与暂不选档
+（none）三者对任意三值入参逐一充要。逾期确立独立
+命中高档，不受先前程度判断影响；严重确立而较重未
+确立亦命中高档；其余组合一律暂不选档，不得换成
+其他区间。 -/
+theorem article52_fineRange_complete
+    (violation heavier severe overdue : FactStatus) :
+    ((article52.expected violation heavier severe overdue).fineRange =
+        some ⟨none, 20000000⟩ ↔
+      violation = .established ∧ heavier = .established ∧
+        severe = .negated ∧ overdue = .negated) ∧
+    ((article52.expected violation heavier severe overdue).fineRange =
+        some ⟨some 20000000, 200000000⟩ ↔
+      violation = .established ∧
+        (overdue = .established ∨
+          (severe = .established ∧ heavier ≠ .established))) ∧
+    ((article52.expected violation heavier severe overdue).fineRange =
+        none ↔
+      ¬(violation = .established ∧ heavier = .established ∧
+          severe = .negated ∧ overdue = .negated) ∧
+        ¬(violation = .established ∧
+          (overdue = .established ∨
+            (severe = .established ∧
+              heavier ≠ .established)))) := by
+  cases violation <;> cases heavier <;> cases severe <;>
+    cases overdue <;> decide
 
 theorem article52_undetermined_or_absent_none
     (heavier severe overdue : FactStatus) :
@@ -338,7 +385,13 @@ theorem article55_range_ordered (involvedCents : Int)
         Rat.intCast_nonneg.mpr (by omega)
       grind
 
-/-- 责任人员罚则结果：可以不予处罚的可用状态与罚款区间。 -/
+/-- 责任人员罚则结果：可以不予处罚的可用状态与罚款区间。
+罚款区间为 none 只表示本模型暂不选档，不表示罚款区间
+不可用、更不表示已经免罚：勤勉尽责证明成立只带来
+「可以不予处罚」的裁量选择，不当然排除处罚，是否实际
+免罚是主管机关的裁量决定，未入参时暂不选档并保留
+本款区间在选择处罚时适用；触发条件未齐备或未定时
+同样暂不选档。 -/
 @[legal_model] structure ResponsiblePersonPenalty where
   exemptionAvailable : FactStatus
   fineRange : Option FineRange
@@ -350,7 +403,9 @@ theorem article55_range_ordered (involvedCents : Int)
 警告或者处二十万元以下罚款；该等人员能够证明自己已经
 勤勉尽责采取反洗钱措施的，可以不予处罚。机构处罚的
 条款来源限定为第52至54条，责任人员身份与勤勉尽责证明
-各自独立入参。 -/
+各自独立入参。勤勉尽责证明成立时区间为 none 是裁量性
+可以不予处罚尚未行使的暂不选档，不是区间不可用：
+主管机关仍可选择处罚并适用上限二十万元档。 -/
 @[legal_model] def article56Paragraph1 :
     LegalModel (FactStatus → FactStatus → FactStatus →
       ResponsiblePersonPenalty) :=
@@ -360,8 +415,8 @@ theorem article55_range_ordered (involvedCents : Int)
      supporting := [⟨⟨⟨.registered "cn_05_039", "2025-01-01", 56, "3"⟩,
        "前两款规定的金融机构董事、监事、高级管理人员或者其他直接责任人员能够证明自己已经勤勉尽责采取反洗钱措施的，可以不予处罚"⟩,
        .relatedProvision, "能够证明已经勤勉尽责采取反洗钱措施的责任人员，可以不予处罚。"⟩]
-     conclusion := "机构依照第52至54条被处罚且人员负有责任、未证明勤勉尽责时，责任人员罚款上限二十万元；证明勤勉尽责时可以不予处罚。"
-     scopeNote := "只核第56条第1款责任人员罚款区间与第3款可以不予处罚的可用状态；警告、取消任职资格、禁止从事有关金融行业工作属裁量事项不建模为必然结论。"
+     conclusion := "机构依照第52至54条被处罚且人员负有责任、未证明勤勉尽责时，责任人员罚款上限二十万元；证明勤勉尽责时可以不予处罚可用，但不当然排除处罚，区间为无是裁量未行使的暂不选档而非区间不可用。"
+     scopeNote := "只核第56条第1款责任人员罚款区间与第3款可以不予处罚的可用状态；是否实际免罚属主管机关裁量决定未入参，勤勉已证时暂不选档、选择处罚时仍适用上限二十万元档；警告、取消任职资格、禁止从事有关金融行业工作属裁量事项不建模为必然结论。"
      externalFacts := ["金融机构是否依照本法第五十二条至第五十四条规定被处罚",
        "该人员是否为负有责任的董事、监事、高级管理人员或者其他直接责任人员",
        "该人员是否能够证明自己已经勤勉尽责采取反洗钱措施"] },
@@ -398,11 +453,63 @@ theorem article56Paragraph1_undetermined :
         .undetermined).exemptionAvailable = .negated := by
   exact ⟨rfl, rfl, rfl⟩
 
+/-- 第56条第1款完整结果刻画：可以不予处罚可用状态的
+成立、否定、未定三值与罚款区间的指定区间、暂不选档
+（none）对任意三值入参逐一充要。所有未触发选档的
+组合一律为 none，把未触发的 none 换成其他区间的
+错接变体被本定理拒绝。 -/
+theorem article56Paragraph1_complete
+    (punished responsible diligent : FactStatus) :
+    ((article56Paragraph1.expected punished responsible
+        diligent).exemptionAvailable = .established ↔
+      punished = .established ∧ responsible = .established ∧
+        diligent = .established) ∧
+    ((article56Paragraph1.expected punished responsible
+        diligent).exemptionAvailable = .negated ↔
+      punished = .negated ∨ responsible = .negated ∨
+        diligent = .negated) ∧
+    ((article56Paragraph1.expected punished responsible
+        diligent).exemptionAvailable = .undetermined ↔
+      punished ≠ .negated ∧ responsible ≠ .negated ∧
+        diligent ≠ .negated ∧
+        (punished = .undetermined ∨
+          responsible = .undetermined ∨
+          diligent = .undetermined)) ∧
+    ((article56Paragraph1.expected punished responsible
+        diligent).fineRange = some ⟨none, 20000000⟩ ↔
+      punished = .established ∧ responsible = .established ∧
+        diligent = .negated) ∧
+    ((article56Paragraph1.expected punished responsible
+        diligent).fineRange = none ↔
+      ¬(punished = .established ∧ responsible = .established ∧
+        diligent = .negated)) := by
+  cases punished <;> cases responsible <;> cases diligent <;>
+    decide
+
+/-- 裁量前提与未触发对照：勤勉已证时可以不予处罚可用
+且暂不选档（none 是裁量未行使，不是区间不可用或
+已经免罚）；勤勉被否定时选上限二十万元档；机构未被
+处罚或人员无责、勤勉为否时一律暂不选档，不得换成
+其他区间。 -/
+theorem article56Paragraph1_discretionary_and_untriggered_none :
+    article56Paragraph1.expected .established .established
+        .established = ⟨.established, none⟩ ∧
+      article56Paragraph1.expected .established .established
+        .negated = ⟨.negated, some ⟨none, 20000000⟩⟩ ∧
+      (article56Paragraph1.expected .negated .established
+        .negated).fineRange = none ∧
+      (article56Paragraph1.expected .established .negated
+        .negated).fineRange = none := by
+  exact ⟨rfl, rfl, rfl, rfl⟩
+
 /-- 第56条第2款与第3款：依照本法第五十五条规定对金融
 机构进行处罚的，还可以根据情形对负有责任的董事、监事、
 高级管理人员或者其他直接责任人员，处二十万元以上
 一百万元以下罚款；勤勉尽责证明成立时可以不予处罚。
-机构处罚的条款来源限定为第55条，与第1款来源互不替代。 -/
+机构处罚的条款来源限定为第55条，与第1款来源互不替代。
+勤勉尽责证明成立时区间为 none 是裁量性可以不予处罚
+尚未行使的暂不选档，不是区间不可用：主管机关仍可
+选择处罚并适用二十万元以上一百万元以下档。 -/
 @[legal_model] def article56Paragraph2 :
     LegalModel (FactStatus → FactStatus → FactStatus →
       ResponsiblePersonPenalty) :=
@@ -412,8 +519,8 @@ theorem article56Paragraph1_undetermined :
      supporting := [⟨⟨⟨.registered "cn_05_039", "2025-01-01", 56, "3"⟩,
        "前两款规定的金融机构董事、监事、高级管理人员或者其他直接责任人员能够证明自己已经勤勉尽责采取反洗钱措施的，可以不予处罚"⟩,
        .relatedProvision, "能够证明已经勤勉尽责采取反洗钱措施的责任人员，可以不予处罚。"⟩]
-     conclusion := "机构依照第55条被处罚且人员负有责任、未证明勤勉尽责时，责任人员罚款二十万元以上一百万元以下；证明勤勉尽责时可以不予处罚。"
-     scopeNote := "只核第56条第2款责任人员罚款区间与第3款可以不予处罚的可用状态；取消任职资格、禁止从事有关金融行业工作属裁量事项不建模为必然结论。"
+     conclusion := "机构依照第55条被处罚且人员负有责任、未证明勤勉尽责时，责任人员罚款二十万元以上一百万元以下；证明勤勉尽责时可以不予处罚可用，但不当然排除处罚，区间为无是裁量未行使的暂不选档而非区间不可用。"
+     scopeNote := "只核第56条第2款责任人员罚款区间与第3款可以不予处罚的可用状态；是否实际免罚属主管机关裁量决定未入参，勤勉已证时暂不选档、选择处罚时仍适用二十万元以上一百万元以下档；取消任职资格、禁止从事有关金融行业工作属裁量事项不建模为必然结论。"
      externalFacts := ["金融机构是否依照本法第五十五条规定被处罚",
        "该人员是否为负有责任的董事、监事、高级管理人员或者其他直接责任人员",
        "该人员是否能够证明自己已经勤勉尽责采取反洗钱措施"] },
@@ -449,6 +556,56 @@ theorem article56Paragraph2_undetermined :
       (article56Paragraph2.expected .established .negated
         .undetermined).exemptionAvailable = .negated := by
   exact ⟨rfl, rfl, rfl⟩
+
+/-- 第56条第2款完整结果刻画：可以不予处罚可用状态的
+成立、否定、未定三值与罚款区间的指定区间、暂不选档
+（none）对任意三值入参逐一充要。所有未触发选档的
+组合一律为 none，把未触发的 none 换成其他区间的
+错接变体被本定理拒绝。 -/
+theorem article56Paragraph2_complete
+    (punished responsible diligent : FactStatus) :
+    ((article56Paragraph2.expected punished responsible
+        diligent).exemptionAvailable = .established ↔
+      punished = .established ∧ responsible = .established ∧
+        diligent = .established) ∧
+    ((article56Paragraph2.expected punished responsible
+        diligent).exemptionAvailable = .negated ↔
+      punished = .negated ∨ responsible = .negated ∨
+        diligent = .negated) ∧
+    ((article56Paragraph2.expected punished responsible
+        diligent).exemptionAvailable = .undetermined ↔
+      punished ≠ .negated ∧ responsible ≠ .negated ∧
+        diligent ≠ .negated ∧
+        (punished = .undetermined ∨
+          responsible = .undetermined ∨
+          diligent = .undetermined)) ∧
+    ((article56Paragraph2.expected punished responsible
+        diligent).fineRange = some ⟨some 20000000, 100000000⟩ ↔
+      punished = .established ∧ responsible = .established ∧
+        diligent = .negated) ∧
+    ((article56Paragraph2.expected punished responsible
+        diligent).fineRange = none ↔
+      ¬(punished = .established ∧ responsible = .established ∧
+        diligent = .negated)) := by
+  cases punished <;> cases responsible <;> cases diligent <;>
+    decide
+
+/-- 裁量前提与未触发对照：勤勉已证时可以不予处罚可用
+且暂不选档（none 是裁量未行使，不是区间不可用或
+已经免罚）；勤勉被否定时选二十万元以上一百万元以下
+档；机构未被处罚或人员无责、勤勉为否时一律暂不
+选档，不得换成其他区间。 -/
+theorem article56Paragraph2_discretionary_and_untriggered_none :
+    article56Paragraph2.expected .established .established
+        .established = ⟨.established, none⟩ ∧
+      article56Paragraph2.expected .established .established
+        .negated =
+        ⟨.negated, some ⟨some 20000000, 100000000⟩⟩ ∧
+      (article56Paragraph2.expected .negated .established
+        .negated).fineRange = none ∧
+      (article56Paragraph2.expected .established .negated
+        .negated).fineRange = none := by
+  exact ⟨rfl, rfl, rfl, rfl⟩
 
 /-- 第56条两款罚款区间不重叠于下限以下：第1款上限
 二十万元恰为第2款下限，机构处罚来源不同则责任人员

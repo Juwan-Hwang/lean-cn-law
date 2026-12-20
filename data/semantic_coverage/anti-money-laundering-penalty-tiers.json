@@ -27,7 +27,13 @@
     "law_id": "cn_05_039",
     "article": "52",
     "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.PenaltyTiers",
-    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.PenaltyTiers.article52_both_tiers_conflict"
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.PenaltyTiers.article52_degree_conflict_overdue_independent"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "52",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.PenaltyTiers.article52_fineRange_complete"
   },
   {
     "law_id": "cn_05_039",
@@ -153,6 +159,18 @@
     "law_id": "cn_05_039",
     "article": "56",
     "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.PenaltyTiers.article56Paragraph1_complete"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "56",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.PenaltyTiers.article56Paragraph1_discretionary_and_untriggered_none"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "56",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.PenaltyTiers",
     "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.PenaltyTiers.article56Paragraph2_fine_iff"
   },
   {
@@ -166,6 +184,18 @@
     "article": "56",
     "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.PenaltyTiers",
     "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.PenaltyTiers.article56Paragraph2_undetermined"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "56",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.PenaltyTiers.article56Paragraph2_complete"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "56",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.PenaltyTiers.article56Paragraph2_discretionary_and_untriggered_none"
   },
   {
     "law_id": "cn_05_039",
