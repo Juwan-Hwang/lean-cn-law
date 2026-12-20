@@ -481,17 +481,27 @@ theorem article46_routes (believes : FactStatus) :
       (article46.expected believes .established).supervisoryPath =
         believes ∧
       (article46.expected believes .established).proposalDuty =
-        believes.and .negated := by
-  cases believes <;> exact ⟨rfl, rfl, rfl, rfl, rfl⟩
+        believes.and .negated ∧
+      (article46.expected believes .established).decisionAndNoticeDuty =
+        believes.and .negated ∧
+      (article46.expected .established .established).decisionAndNoticeDuty =
+        .negated ∧
+      (article46.expected .established .established).proposalDuty =
+        .negated ∧
+      (article46.expected .established .established).supervisoryPath =
+        .established := by
+  cases believes <;> exact ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 theorem article46_undetermined_route_some_route :
     (article46.expected .established .undetermined).proposalDuty =
         .undetermined ∧
       (article46.expected .established .undetermined).supervisoryPath =
         .undetermined ∧
+      (article46.expected .established .undetermined).decisionAndNoticeDuty =
+        .undetermined ∧
       (article46.expected .established .undetermined).someRouteDuty =
         .established := by
-  exact ⟨rfl, rfl, rfl⟩
+  exact ⟨rfl, rfl, rfl, rfl⟩
 
 theorem article46_some_route_iff
     (believes transferred : FactStatus) :
@@ -508,6 +518,22 @@ theorem article46_not_believed_no_route
       (article46.expected .negated transferred).supervisoryPath =
         .negated := by
   cases transferred <;> exact ⟨rfl, rfl, rfl⟩
+
+/-- 第46条决定并书面通知分量的三态全称刻画：已移送时该
+分量被否定，不因认为应当给予处分而多报；未移送才成立。 -/
+theorem article46_decision_and_notice_states
+    (believes transferred : FactStatus) :
+    ((article46.expected believes transferred).decisionAndNoticeDuty =
+        .established ↔
+      believes = .established ∧ transferred = .negated) ∧
+    ((article46.expected believes transferred).decisionAndNoticeDuty =
+        .negated ↔
+      believes = .negated ∨ transferred = .established) ∧
+    ((article46.expected believes transferred).decisionAndNoticeDuty =
+        .undetermined ↔
+      believes ≠ .negated ∧ transferred ≠ .established ∧
+        (believes = .undetermined ∨ transferred = .undetermined)) := by
+  cases believes <;> cases transferred <;> decide
 
 /-! ## 第47条：重大国情国力普查中的个人 -/
 
@@ -564,53 +590,119 @@ theorem article47_each_act_independent :
 物质利益或者职务职级等晋升的，除对其编造虚假统计资料
 或者要求他人编造虚假统计资料的行为依法追究法律责任外，
 取消荣誉称号，追缴物质利益，撤销晋升的职务职级等。
-三类所得并列独立入参，各自对应一项后果。 -/
+编造或者要求他人编造的事实与利用虚假统计资料骗取所得
+分别入参：责任保留系于编造事实，三项后果系于利用骗取
+与各该所得，三类所得并列独立、各自对应一项后果。 -/
 @[legal_model] def article48 :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus →
-      Article48Result) :=
+      FactStatus → Article48Result) :=
   ⟨{ source := ⟨⟨.registered "cn_05_003", "2024-09-13", 48, "1"⟩,
         "违反本法规定，利用虚假统计资料骗取荣誉称号、物质利益或者职务职级等晋升的，除对其编造虚假统计资料或者要求他人编造虚假统计资料的行为依法追究法律责任外，由作出有关决定的单位或者其上级单位、监察机关取消其荣誉称号，追缴获得的物质利益，撤销晋升的职务职级等"⟩
      methods := [.literal]
-     conclusion := "利用虚假统计资料骗取荣誉称号、物质利益、职务职级晋升的，分别对应取消荣誉称号、追缴物质利益、撤销晋升职务职级；编造虚假统计资料行为的法律责任不因三项后果而免除。"
-     scopeNote := "只核第48条三项后果与责任保留的触发结构；荣誉称号、物质利益与晋升的具体认定及追缴范围属外部事实或者其他规范事项。"
-     externalFacts := ["是否违反本法规定利用虚假统计资料骗取荣誉称号、物质利益或者职务职级等晋升",
+     conclusion := "利用虚假统计资料骗取荣誉称号、物质利益、职务职级晋升的，分别对应取消荣誉称号、追缴物质利益、撤销晋升职务职级；编造或者要求他人编造虚假统计资料行为的法律责任保留系于编造事实本身，不因未骗得任何所得而免除，也不由骗得所得单独推出。"
+     scopeNote := "只核第48条三项后果与责任保留的触发结构；编造事实与利用骗取所得分别入参，荣誉称号、物质利益与晋升的具体认定及追缴范围属外部事实或者其他规范事项。"
+     externalFacts := ["是否编造虚假统计资料或者要求他人编造虚假统计资料",
+       "是否违反本法规定利用虚假统计资料骗取荣誉称号、物质利益或者职务职级等晋升",
        "是否骗取荣誉称号",
        "是否骗取物质利益",
        "是否骗取职务职级等晋升"] },
-   fun violation honor benefit promotion =>
+   fun fabrication violation honor benefit promotion =>
      ⟨violation.and honor, violation.and benefit,
-      violation.and promotion, violation⟩⟩
+      violation.and promotion, fabrication⟩⟩
 
+/-- 第48条四分量肯定充要：三个充要式在最外层并列，
+责任保留单独系于编造事实。 -/
 theorem article48_consequences_iff
-    (violation honor benefit promotion : FactStatus) :
-    (article48.expected violation honor benefit promotion).cancelHonor =
-        .established ↔
-        violation = .established ∧ honor = .established ∧
-      ((article48.expected violation honor benefit
-          promotion).recoverBenefit = .established ↔
-        violation = .established ∧ benefit = .established) ∧
-      ((article48.expected violation honor benefit
-          promotion).revokePromotion = .established ↔
-        violation = .established ∧ promotion = .established) := by
-  cases violation <;> cases honor <;> cases benefit <;>
-    cases promotion <;> decide
+    (fabrication violation honor benefit promotion : FactStatus) :
+    ((article48.expected fabrication violation honor benefit
+        promotion).cancelHonor = .established ↔
+      violation = .established ∧ honor = .established) ∧
+    ((article48.expected fabrication violation honor benefit
+        promotion).recoverBenefit = .established ↔
+      violation = .established ∧ benefit = .established) ∧
+    ((article48.expected fabrication violation honor benefit
+        promotion).revokePromotion = .established ↔
+      violation = .established ∧ promotion = .established) ∧
+    ((article48.expected fabrication violation honor benefit
+        promotion).fabricationLiabilityPreserved = .established ↔
+      fabrication = .established) := by
+  cases fabrication <;> cases violation <;> cases honor <;>
+    cases benefit <;> cases promotion <;> decide
+
+/-- 第48条四分量否定充要：无荣誉时追缴与撤销的约束
+不失效，仅骗物质利益时追缴成立、取消与撤销被否定。 -/
+theorem article48_consequences_negated_iff
+    (fabrication violation honor benefit promotion : FactStatus) :
+    ((article48.expected fabrication violation honor benefit
+        promotion).cancelHonor = .negated ↔
+      violation = .negated ∨ honor = .negated) ∧
+    ((article48.expected fabrication violation honor benefit
+        promotion).recoverBenefit = .negated ↔
+      violation = .negated ∨ benefit = .negated) ∧
+    ((article48.expected fabrication violation honor benefit
+        promotion).revokePromotion = .negated ↔
+      violation = .negated ∨ promotion = .negated) ∧
+    ((article48.expected fabrication violation honor benefit
+        promotion).fabricationLiabilityPreserved = .negated ↔
+      fabrication = .negated) := by
+  cases fabrication <;> cases violation <;> cases honor <;>
+    cases benefit <;> cases promotion <;> decide
+
+/-- 第48条四分量未定充要：未定只在无确定反证且至少
+一项未定时传播。 -/
+theorem article48_consequences_undetermined_iff
+    (fabrication violation honor benefit promotion : FactStatus) :
+    ((article48.expected fabrication violation honor benefit
+        promotion).cancelHonor = .undetermined ↔
+      violation ≠ .negated ∧ honor ≠ .negated ∧
+        (violation = .undetermined ∨ honor = .undetermined)) ∧
+    ((article48.expected fabrication violation honor benefit
+        promotion).recoverBenefit = .undetermined ↔
+      violation ≠ .negated ∧ benefit ≠ .negated ∧
+        (violation = .undetermined ∨ benefit = .undetermined)) ∧
+    ((article48.expected fabrication violation honor benefit
+        promotion).revokePromotion = .undetermined ↔
+      violation ≠ .negated ∧ promotion ≠ .negated ∧
+        (violation = .undetermined ∨ promotion = .undetermined)) ∧
+    ((article48.expected fabrication violation honor benefit
+        promotion).fabricationLiabilityPreserved = .undetermined ↔
+      fabrication = .undetermined) := by
+  cases fabrication <;> cases violation <;> cases honor <;>
+    cases benefit <;> cases promotion <;> decide
 
 theorem article48_each_benefit_independent :
-    (article48.expected .established .established .undetermined
-        .negated).cancelHonor = .established ∧
-      (article48.expected .established .undetermined .established
-        .negated).recoverBenefit = .established ∧
-      (article48.expected .established .negated .undetermined
-        .established).revokePromotion = .established := by
-  exact ⟨rfl, rfl, rfl⟩
+    (article48.expected .undetermined .established .established
+        .undetermined .negated).cancelHonor = .established ∧
+      (article48.expected .undetermined .established .undetermined
+        .established .negated).recoverBenefit = .established ∧
+      (article48.expected .undetermined .established .negated
+        .undetermined .established).revokePromotion = .established ∧
+      (article48.expected .undetermined .established .negated
+        .established .negated).cancelHonor = .negated ∧
+      (article48.expected .undetermined .established .negated
+        .established .negated).recoverBenefit = .established ∧
+      (article48.expected .undetermined .established .negated
+        .established .negated).revokePromotion = .negated := by
+  exact ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
 
+/-- 编造事实确立而未利用骗得任何所得时，责任保留成立、
+三项后果被否定；骗得所得本身不推出编造责任保留。 -/
 theorem article48_liability_preserved_without_benefit :
-    (article48.expected .established .negated .negated
+    (article48.expected .established .negated .negated .negated
         .negated).fabricationLiabilityPreserved = .established ∧
-      (article48.expected .established .negated .negated
+      (article48.expected .established .negated .negated .negated
         .negated).cancelHonor = .negated ∧
+      (article48.expected .established .negated .negated .negated
+        .negated).recoverBenefit = .negated ∧
+      (article48.expected .established .negated .negated .negated
+        .negated).revokePromotion = .negated ∧
       (article48.expected .undetermined .established .established
-        .established).fabricationLiabilityPreserved = .undetermined := by
-  exact ⟨rfl, rfl, rfl⟩
+        .established .established).fabricationLiabilityPreserved =
+        .undetermined ∧
+      (article48.expected .negated .established .negated .established
+        .negated).fabricationLiabilityPreserved = .negated ∧
+      (article48.expected .negated .established .negated .established
+        .negated).recoverBenefit = .established := by
+  exact ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 end CnLaw.Semantics.Economic.Statistics.PenaltyTiers

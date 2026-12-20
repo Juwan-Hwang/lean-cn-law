@@ -175,6 +175,12 @@
   },
   {
     "law_id": "cn_05_003",
+    "article": "46",
+    "module": "CnLaw.Semantics.Economic.Statistics.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.Statistics.PenaltyTiers.article46_decision_and_notice_states"
+  },
+  {
+    "law_id": "cn_05_003",
     "article": "47",
     "module": "CnLaw.Semantics.Economic.Statistics.PenaltyTiers",
     "theorem": "CnLaw.Semantics.Economic.Statistics.PenaltyTiers.article47_iff"
@@ -190,6 +196,18 @@
     "article": "48",
     "module": "CnLaw.Semantics.Economic.Statistics.PenaltyTiers",
     "theorem": "CnLaw.Semantics.Economic.Statistics.PenaltyTiers.article48_consequences_iff"
+  },
+  {
+    "law_id": "cn_05_003",
+    "article": "48",
+    "module": "CnLaw.Semantics.Economic.Statistics.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.Statistics.PenaltyTiers.article48_consequences_negated_iff"
+  },
+  {
+    "law_id": "cn_05_003",
+    "article": "48",
+    "module": "CnLaw.Semantics.Economic.Statistics.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.Statistics.PenaltyTiers.article48_consequences_undetermined_iff"
   },
   {
     "law_id": "cn_05_003",
