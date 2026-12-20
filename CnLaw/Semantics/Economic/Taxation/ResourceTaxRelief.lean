@@ -52,6 +52,9 @@ open CnLaw CnLaw.Organization
      externalFacts := ["应税产品的销售额或销售数量", "税目税率表及省级确定的具体适用税率"] },
    fun _ base rateNum => base * rateNum⟩
 
+theorem assessment_eq (m : Method) (b r : Nat) :
+    assessment.expected m b r = b * r := rfl
+
 theorem assessment_zero (m : Method) (r : Nat) :
     assessment.expected m 0 r = 0 ∧ assessment.expected m r 0 = 0 := by
   simp [assessment]

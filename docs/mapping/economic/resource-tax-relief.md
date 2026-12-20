@@ -8,7 +8,7 @@
 
 | 条款 | 条件与边界 | 证明 |
 | --- | --- | --- |
-| 3.1、3.3 | 从价按销售额、从量按销售数量乘以具体适用税率。模型以精确分子计税额，依据或税率为零时税额为零，且对依据与税率分别单调不减。 | `assessment_zero`, `assessment_mono_base`, `assessment_mono_rate` |
+| 3.1、3.3 | 从价按销售额、从量按销售数量乘以具体适用税率。模型以精确分子计税额，任意计征方式下税额分子恒等于计税依据乘以税率分子（如依据 2、税率分子 3 得 6，恒零函数不满足），依据或税率为零时税额为零，且对依据与税率分别单调不减。 | `assessment_eq`, `assessment_zero`, `assessment_mono_base`, `assessment_mono_rate` |
 | 4 | 未分别核算或不能准确提供时从高适用税率。税率以规范化有理数输入，同计征方式且同适用单位时取高者；跨方式或跨单位无单价结构不能比较，模型显式记为未定，不虚构换算；负税率或空单位标识一律不予比较。 | `higherRate_same`, `higherRate_cross`, `higherRate_invalid` |
 | 5 | 自用应税产品纳税，自用于连续生产应税产品的不缴纳。 | `selfUse_iff`, `continuous_production_exempt` |
 | 6.1、6.2 | 免征两项；减征四项，比例依次为百分之二十、三十、四十、三十，单独核算时应纳比例依次为 80、70、60、70。 | `reductionPercent_mem`, `payable_exempt`, `payable_reduction`, `payable_reduction_values` |

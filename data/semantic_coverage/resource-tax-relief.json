@@ -3,6 +3,12 @@
     "law_id": "cn_05_056",
     "article": "3",
     "module": "CnLaw.Semantics.Economic.Taxation.ResourceTaxRelief",
+    "theorem": "CnLaw.Semantics.ResourceTaxRelief.assessment_eq"
+  },
+  {
+    "law_id": "cn_05_056",
+    "article": "3",
+    "module": "CnLaw.Semantics.Economic.Taxation.ResourceTaxRelief",
     "theorem": "CnLaw.Semantics.ResourceTaxRelief.assessment_zero"
   },
   {
