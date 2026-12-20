@@ -16,7 +16,12 @@ import CnLaw.Kernel.Organization
 以下罚款；第61条易燃易爆危险品场所与居住场所
 同楼或者未保持安全距离、其他物品场所同楼不符合
 消防技术标准五千元以上五万元以下罚款；第62条
-四类行为转致治安管理处罚法处罚；第63条两类行为
+五项行为（违反消防技术标准和管理规定生产、储存、
+运输、销售、使用、销毁易燃易爆危险品，非法携带
+易燃易爆危险品进入公共场所或者乘坐公共交通工具，
+谎报火警，阻碍消防车、消防艇执行任务，阻碍消防
+救援机构的工作人员依法执行职务）转致治安管理
+处罚法处罚；第63条两类行为
 警告或者五百元以下罚款、情节严重五日以下拘留；
 第64条六类行为尚不构成犯罪十日以上十五日以下
 拘留可以并处五百元以下罚款、情节较轻警告或者
@@ -312,48 +317,69 @@ theorem article61_ceiling_ten_times_floor :
         some ⟨500000, 5000000⟩ ∧ (5000000 : Nat) = 10 * 500000 := by
   exact ⟨rfl, rfl⟩
 
-/-! ## 第62条：四类行为转致治安管理处罚法 -/
+/-! ## 第62条：五项行为转致治安管理处罚法 -/
 
 @[legal_model] def article62 :
-    LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus) :=
+    LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := ⟨⟨.registered "cn_04_034", "2021-04-29", 62, "1"⟩,
         "有下列行为之一的，依照《中华人民共和国治安管理处罚法》的规定处罚："⟩
      methods := [.literal]
-     conclusion := "违反有关消防技术标准和管理规定生产、储存、运输、销售、使用、销毁易燃易爆危险品，非法携带易燃易爆危险品进入公共场所或者乘坐公共交通工具，阻碍消防车、消防艇执行任务，或者阻碍消防救援机构的工作人员依法执行职务，任一确立时转致治安管理处罚法处罚的触发成立。"
-     scopeNote := "只核第62条转致处罚触发，不建模治安管理处罚法的具体处罚；四类行为均被否定时触发不成立，一类未定其余被否定时触发未定。"
+     conclusion := "违反有关消防技术标准和管理规定生产、储存、运输、销售、使用、销毁易燃易爆危险品，非法携带易燃易爆危险品进入公共场所或者乘坐公共交通工具，谎报火警，阻碍消防车、消防艇执行任务，或者阻碍消防救援机构的工作人员依法执行职务，五项任一确立时转致治安管理处罚法处罚的触发成立。"
+     scopeNote := "只核第62条转致处罚触发，不建模治安管理处罚法的具体处罚；法定五项逐项独立入参，第三项为谎报火警；五项均被否定时触发不成立，无一项确立且至少一项未定时触发未定。"
      externalFacts := ["是否违反有关消防技术标准和管理规定生产、储存、运输、销售、使用、销毁易燃易爆危险品",
        "是否非法携带易燃易爆危险品进入公共场所或者乘坐公共交通工具",
+       "是否谎报火警",
        "是否阻碍消防车、消防艇执行任务",
        "是否阻碍消防救援机构的工作人员依法执行职务"] },
-   fun c1 c2 c3 c4 => ((c1.or c2).or c3).or c4⟩
+   fun c1 c2 c3 c4 c5 => (((c1.or c2).or c3).or c4).or c5⟩
 
 theorem article62_each_conduct_independent :
-    article62.expected .established .undetermined .undetermined
-        .undetermined = .established ∧
-      article62.expected .undetermined .established .undetermined
-        .undetermined = .established ∧
+    article62.expected .established .negated .negated .negated
+        .negated = .established ∧
+      article62.expected .negated .established .negated .negated
+        .negated = .established ∧
+      article62.expected .negated .negated .established .negated
+        .negated = .established ∧
+      article62.expected .negated .negated .negated .established
+        .negated = .established ∧
+      article62.expected .negated .negated .negated .negated
+        .established = .established ∧
       article62.expected .undetermined .undetermined .established
-        .undetermined = .established ∧
-      article62.expected .undetermined .undetermined .undetermined
-        .established = .established := by
-  exact ⟨rfl, rfl, rfl, rfl⟩
+        .undetermined .undetermined = .established := by
+  exact ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 theorem article62_gates :
-    article62.expected .negated .negated .negated .negated = .negated ∧
-      article62.expected .undetermined .negated .negated .negated =
-        .undetermined := by
-  exact ⟨rfl, rfl⟩
+    article62.expected .negated .negated .negated .negated .negated =
+        .negated ∧
+      article62.expected .negated .negated .undetermined .negated
+        .negated = .undetermined ∧
+      article62.expected .undetermined .negated .negated .negated
+        .negated = .undetermined := by
+  exact ⟨rfl, rfl, rfl⟩
 
-theorem article62_established_iff (c1 c2 c3 c4 : FactStatus) :
-    article62.expected c1 c2 c3 c4 = .established ↔
+theorem article62_established_iff (c1 c2 c3 c4 c5 : FactStatus) :
+    article62.expected c1 c2 c3 c4 c5 = .established ↔
       c1 = .established ∨ c2 = .established ∨ c3 = .established ∨
-        c4 = .established := by
-  cases c1 <;> cases c2 <;> cases c3 <;> cases c4 <;> decide +revert
+        c4 = .established ∨ c5 = .established := by
+  cases c1 <;> cases c2 <;> cases c3 <;> cases c4 <;> cases c5 <;>
+    decide +revert
 
-theorem article62_negated_iff (c1 c2 c3 c4 : FactStatus) :
-    article62.expected c1 c2 c3 c4 = .negated ↔
-      c1 = .negated ∧ c2 = .negated ∧ c3 = .negated ∧ c4 = .negated := by
-  cases c1 <;> cases c2 <;> cases c3 <;> cases c4 <;> decide +revert
+theorem article62_negated_iff (c1 c2 c3 c4 c5 : FactStatus) :
+    article62.expected c1 c2 c3 c4 c5 = .negated ↔
+      c1 = .negated ∧ c2 = .negated ∧ c3 = .negated ∧
+        c4 = .negated ∧ c5 = .negated := by
+  cases c1 <;> cases c2 <;> cases c3 <;> cases c4 <;> cases c5 <;>
+    decide +revert
+
+theorem article62_undetermined_iff (c1 c2 c3 c4 c5 : FactStatus) :
+    article62.expected c1 c2 c3 c4 c5 = .undetermined ↔
+      (c1 ≠ .established ∧ c2 ≠ .established ∧ c3 ≠ .established ∧
+        c4 ≠ .established ∧ c5 ≠ .established) ∧
+        (c1 = .undetermined ∨ c2 = .undetermined ∨
+          c3 = .undetermined ∨ c4 = .undetermined ∨
+            c5 = .undetermined) := by
+  cases c1 <;> cases c2 <;> cases c3 <;> cases c4 <;> cases c5 <;>
+    decide +revert
 
 /-! ## 第63条：警告或者五百元以下罚款，情节严重拘留 -/
 
@@ -480,6 +506,31 @@ theorem article64_detention_characterization
   cases notCrime <;> cases lighter <;>
     cases h : (((((c1.or c2).or c3).or c4).or c5).or c6) <;>
     simp [article64, h, eq_comm]
+
+theorem article64_fine_characterization
+    (c1 c2 c3 c4 c5 c6 notCrime lighter : FactStatus)
+    (range : FineRange) :
+    (article64.expected c1 c2 c3 c4 c5 c6 notCrime lighter).fine =
+        some range ↔
+      (c1 = .established ∨ c2 = .established ∨ c3 = .established ∨
+        c4 = .established ∨ c5 = .established ∨
+          c6 = .established) ∧
+        notCrime = .established ∧
+        (lighter = .established ∨ lighter = .negated) ∧
+        range = ⟨0, 50000⟩ := by
+  have hor : ∀ a b : FactStatus,
+      a.or b = .established ↔ a = .established ∨ b = .established := by
+    intro a b
+    cases a <;> cases b <;> decide
+  have key : (((((c1.or c2).or c3).or c4).or c5).or c6) =
+        .established ↔
+      c1 = .established ∨ c2 = .established ∨ c3 = .established ∨
+        c4 = .established ∨ c5 = .established ∨
+          c6 = .established := by
+    simp only [hor, or_assoc]
+  cases notCrime <;> cases lighter <;>
+    cases h : (((((c1.or c2).or c3).or c4).or c5).or c6) <;>
+    simp [article64, h, eq_comm, ← key]
 
 /-! ## 第66条：电器燃气不符合标准逾期不改正罚款 -/
 
@@ -702,6 +753,85 @@ theorem article69Paragraph1_tiers_meet :
         .negated .negated).personFine = some ⟨1000000, 5000000⟩ := by
   exact ⟨rfl, rfl, rfl, rfl⟩
 
+theorem article69Paragraph1_institution_fine_characterization
+    (unqualified falseDoc nonstandard serious majorLoss : FactStatus)
+    (range : FineRange) :
+    (article69Paragraph1.expected unqualified falseDoc nonstandard
+        serious majorLoss).institutionFine = some range ↔
+      ((unqualified = .established ∨ falseDoc = .established) ∧
+          nonstandard = .negated ∧ range = ⟨5000000, 10000000⟩) ∨
+        (unqualified = .negated ∧ falseDoc = .negated ∧
+          nonstandard = .established ∧ range = ⟨0, 5000000⟩) := by
+  cases unqualified <;> cases falseDoc <;> cases nonstandard <;>
+    simp [article69Paragraph1, FactStatus.or, FactStatus.and, eq_comm]
+
+theorem article69Paragraph1_person_fine_characterization
+    (unqualified falseDoc nonstandard serious majorLoss : FactStatus)
+    (range : FineRange) :
+    (article69Paragraph1.expected unqualified falseDoc nonstandard
+        serious majorLoss).personFine = some range ↔
+      ((unqualified = .established ∨ falseDoc = .established) ∧
+          nonstandard = .negated ∧ range = ⟨1000000, 5000000⟩) ∨
+        (unqualified = .negated ∧ falseDoc = .negated ∧
+          nonstandard = .established ∧ range = ⟨0, 1000000⟩) := by
+  cases unqualified <;> cases falseDoc <;> cases nonstandard <;>
+    simp [article69Paragraph1, FactStatus.or, FactStatus.and, eq_comm]
+
+theorem article69Paragraph1_stop_practice_established_iff
+    (unqualified falseDoc nonstandard serious majorLoss : FactStatus) :
+    (article69Paragraph1.expected unqualified falseDoc nonstandard
+        serious majorLoss).stopPractice = .established ↔
+      (unqualified = .established ∨ falseDoc = .established ∨
+        nonstandard = .established) ∧ serious = .established := by
+  cases unqualified <;> cases falseDoc <;> cases nonstandard <;>
+    cases serious <;> cases majorLoss <;> decide +revert
+
+theorem article69Paragraph1_stop_practice_negated_iff
+    (unqualified falseDoc nonstandard serious majorLoss : FactStatus) :
+    (article69Paragraph1.expected unqualified falseDoc nonstandard
+        serious majorLoss).stopPractice = .negated ↔
+      (unqualified = .negated ∧ falseDoc = .negated ∧
+        nonstandard = .negated) ∨ serious = .negated := by
+  cases unqualified <;> cases falseDoc <;> cases nonstandard <;>
+    cases serious <;> cases majorLoss <;> decide +revert
+
+theorem article69Paragraph1_license_ban_established_iff
+    (unqualified falseDoc nonstandard serious majorLoss : FactStatus) :
+    (article69Paragraph1.expected unqualified falseDoc nonstandard
+        serious majorLoss).licenseBan = .established ↔
+      (unqualified = .established ∨ falseDoc = .established ∨
+        nonstandard = .established) ∧ majorLoss = .established := by
+  cases unqualified <;> cases falseDoc <;> cases nonstandard <;>
+    cases serious <;> cases majorLoss <;> decide +revert
+
+theorem article69Paragraph1_license_ban_negated_iff
+    (unqualified falseDoc nonstandard serious majorLoss : FactStatus) :
+    (article69Paragraph1.expected unqualified falseDoc nonstandard
+        serious majorLoss).licenseBan = .negated ↔
+      (unqualified = .negated ∧ falseDoc = .negated ∧
+        nonstandard = .negated) ∨ majorLoss = .negated := by
+  cases unqualified <;> cases falseDoc <;> cases nonstandard <;>
+    cases serious <;> cases majorLoss <;> decide +revert
+
+theorem article69Paragraph1_serious_major_loss_cross :
+    article69Paragraph1.expected .negated .established .negated
+        .established .negated =
+        ⟨some ⟨5000000, 10000000⟩, some ⟨1000000, 5000000⟩,
+          .established, .negated⟩ ∧
+      article69Paragraph1.expected .negated .established .negated
+        .negated .established =
+        ⟨some ⟨5000000, 10000000⟩, some ⟨1000000, 5000000⟩,
+          .negated, .established⟩ ∧
+      article69Paragraph1.expected .negated .negated .established
+        .established .negated =
+        ⟨some ⟨0, 5000000⟩, some ⟨0, 1000000⟩,
+          .established, .negated⟩ ∧
+      article69Paragraph1.expected .negated .negated .established
+        .negated .established =
+        ⟨some ⟨0, 5000000⟩, some ⟨0, 1000000⟩,
+          .negated, .established⟩ := by
+  exact ⟨rfl, rfl, rfl, rfl⟩
+
 /-! ## 第69条第2款：出具失实文件赔偿与资格后果 -/
 
 @[legal_model] def article69Paragraph2 :
@@ -721,8 +851,10 @@ theorem article69Paragraph2_established :
     article69Paragraph2.expected .established .established .established =
         ⟨.established, .established⟩ ∧
       article69Paragraph2.expected .established .established .negated =
-        ⟨.established, .negated⟩ := by
-  exact ⟨rfl, rfl⟩
+        ⟨.established, .negated⟩ ∧
+      article69Paragraph2.expected .established .negated .established =
+        ⟨.negated, .established⟩ := by
+  exact ⟨rfl, rfl, rfl⟩
 
 theorem article69Paragraph2_gates :
     article69Paragraph2.expected .negated .established .established =
@@ -747,6 +879,20 @@ theorem article69Paragraph2_stop_and_ban_iff
     (article69Paragraph2.expected inaccurate loss majorLoss).stopAndBan =
         .established ↔
       inaccurate = .established ∧ majorLoss = .established := by
+  cases inaccurate <;> cases loss <;> cases majorLoss <;> decide +revert
+
+theorem article69Paragraph2_compensation_negated_iff
+    (inaccurate loss majorLoss : FactStatus) :
+    (article69Paragraph2.expected inaccurate loss majorLoss).compensation =
+        .negated ↔
+      inaccurate = .negated ∨ loss = .negated := by
+  cases inaccurate <;> cases loss <;> cases majorLoss <;> decide +revert
+
+theorem article69Paragraph2_stop_and_ban_negated_iff
+    (inaccurate loss majorLoss : FactStatus) :
+    (article69Paragraph2.expected inaccurate loss majorLoss).stopAndBan =
+        .negated ↔
+      inaccurate = .negated ∨ majorLoss = .negated := by
   cases inaccurate <;> cases loss <;> cases majorLoss <;> decide +revert
 
 end CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers

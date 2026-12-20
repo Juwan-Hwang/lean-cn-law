@@ -145,6 +145,12 @@
   },
   {
     "law_id": "cn_04_034",
+    "article": "62",
+    "module": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers.article62_undetermined_iff"
+  },
+  {
+    "law_id": "cn_04_034",
     "article": "63",
     "module": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers",
     "theorem": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers.article63_each_conduct_independent"
@@ -190,6 +196,12 @@
     "article": "64",
     "module": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers",
     "theorem": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers.article64_detention_characterization"
+  },
+  {
+    "law_id": "cn_04_034",
+    "article": "64",
+    "module": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers.article64_fine_characterization"
   },
   {
     "law_id": "cn_04_034",
@@ -291,6 +303,48 @@
     "law_id": "cn_04_034",
     "article": "69",
     "module": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers.article69Paragraph1_institution_fine_characterization"
+  },
+  {
+    "law_id": "cn_04_034",
+    "article": "69",
+    "module": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers.article69Paragraph1_person_fine_characterization"
+  },
+  {
+    "law_id": "cn_04_034",
+    "article": "69",
+    "module": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers.article69Paragraph1_stop_practice_established_iff"
+  },
+  {
+    "law_id": "cn_04_034",
+    "article": "69",
+    "module": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers.article69Paragraph1_stop_practice_negated_iff"
+  },
+  {
+    "law_id": "cn_04_034",
+    "article": "69",
+    "module": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers.article69Paragraph1_license_ban_established_iff"
+  },
+  {
+    "law_id": "cn_04_034",
+    "article": "69",
+    "module": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers.article69Paragraph1_license_ban_negated_iff"
+  },
+  {
+    "law_id": "cn_04_034",
+    "article": "69",
+    "module": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers.article69Paragraph1_serious_major_loss_cross"
+  },
+  {
+    "law_id": "cn_04_034",
+    "article": "69",
+    "module": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers",
     "theorem": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers.article69Paragraph2_established"
   },
   {
@@ -310,5 +364,17 @@
     "article": "69",
     "module": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers",
     "theorem": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers.article69Paragraph2_stop_and_ban_iff"
+  },
+  {
+    "law_id": "cn_04_034",
+    "article": "69",
+    "module": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers.article69Paragraph2_compensation_negated_iff"
+  },
+  {
+    "law_id": "cn_04_034",
+    "article": "69",
+    "module": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers.article69Paragraph2_stop_and_ban_negated_iff"
   }
 ]
