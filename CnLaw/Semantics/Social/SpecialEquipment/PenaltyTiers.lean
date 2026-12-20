@@ -83,6 +83,23 @@ theorem factStatus_and_established_iff (a b : FactStatus) :
     (a.and b) = .established ↔ a = .established ∧ b = .established := by
   cases a <;> cases b <;> simp [FactStatus.and]
 
+@[legal_auxiliary "三值析取否定条件，供并列行为附加后果否定等价的刻画证明"]
+theorem factStatus_or_negated_iff (a b : FactStatus) :
+    (a.or b) = .negated ↔ a = .negated ∧ b = .negated := by
+  cases a <;> cases b <;> simp [FactStatus.or]
+
+@[legal_auxiliary "三值合取否定条件，供情节严重门控附加后果否定等价的刻画证明"]
+theorem factStatus_and_negated_iff (a b : FactStatus) :
+    (a.and b) = .negated ↔ a = .negated ∨ b = .negated := by
+  cases a <;> cases b <;> simp [FactStatus.and]
+
+@[legal_auxiliary "三值合取未定条件，供情节严重门控附加后果未定等价的刻画证明"]
+theorem factStatus_and_undetermined_iff (a b : FactStatus) :
+    (a.and b) = .undetermined ↔
+      ¬ (a = .established ∧ b = .established) ∧
+        ¬ (a = .negated ∨ b = .negated) := by
+  cases a <;> cases b <;> simp [FactStatus.and]
+
 @[legal_model] def article74 :
     LegalModel (FactStatus → FactStatus → FactStatus → Article74Result) :=
   ⟨{ source := .inEdition ⟨"cn_06_022", "2014-01-01"⟩ 74 "1"
@@ -119,6 +136,39 @@ theorem article74_restoration_iff (conduct : FactStatus) (gains : FactStatus) (i
       (conduct = .established) ∧ installed = .established :=
   by
   cases conduct <;> cases gains <;> cases installed <;> simp [article74, FactStatus.and, eq_comm]
+theorem article74_confiscation_negated_iff (conduct : FactStatus) (gains : FactStatus) (installed : FactStatus) :
+    (article74.expected conduct gains installed).confiscationTrigger = .negated ↔
+      conduct = .negated ∨ gains = .negated :=
+  by
+  cases conduct <;> cases gains <;> cases installed <;> simp [article74, FactStatus.and, eq_comm]
+theorem article74_confiscation_undetermined_iff (conduct : FactStatus) (gains : FactStatus) (installed : FactStatus) :
+    (article74.expected conduct gains installed).confiscationTrigger = .undetermined ↔
+      ¬ (conduct = .established ∧ gains = .established) ∧
+        ¬ (conduct = .negated ∨ gains = .negated) :=
+  by
+  cases conduct <;> cases gains <;> cases installed <;> simp [article74, FactStatus.and, eq_comm]
+theorem article74_restoration_negated_iff (conduct : FactStatus) (gains : FactStatus) (installed : FactStatus) :
+    (article74.expected conduct gains installed).restorationTrigger = .negated ↔
+      conduct = .negated ∨ installed = .negated :=
+  by
+  cases conduct <;> cases gains <;> cases installed <;> simp [article74, FactStatus.and, eq_comm]
+theorem article74_restoration_undetermined_iff (conduct : FactStatus) (gains : FactStatus) (installed : FactStatus) :
+    (article74.expected conduct gains installed).restorationTrigger = .undetermined ↔
+      ¬ (conduct = .established ∧ installed = .established) ∧
+        ¬ (conduct = .negated ∨ installed = .negated) :=
+  by
+  cases conduct <;> cases gains <;> cases installed <;> simp [article74, FactStatus.and, eq_comm]
+theorem article74_review_counterexamples :
+    article74.expected .established .undetermined .negated =
+        ⟨some ⟨10000000, 50000000⟩, .undetermined, .negated⟩ ∧
+      article74.expected .established .negated .undetermined =
+        ⟨some ⟨10000000, 50000000⟩, .negated, .undetermined⟩ ∧
+      article74.expected .negated .established .established =
+        ⟨none, .negated, .negated⟩ ∧
+      article74.expected .undetermined .established .established =
+        ⟨none, .undetermined, .undetermined⟩ :=
+  by
+  decide
 @[legal_model] def article75 :
     LegalModel (FactStatus → Option FineRange) :=
   ⟨{ source := .inEdition ⟨"cn_06_022", "2014-01-01"⟩ 75 "1"
@@ -296,6 +346,39 @@ theorem article79_additional_iff (manufacture : FactStatus) (installation : Fact
       (((((manufacture = .established ∨ installation = .established) ∨ alteration = .established) ∨ majorRepair = .established) ∨ boilerCleaning = .established) ∧ overdue = .established) ∧ serious = .established :=
   by
   simp [article79, factStatus_or_established_iff, factStatus_and_established_iff]
+theorem article79_additional_negated_iff (manufacture : FactStatus) (installation : FactStatus) (alteration : FactStatus) (majorRepair : FactStatus) (boilerCleaning : FactStatus) (overdue : FactStatus) (serious : FactStatus) :
+    (article79.expected manufacture installation alteration majorRepair boilerCleaning overdue serious).additionalConsequence = .negated ↔
+      ((((manufacture = .negated ∧ installation = .negated) ∧ alteration = .negated) ∧
+          majorRepair = .negated) ∧ boilerCleaning = .negated ∨
+        overdue = .negated) ∨ serious = .negated :=
+  by
+  simp [article79, factStatus_or_negated_iff, factStatus_and_negated_iff]
+theorem article79_additional_undetermined_iff (manufacture : FactStatus) (installation : FactStatus) (alteration : FactStatus) (majorRepair : FactStatus) (boilerCleaning : FactStatus) (overdue : FactStatus) (serious : FactStatus) :
+    (article79.expected manufacture installation alteration majorRepair boilerCleaning overdue serious).additionalConsequence = .undetermined ↔
+      ¬ ((((((manufacture = .established ∨ installation = .established) ∨
+            alteration = .established) ∨ majorRepair = .established) ∨
+          boilerCleaning = .established) ∧ overdue = .established) ∧
+        serious = .established) ∧
+        ¬ (((((manufacture = .negated ∧ installation = .negated) ∧
+            alteration = .negated) ∧ majorRepair = .negated) ∧
+          boilerCleaning = .negated ∨ overdue = .negated) ∨
+          serious = .negated) :=
+  by
+  simp [article79, factStatus_and_undetermined_iff, factStatus_and_established_iff,
+    factStatus_or_established_iff, factStatus_and_negated_iff, factStatus_or_negated_iff]
+theorem article79_review_counterexamples :
+    article79.expected .negated .negated .negated .negated .established .established .undetermined =
+        ⟨some ⟨5000000, 20000000⟩, .undetermined⟩ ∧
+      article79.expected .negated .negated .negated .negated .established .established .negated =
+        ⟨some ⟨5000000, 20000000⟩, .negated⟩ ∧
+      article79.expected .negated .negated .negated .negated .established .established .established =
+        ⟨some ⟨5000000, 20000000⟩, .established⟩ ∧
+      article79.expected .negated .negated .negated .negated .negated .established .established =
+        ⟨none, .negated⟩ ∧
+      article79.expected .negated .negated .negated .negated .established .undetermined .established =
+        ⟨none, .undetermined⟩ :=
+  by
+  decide
 @[legal_model] def article81Paragraph2 :
     LegalModel (FactStatus → FactStatus → FactStatus → Option FineRange) :=
   ⟨{ source := .inEdition ⟨"cn_06_022", "2014-01-01"⟩ 81 "2"
@@ -363,6 +446,31 @@ theorem article81Paragraph3_additional_iff (alter : FactStatus) (resell : FactSt
       (alter = .established ∨ resell = .established ∨ rent = .established ∨ lend = .established) ∧ serious = .established :=
   by
   cases alter <;> cases resell <;> cases rent <;> cases lend <;> cases serious <;> simp [article81Paragraph3, FactStatus.and, FactStatus.or, eq_comm]
+theorem article81Paragraph3_additional_negated_iff (alter : FactStatus) (resell : FactStatus) (rent : FactStatus) (lend : FactStatus) (serious : FactStatus) :
+    (article81Paragraph3.expected alter resell rent lend serious).additionalConsequence = .negated ↔
+      (alter = .negated ∧ resell = .negated ∧ rent = .negated ∧ lend = .negated) ∨
+        serious = .negated :=
+  by
+  cases alter <;> cases resell <;> cases rent <;> cases lend <;> cases serious <;> simp [article81Paragraph3, FactStatus.and, FactStatus.or, eq_comm]
+theorem article81Paragraph3_additional_undetermined_iff (alter : FactStatus) (resell : FactStatus) (rent : FactStatus) (lend : FactStatus) (serious : FactStatus) :
+    (article81Paragraph3.expected alter resell rent lend serious).additionalConsequence = .undetermined ↔
+      ¬ ((alter = .established ∨ resell = .established ∨ rent = .established ∨
+          lend = .established) ∧ serious = .established) ∧
+        ¬ ((alter = .negated ∧ resell = .negated ∧ rent = .negated ∧
+          lend = .negated) ∨ serious = .negated) :=
+  by
+  cases alter <;> cases resell <;> cases rent <;> cases lend <;> cases serious <;> simp [article81Paragraph3, FactStatus.and, FactStatus.or, eq_comm]
+theorem article81Paragraph3_review_counterexamples :
+    article81Paragraph3.expected .negated .negated .negated .established .undetermined =
+        ⟨some ⟨5000000, 50000000⟩, .undetermined⟩ ∧
+      article81Paragraph3.expected .negated .negated .negated .established .negated =
+        ⟨some ⟨5000000, 50000000⟩, .negated⟩ ∧
+      article81Paragraph3.expected .negated .negated .negated .established .established =
+        ⟨some ⟨5000000, 50000000⟩, .established⟩ ∧
+      article81Paragraph3.expected .negated .negated .negated .negated .established =
+        ⟨none, .negated⟩ :=
+  by
+  decide
 @[legal_model] def article85Paragraph2 :
     LegalModel (FactStatus → FactStatus → Option FineRange) :=
   ⟨{ source := .inEdition ⟨"cn_06_022", "2014-01-01"⟩ 85 "2"
@@ -454,6 +562,10 @@ theorem article88Paragraph2_negated_iff (conduct : FactStatus) :
     article88Paragraph2.expected conduct = .negated ↔ conduct = .negated :=
   by
   cases conduct <;> simp [article88Paragraph2, eq_comm]
+theorem article88Paragraph2_undetermined_iff (conduct : FactStatus) :
+    article88Paragraph2.expected conduct = .undetermined ↔ conduct = .undetermined :=
+  by
+  cases conduct <;> simp [article88Paragraph2]
 @[legal_model] def article93Paragraph2 :
     LegalModel (FactStatus → FactStatus → FineTriggerResult) :=
   ⟨{ source := .inEdition ⟨"cn_06_022", "2014-01-01"⟩ 93 "2"
@@ -484,6 +596,30 @@ theorem article93Paragraph2_additional_iff (conduct : FactStatus) (serious : Fac
       (conduct = .established) ∧ serious = .established :=
   by
   cases conduct <;> cases serious <;> simp [article93Paragraph2, FactStatus.and, eq_comm]
+theorem article93Paragraph2_additional_negated_iff (conduct : FactStatus) (serious : FactStatus) :
+    (article93Paragraph2.expected conduct serious).additionalConsequence = .negated ↔
+      conduct = .negated ∨ serious = .negated :=
+  by
+  cases conduct <;> cases serious <;> simp [article93Paragraph2, FactStatus.and, eq_comm]
+theorem article93Paragraph2_additional_undetermined_iff (conduct : FactStatus) (serious : FactStatus) :
+    (article93Paragraph2.expected conduct serious).additionalConsequence = .undetermined ↔
+      ¬ (conduct = .established ∧ serious = .established) ∧
+        ¬ (conduct = .negated ∨ serious = .negated) :=
+  by
+  cases conduct <;> cases serious <;> simp [article93Paragraph2, FactStatus.and, eq_comm]
+theorem article93Paragraph2_review_counterexamples :
+    article93Paragraph2.expected .established .undetermined =
+        ⟨some ⟨500000, 5000000⟩, .undetermined⟩ ∧
+      article93Paragraph2.expected .established .negated =
+        ⟨some ⟨500000, 5000000⟩, .negated⟩ ∧
+      article93Paragraph2.expected .established .established =
+        ⟨some ⟨500000, 5000000⟩, .established⟩ ∧
+      article93Paragraph2.expected .negated .established =
+        ⟨none, .negated⟩ ∧
+      article93Paragraph2.expected .undetermined .established =
+        ⟨none, .undetermined⟩ :=
+  by
+  decide
 @[legal_model] def article95Paragraph1 :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus → Option FineRange) :=
   ⟨{ source := .inEdition ⟨"cn_06_022", "2014-01-01"⟩ 95 "1"
@@ -553,6 +689,31 @@ theorem article95Paragraph2_additional_iff (use : FactStatus) (swap : FactStatus
       (use = .established ∨ swap = .established ∨ transfer = .established ∨ damage = .established) ∧ serious = .established :=
   by
   cases use <;> cases swap <;> cases transfer <;> cases damage <;> cases serious <;> simp [article95Paragraph2, FactStatus.and, FactStatus.or, eq_comm]
+theorem article95Paragraph2_additional_negated_iff (use : FactStatus) (swap : FactStatus) (transfer : FactStatus) (damage : FactStatus) (serious : FactStatus) :
+    (article95Paragraph2.expected use swap transfer damage serious).additionalConsequence = .negated ↔
+      (use = .negated ∧ swap = .negated ∧ transfer = .negated ∧ damage = .negated) ∨
+        serious = .negated :=
+  by
+  cases use <;> cases swap <;> cases transfer <;> cases damage <;> cases serious <;> simp [article95Paragraph2, FactStatus.and, FactStatus.or, eq_comm]
+theorem article95Paragraph2_additional_undetermined_iff (use : FactStatus) (swap : FactStatus) (transfer : FactStatus) (damage : FactStatus) (serious : FactStatus) :
+    (article95Paragraph2.expected use swap transfer damage serious).additionalConsequence = .undetermined ↔
+      ¬ ((use = .established ∨ swap = .established ∨ transfer = .established ∨
+          damage = .established) ∧ serious = .established) ∧
+        ¬ ((use = .negated ∧ swap = .negated ∧ transfer = .negated ∧
+          damage = .negated) ∨ serious = .negated) :=
+  by
+  cases use <;> cases swap <;> cases transfer <;> cases damage <;> cases serious <;> simp [article95Paragraph2, FactStatus.and, FactStatus.or, eq_comm]
+theorem article95Paragraph2_review_counterexamples :
+    article95Paragraph2.expected .negated .negated .established .negated .undetermined =
+        ⟨some ⟨5000000, 20000000⟩, .undetermined⟩ ∧
+      article95Paragraph2.expected .negated .negated .established .negated .negated =
+        ⟨some ⟨5000000, 20000000⟩, .negated⟩ ∧
+      article95Paragraph2.expected .negated .negated .established .negated .established =
+        ⟨some ⟨5000000, 20000000⟩, .established⟩ ∧
+      article95Paragraph2.expected .negated .negated .negated .negated .established =
+        ⟨none, .negated⟩ :=
+  by
+  decide
 @[legal_model] def article96 :
     LegalModel (FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := .inEdition ⟨"cn_06_022", "2014-01-01"⟩ 96 "1"
@@ -578,6 +739,12 @@ theorem article96_established_iff (revoked : FactStatus) (withinThreeYears : Fac
   cases revoked <;> cases withinThreeYears <;> simp [article96, FactStatus.and, eq_comm]
 theorem article96_negated_iff (revoked : FactStatus) (withinThreeYears : FactStatus) :
     article96.expected revoked withinThreeYears = .negated ↔ revoked = .negated ∨ withinThreeYears = .negated :=
+  by
+  cases revoked <;> cases withinThreeYears <;> simp [article96, FactStatus.and, eq_comm]
+theorem article96_undetermined_iff (revoked : FactStatus) (withinThreeYears : FactStatus) :
+    article96.expected revoked withinThreeYears = .undetermined ↔
+      ¬ (revoked = .established ∧ withinThreeYears = .established) ∧
+        ¬ (revoked = .negated ∨ withinThreeYears = .negated) :=
   by
   cases revoked <;> cases withinThreeYears <;> simp [article96, FactStatus.and, eq_comm]
 @[legal_model] def article97Paragraph2 :
@@ -606,6 +773,14 @@ theorem article97Paragraph2_established_iff (civil : FactStatus) (fineDuty : Fac
   cases civil <;> cases fineDuty <;> cases insufficient <;> simp [article97Paragraph2, FactStatus.and, eq_comm]
 theorem article97Paragraph2_negated_iff (civil : FactStatus) (fineDuty : FactStatus) (insufficient : FactStatus) :
     article97Paragraph2.expected civil fineDuty insufficient = .negated ↔ civil = .negated ∨ fineDuty = .negated ∨ insufficient = .negated :=
+  by
+  cases civil <;> cases fineDuty <;> cases insufficient <;> simp [article97Paragraph2, FactStatus.and, eq_comm]
+
+theorem article97Paragraph2_undetermined_iff (civil : FactStatus) (fineDuty : FactStatus) (insufficient : FactStatus) :
+    article97Paragraph2.expected civil fineDuty insufficient = .undetermined ↔
+      ¬ (civil = .established ∧ fineDuty = .established ∧
+        insufficient = .established) ∧
+        ¬ (civil = .negated ∨ fineDuty = .negated ∨ insufficient = .negated) :=
   by
   cases civil <;> cases fineDuty <;> cases insufficient <;> simp [article97Paragraph2, FactStatus.and, eq_comm]
 
