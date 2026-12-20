@@ -69,6 +69,36 @@
     "law_id": "cn_05_016",
     "article": "23",
     "module": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers.article23Paragraph1_fine_high_amount"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "23",
+    "module": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers.article23Paragraph1_fine_low_or_none"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "23",
+    "module": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers.article23Paragraph1_fine_none_without_conduct"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "23",
+    "module": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers.article23Paragraph1_revoke_spec"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "23",
+    "module": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers.article23Paragraph1_six_million_fixed"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "23",
+    "module": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers",
     "theorem": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers.article23Paragraph2Exemption_all_established"
   },
   {
@@ -105,6 +135,12 @@
     "law_id": "cn_05_016",
     "article": "24",
     "module": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers.article24Paragraph1_full_spec"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "24",
+    "module": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers",
     "theorem": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers.article24Paragraph2_each_independent"
   },
   {
@@ -112,6 +148,12 @@
     "article": "24",
     "module": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers",
     "theorem": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers.article24Paragraph2_ceiling_matches_unit_normal_ceiling"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "24",
+    "module": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers.article24Paragraph2_full_spec"
   },
   {
     "law_id": "cn_05_016",
@@ -133,6 +175,12 @@
   },
   {
     "law_id": "cn_05_016",
+    "article": "25",
+    "module": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers.article25Paragraph1_full_spec"
+  },
+  {
+    "law_id": "cn_05_016",
     "article": "26",
     "module": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers",
     "theorem": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers.article26_tiers"
@@ -151,6 +199,12 @@
   },
   {
     "law_id": "cn_05_016",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers.article26_full_spec"
+  },
+  {
+    "law_id": "cn_05_016",
     "article": "27",
     "module": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers",
     "theorem": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers.article27_established_and_gates"
@@ -160,6 +214,12 @@
     "article": "27",
     "module": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers",
     "theorem": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers.article27_floor_le_ceiling"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "27",
+    "module": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers.article27_full_spec"
   },
   {
     "law_id": "cn_05_016",
@@ -181,6 +241,12 @@
   },
   {
     "law_id": "cn_05_016",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers.article28_full_spec"
+  },
+  {
+    "law_id": "cn_05_016",
     "article": "29",
     "module": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers",
     "theorem": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers.article29_each_paragraph_independent"
@@ -196,6 +262,12 @@
     "article": "29",
     "module": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers",
     "theorem": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers.article29_tiers_meet"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers.article29_full_spec"
   },
   {
     "law_id": "cn_05_016",
@@ -217,6 +289,12 @@
   },
   {
     "law_id": "cn_05_016",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers.article30_full_spec"
+  },
+  {
+    "law_id": "cn_05_016",
     "article": "31",
     "module": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers",
     "theorem": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers.article31_tiers"
@@ -232,5 +310,17 @@
     "article": "31",
     "module": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers",
     "theorem": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers.article31_tiers_meet"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "31",
+    "module": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers.article31_full_spec"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "31",
+    "module": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers.article31_common_premise_counterexamples"
   }
 ]

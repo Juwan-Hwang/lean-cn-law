@@ -250,6 +250,89 @@ theorem article23Paragraph1_serious_revokes (amountCents : Nat) :
         (some amountCents)).revokeLicence = .negated := by
   exact ⟨rfl, rfl, rfl⟩
 
+/-- 第23条第1款高档全区间规格：任一行为确立且违法经营额
+达到五万元时，对任意经营额、任意情节严重状态，罚款
+上限恒为经营额五倍，不在门槛处封顶。 -/
+theorem article23Paragraph1_fine_high_amount
+    (confusion helping serious : FactStatus) (amountCents : Nat)
+    (hconduct : confusion = .established ∨ helping = .established)
+    (hthreshold : 5000000 ≤ amountCents) :
+    (article23Paragraph1.expected confusion helping serious
+        (some amountCents)).fine = some ⟨0, 5 * amountCents⟩ := by
+  cases confusion <;> cases helping <;> cases serious <;>
+    simp_all [article23Paragraph1, FactStatus.or]
+
+/-- 第23条第1款低档与无经营额规格：任一行为确立时，
+没有违法经营额或者经营额不足五万元的，对任意情节
+严重状态罚款上限恒为二十五万元。 -/
+theorem article23Paragraph1_fine_low_or_none
+    (confusion helping serious : FactStatus)
+    (operatingAmountCents : Option Nat)
+    (hconduct : confusion = .established ∨ helping = .established)
+    (hlow : operatingAmountCents = none ∨
+      ∃ amountCents, operatingAmountCents = some amountCents ∧
+        amountCents < 5000000) :
+    (article23Paragraph1.expected confusion helping serious
+        operatingAmountCents).fine = some ⟨0, 25000000⟩ := by
+  rcases hlow with rfl | ⟨amountCents, rfl, hlt⟩
+  · cases confusion <;> cases helping <;> cases serious <;>
+      simp_all [article23Paragraph1, FactStatus.or]
+  · cases confusion <;> cases helping <;> cases serious <;>
+      simp_all [article23Paragraph1, FactStatus.or,
+        show ¬ 5000000 ≤ amountCents by omega]
+
+/-- 第23条第1款未定与否定分支保证：混淆与帮助均未
+确立（被否定或者未定的任意组合）时，对任意情节严重
+状态与任意经营额（含无经营额）罚款区间无结果。 -/
+theorem article23Paragraph1_fine_none_without_conduct
+    (confusion helping serious : FactStatus)
+    (operatingAmountCents : Option Nat)
+    (hconfusion : confusion ≠ .established)
+    (hhelping : helping ≠ .established) :
+    (article23Paragraph1.expected confusion helping serious
+        operatingAmountCents).fine = none := by
+  cases confusion <;> cases helping <;> cases serious <;>
+    simp_all [article23Paragraph1, FactStatus.or]
+
+/-- 第23条第1款吊照列三态全称刻画：对任意行为、情节
+严重状态与任意经营额（含无经营额），吊销结论确立
+当且仅当任一行为与情节严重均确立，被否定当且仅当
+两行为均被否定或者情节严重被否定，其余组合未定。 -/
+theorem article23Paragraph1_revoke_spec
+    (confusion helping serious : FactStatus)
+    (operatingAmountCents : Option Nat) :
+    ((article23Paragraph1.expected confusion helping serious
+        operatingAmountCents).revokeLicence = .established ↔
+      (confusion = .established ∨ helping = .established) ∧
+        serious = .established) ∧
+    ((article23Paragraph1.expected confusion helping serious
+        operatingAmountCents).revokeLicence = .negated ↔
+      (confusion = .negated ∧ helping = .negated) ∨
+        serious = .negated) ∧
+    ((article23Paragraph1.expected confusion helping serious
+        operatingAmountCents).revokeLicence = .undetermined ↔
+      ¬ ((confusion = .established ∨ helping = .established) ∧
+          serious = .established) ∧
+        ¬ ((confusion = .negated ∧ helping = .negated) ∨
+          serious = .negated)) := by
+  cases confusion <;> cases helping <;> cases serious <;>
+    simp [article23Paragraph1, FactStatus.or, FactStatus.and]
+
+/-- 审查反例固定对照：违法经营额六万元（6000000 分）
+时，混淆或者帮助任一单独确立的罚款上限均为三十万元
+（30000000 分），不是 29999999 分；情节严重确立时
+吊销成立、被否定时吊销被否定。 -/
+theorem article23Paragraph1_six_million_fixed :
+    (article23Paragraph1.expected .established .negated .negated
+        (some 6000000)).fine = some ⟨0, 30000000⟩ ∧
+      (article23Paragraph1.expected .negated .established .negated
+        (some 6000000)).fine = some ⟨0, 30000000⟩ ∧
+      (article23Paragraph1.expected .established .negated .established
+        (some 6000000)).revokeLicence = .established ∧
+      (article23Paragraph1.expected .negated .established .negated
+        (some 6000000)).revokeLicence = .negated := by
+  exact ⟨rfl, rfl, rfl, rfl⟩
+
 /-! ## 第23条第2款：销售者不知道且能证明合法取得并说明提供者 -/
 
 @[legal_model] def article23Paragraph2Exemption :
@@ -345,6 +428,40 @@ theorem article24Paragraph1_tiers_meet_at_one_million :
   exact ⟨rfl, rfl, rfl⟩
 
 
+/-- 第24条第1款全称规格：对任意贿赂、收受与情节严重
+状态，普通档、严重档与无结果分支及吊照列三态均按
+两行为析取与情节严重精确刻画。 -/
+theorem article24Paragraph1_full_spec
+    (bribing receiving serious : FactStatus) :
+    ((article24Paragraph1.expected bribing receiving serious).fine =
+        some ⟨10000000, 100000000⟩ ↔
+      (bribing = .established ∨ receiving = .established) ∧
+        serious = .negated) ∧
+    ((article24Paragraph1.expected bribing receiving serious).fine =
+        some ⟨100000000, 500000000⟩ ↔
+      (bribing = .established ∨ receiving = .established) ∧
+        serious = .established) ∧
+    ((article24Paragraph1.expected bribing receiving serious).fine =
+        none ↔
+      ¬ ((bribing = .established ∨ receiving = .established) ∧
+        (serious = .negated ∨ serious = .established))) ∧
+    ((article24Paragraph1.expected bribing receiving serious).revokeLicence =
+        .established ↔
+      (bribing = .established ∨ receiving = .established) ∧
+        serious = .established) ∧
+    ((article24Paragraph1.expected bribing receiving serious).revokeLicence =
+        .negated ↔
+      (bribing = .negated ∧ receiving = .negated) ∨
+        serious = .negated) ∧
+    ((article24Paragraph1.expected bribing receiving serious).revokeLicence =
+        .undetermined ↔
+      ¬ ((bribing = .established ∨ receiving = .established) ∧
+          serious = .established) ∧
+        ¬ ((bribing = .negated ∧ receiving = .negated) ∨
+          serious = .negated)) := by
+  cases bribing <;> cases receiving <;> cases serious <;> decide
+
+
 /-! ## 第24条第2款 -/
 
 @[legal_model] def article24Paragraph2 :
@@ -376,6 +493,21 @@ theorem article24Paragraph2_ceiling_matches_unit_normal_ceiling :
       (article24Paragraph1.expected .established .negated .negated).fine =
         some ⟨10000000, 100000000⟩ := by
   exact ⟨rfl, rfl⟩
+
+
+/-- 第24条第2款全称规格：对任意两类个人责任状态，
+罚款上限一百万元当且仅当任一确立，其余组合无结果。 -/
+theorem article24Paragraph2_full_spec
+    (personalResponsibility receiving : FactStatus) :
+    (article24Paragraph2.expected personalResponsibility receiving =
+        some ⟨0, 100000000⟩ ↔
+      personalResponsibility = .established ∨
+        receiving = .established) ∧
+    (article24Paragraph2.expected personalResponsibility receiving =
+        none ↔
+      ¬ (personalResponsibility = .established ∨
+        receiving = .established)) := by
+  cases personalResponsibility <;> cases receiving <;> decide
 
 
 /-! ## 第25条 -/
@@ -427,6 +559,40 @@ theorem article25Paragraph1_tiers_meet :
   exact ⟨rfl, rfl, rfl⟩
 
 
+/-- 第25条第1款全称规格：对任意宣传、帮助宣传与情节
+严重状态，普通档、严重档与无结果分支及吊照列三态
+均按两行为析取与情节严重精确刻画。 -/
+theorem article25Paragraph1_full_spec
+    (publicity helping serious : FactStatus) :
+    ((article25Paragraph1.expected publicity helping serious).fine =
+        some ⟨0, 100000000⟩ ↔
+      (publicity = .established ∨ helping = .established) ∧
+        serious = .negated) ∧
+    ((article25Paragraph1.expected publicity helping serious).fine =
+        some ⟨100000000, 200000000⟩ ↔
+      (publicity = .established ∨ helping = .established) ∧
+        serious = .established) ∧
+    ((article25Paragraph1.expected publicity helping serious).fine =
+        none ↔
+      ¬ ((publicity = .established ∨ helping = .established) ∧
+        (serious = .negated ∨ serious = .established))) ∧
+    ((article25Paragraph1.expected publicity helping serious).revokeLicence =
+        .established ↔
+      (publicity = .established ∨ helping = .established) ∧
+        serious = .established) ∧
+    ((article25Paragraph1.expected publicity helping serious).revokeLicence =
+        .negated ↔
+      (publicity = .negated ∧ helping = .negated) ∨
+        serious = .negated) ∧
+    ((article25Paragraph1.expected publicity helping serious).revokeLicence =
+        .undetermined ↔
+      ¬ ((publicity = .established ∨ helping = .established) ∧
+          serious = .established) ∧
+        ¬ ((publicity = .negated ∧ helping = .negated) ∨
+          serious = .negated)) := by
+  cases publicity <;> cases helping <;> cases serious <;> decide
+
+
 /-! ## 第26条 -/
 
 @[legal_model] def article26 :
@@ -470,6 +636,21 @@ theorem article26_tiers_meet :
   exact ⟨rfl, rfl, rfl⟩
 
 
+/-- 第26条全称规格：对任意侵犯商业秘密与情节严重状态，普通档、严重档与无结果分支精确刻画。 -/
+theorem article26_full_spec
+    (violation serious : FactStatus) :
+    (article26.expected violation serious =
+        some ⟨10000000, 100000000⟩ ↔
+      violation = .established ∧ serious = .negated) ∧
+    (article26.expected violation serious =
+        some ⟨100000000, 500000000⟩ ↔
+      violation = .established ∧ serious = .established) ∧
+    (article26.expected violation serious = none ↔
+      ¬ (violation = .established ∧
+        (serious = .negated ∨ serious = .established))) := by
+  cases violation <;> cases serious <;> decide
+
+
 /-! ## 第27条 -/
 
 @[legal_model] def article27 :
@@ -498,6 +679,16 @@ theorem article27_floor_le_ceiling (range : FineRange)
   simp only [article27] at h
   cases h
   exact ⟨by decide, rfl⟩
+
+
+/-- 第27条全称规格：对任意有奖销售违反状态，罚款
+五万元至五十万元当且仅当违反确立，其余状态无结果。 -/
+theorem article27_full_spec (violation : FactStatus) :
+    (article27.expected violation = some ⟨5000000, 50000000⟩ ↔
+      violation = .established) ∧
+    (article27.expected violation = none ↔
+      violation ≠ .established) := by
+  cases violation <;> decide
 
 
 /-! ## 第28条 -/
@@ -541,6 +732,21 @@ theorem article28_tiers_meet :
         some ⟨100000000, 500000000⟩ ∧
       (100000000 : Nat) = 100000000 := by
   exact ⟨rfl, rfl, rfl⟩
+
+
+/-- 第28条全称规格：对任意损害商业信誉、商品声誉与情节严重状态，普通档、严重档与无结果分支精确刻画。 -/
+theorem article28_full_spec
+    (violation serious : FactStatus) :
+    (article28.expected violation serious =
+        some ⟨10000000, 100000000⟩ ↔
+      violation = .established ∧ serious = .negated) ∧
+    (article28.expected violation serious =
+        some ⟨100000000, 500000000⟩ ↔
+      violation = .established ∧ serious = .established) ∧
+    (article28.expected violation serious = none ↔
+      ¬ (violation = .established ∧
+        (serious = .negated ∨ serious = .established))) := by
+  cases violation <;> cases serious <;> decide
 
 
 /-! ## 第29条：利用网络从事不正当竞争 -/
@@ -593,6 +799,28 @@ theorem article29_tiers_meet :
   exact ⟨rfl, rfl, rfl⟩
 
 
+/-- 第29条全称规格：对任意第十三条第二、三、四款违反
+与情节严重状态，普通档、严重档与无结果分支按三类
+违反析取与情节严重精确刻画。 -/
+theorem article29_full_spec
+    (paragraph2 paragraph3 paragraph4 serious : FactStatus) :
+    (article29.expected paragraph2 paragraph3 paragraph4 serious =
+        some ⟨10000000, 100000000⟩ ↔
+      (paragraph2 = .established ∨ paragraph3 = .established ∨
+        paragraph4 = .established) ∧ serious = .negated) ∧
+    (article29.expected paragraph2 paragraph3 paragraph4 serious =
+        some ⟨100000000, 500000000⟩ ↔
+      (paragraph2 = .established ∨ paragraph3 = .established ∨
+        paragraph4 = .established) ∧ serious = .established) ∧
+    (article29.expected paragraph2 paragraph3 paragraph4 serious =
+        none ↔
+      ¬ ((paragraph2 = .established ∨ paragraph3 = .established ∨
+          paragraph4 = .established) ∧
+        (serious = .negated ∨ serious = .established))) := by
+  cases paragraph2 <;> cases paragraph3 <;> cases paragraph4 <;>
+    cases serious <;> decide
+
+
 /-! ## 第30条 -/
 
 @[legal_model] def article30 :
@@ -635,6 +863,25 @@ theorem article30_tiers_meet :
         some ⟨50000000, 200000000⟩ ∧
       (50000000 : Nat) = 50000000 := by
   exact ⟨rfl, rfl, rfl⟩
+
+
+/-- 第30条全称规格：对任意强制、变相强制与情节严重
+状态，普通档、严重档与无结果分支按两行为析取与
+情节严重精确刻画。 -/
+theorem article30_full_spec
+    (forcing covertForcing serious : FactStatus) :
+    (article30.expected forcing covertForcing serious =
+        some ⟨5000000, 50000000⟩ ↔
+      (forcing = .established ∨ covertForcing = .established) ∧
+        serious = .negated) ∧
+    (article30.expected forcing covertForcing serious =
+        some ⟨50000000, 200000000⟩ ↔
+      (forcing = .established ∨ covertForcing = .established) ∧
+        serious = .established) ∧
+    (article30.expected forcing covertForcing serious = none ↔
+      ¬ ((forcing = .established ∨ covertForcing = .established) ∧
+        (serious = .negated ∨ serious = .established))) := by
+  cases forcing <;> cases covertForcing <;> cases serious <;> decide
 
 
 /-! ## 第31条：滥用自身优势地位逾期不改正 -/
@@ -681,3 +928,36 @@ theorem article31_tiers_meet :
         some ⟨100000000, 500000000⟩ ∧
       (100000000 : Nat) = 100000000 := by
   exact ⟨rfl, rfl, rfl⟩
+
+/-- 第31条全称规格：滥用自身优势地位且逾期不改正为
+两档共同前提。对任意三项状态，普通档当且仅当共同
+前提确立且情节严重被否定，严重档当且仅当共同前提
+与情节严重均确立，其余组合（含共同前提任一项被
+否定或者未定、情节严重未定）一律无结果。 -/
+theorem article31_full_spec
+    (abuse overdue serious : FactStatus) :
+    (article31.expected abuse overdue serious =
+        some ⟨0, 100000000⟩ ↔
+      abuse = .established ∧ overdue = .established ∧
+        serious = .negated) ∧
+    (article31.expected abuse overdue serious =
+        some ⟨100000000, 500000000⟩ ↔
+      abuse = .established ∧ overdue = .established ∧
+        serious = .established) ∧
+    (article31.expected abuse overdue serious = none ↔
+      ¬ (abuse = .established ∧ overdue = .established ∧
+        (serious = .negated ∨ serious = .established))) := by
+  cases abuse <;> cases overdue <;> cases serious <;> decide
+
+/-- 审查反例固定对照：滥用确立但逾期不改正被否定、
+情节严重被否定时无普通档；共同前提任一项未定或者
+被否定时，无论情节严重如何均无结果。 -/
+theorem article31_common_premise_counterexamples :
+    article31.expected .established .negated .negated = none ∧
+      article31.expected .established .undetermined .negated = none ∧
+      article31.expected .undetermined .established .negated = none ∧
+      article31.expected .negated .established .negated = none ∧
+      article31.expected .established .negated .established = none ∧
+      article31.expected .established .undetermined .undetermined =
+        none := by
+  exact ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
