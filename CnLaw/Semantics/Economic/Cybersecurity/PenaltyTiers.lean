@@ -352,6 +352,14 @@ theorem article62Paragraph2_negated_iff (conduct1 conduct2 consequence : FactSta
       (conduct1 = .negated ∧ conduct2 = .negated) ∨ consequence = .negated :=
   by
   cases conduct1 <;> cases conduct2 <;> cases consequence <;> simp [article62Paragraph2, FactStatus.and, FactStatus.or, eq_comm]
+theorem article62Paragraph2_undetermined_iff (conduct1 conduct2 consequence : FactStatus) :
+    article62Paragraph2.expected conduct1 conduct2 consequence = .undetermined ↔
+      ¬ ((conduct1 = .established ∨ conduct2 = .established) ∧
+          consequence = .established) ∧
+        ¬ ((conduct1 = .negated ∧ conduct2 = .negated) ∨
+          consequence = .negated) :=
+  by
+  cases conduct1 <;> cases conduct2 <;> cases consequence <;> simp [article62Paragraph2, FactStatus.and, FactStatus.or, eq_comm]
 @[legal_model] def article64 :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FineAdditionalResult) :=
   ⟨{ source := .inEdition ⟨"cn_05_048", "2026-01-01"⟩ 64 "1"
@@ -405,6 +413,40 @@ theorem article64_additional_iff (conduct1 conduct2 refuse serious : FactStatus)
         (refuse = .established ∨ serious = .established) :=
   by
   cases conduct1 <;> cases conduct2 <;> cases refuse <;> cases serious <;> simp [article64, FactStatus.and, FactStatus.or, eq_comm]
+theorem article64_personnel_fine_characterization (conduct1 conduct2 refuse serious : FactStatus) (range : FineRange) :
+    (article64.expected conduct1 conduct2 refuse serious).personnelFine = some range ↔
+      (conduct1 = .established ∨ conduct2 = .established) ∧
+        (refuse = .established ∨ serious = .established) ∧
+        range = ⟨1000000, 10000000⟩ :=
+  by
+  cases conduct1 <;> cases conduct2 <;> cases refuse <;> cases serious <;> simp [article64, FactStatus.and, FactStatus.or, eq_comm]
+theorem article64_additional_negated_iff (conduct1 conduct2 refuse serious : FactStatus) :
+    (article64.expected conduct1 conduct2 refuse serious).additionalConsequence =
+        .negated ↔
+      (conduct1 = .negated ∧ conduct2 = .negated) ∨
+        (refuse = .negated ∧ serious = .negated) :=
+  by
+  cases conduct1 <;> cases conduct2 <;> cases refuse <;> cases serious <;> simp [article64, FactStatus.and, FactStatus.or, eq_comm]
+theorem article64_additional_undetermined_iff (conduct1 conduct2 refuse serious : FactStatus) :
+    (article64.expected conduct1 conduct2 refuse serious).additionalConsequence =
+        .undetermined ↔
+      ¬ ((conduct1 = .established ∨ conduct2 = .established) ∧
+          (refuse = .established ∨ serious = .established)) ∧
+        ¬ ((conduct1 = .negated ∧ conduct2 = .negated) ∨
+          (refuse = .negated ∧ serious = .negated)) :=
+  by
+  cases conduct1 <;> cases conduct2 <;> cases refuse <;> cases serious <;> simp [article64, FactStatus.and, FactStatus.or, eq_comm]
+theorem article64_review_counterexamples :
+    article64.expected .established .negated .established .negated =
+        ⟨some ⟨5000000, 50000000⟩, some ⟨1000000, 10000000⟩, .established⟩ ∧
+      (article64.expected .negated .established .negated .undetermined).additionalConsequence =
+        .undetermined ∧
+      (article64.expected .negated .negated .established .established).personnelFine =
+        none ∧
+      (article64.expected .negated .negated .established .established).additionalConsequence =
+        .negated :=
+  by
+  decide
 @[legal_model] def article65Paragraph1 :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FineAdditionalResult) :=
   ⟨{ source := .inEdition ⟨"cn_05_048", "2026-01-01"⟩ 65 "1"
@@ -464,6 +506,40 @@ theorem article65Paragraph1_additional_iff (conduct1 conduct2 refuse serious : F
         (refuse = .established ∨ serious = .established) :=
   by
   cases conduct1 <;> cases conduct2 <;> cases refuse <;> cases serious <;> simp [article65Paragraph1, FactStatus.and, FactStatus.or, eq_comm]
+theorem article65Paragraph1_personnel_fine_characterization (conduct1 conduct2 refuse serious : FactStatus) (range : FineRange) :
+    (article65Paragraph1.expected conduct1 conduct2 refuse serious).personnelFine = some range ↔
+      (conduct1 = .established ∨ conduct2 = .established) ∧
+        (refuse = .established ∨ serious = .established) ∧
+        range = ⟨1000000, 10000000⟩ :=
+  by
+  cases conduct1 <;> cases conduct2 <;> cases refuse <;> cases serious <;> simp [article65Paragraph1, FactStatus.and, FactStatus.or, eq_comm]
+theorem article65Paragraph1_additional_negated_iff (conduct1 conduct2 refuse serious : FactStatus) :
+    (article65Paragraph1.expected conduct1 conduct2 refuse serious).additionalConsequence =
+        .negated ↔
+      (conduct1 = .negated ∧ conduct2 = .negated) ∨
+        (refuse = .negated ∧ serious = .negated) :=
+  by
+  cases conduct1 <;> cases conduct2 <;> cases refuse <;> cases serious <;> simp [article65Paragraph1, FactStatus.and, FactStatus.or, eq_comm]
+theorem article65Paragraph1_additional_undetermined_iff (conduct1 conduct2 refuse serious : FactStatus) :
+    (article65Paragraph1.expected conduct1 conduct2 refuse serious).additionalConsequence =
+        .undetermined ↔
+      ¬ ((conduct1 = .established ∨ conduct2 = .established) ∧
+          (refuse = .established ∨ serious = .established)) ∧
+        ¬ ((conduct1 = .negated ∧ conduct2 = .negated) ∨
+          (refuse = .negated ∧ serious = .negated)) :=
+  by
+  cases conduct1 <;> cases conduct2 <;> cases refuse <;> cases serious <;> simp [article65Paragraph1, FactStatus.and, FactStatus.or, eq_comm]
+theorem article65Paragraph1_review_counterexamples :
+    article65Paragraph1.expected .negated .established .negated .established =
+        ⟨some ⟨10000000, 100000000⟩, some ⟨1000000, 10000000⟩, .established⟩ ∧
+      (article65Paragraph1.expected .established .negated .negated .undetermined).additionalConsequence =
+        .undetermined ∧
+      (article65Paragraph1.expected .established .negated .negated .undetermined).personnelFine =
+        none ∧
+      (article65Paragraph1.expected .negated .negated .established .established).personnelFine =
+        none :=
+  by
+  decide
 @[legal_model] def article65Paragraph2 :
     LegalModel (FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := .inEdition ⟨"cn_05_048", "2026-01-01"⟩ 65 "2"
@@ -493,6 +569,12 @@ theorem article65Paragraph2_established_iff (prior consequence : FactStatus) :
 theorem article65Paragraph2_negated_iff (prior consequence : FactStatus) :
     article65Paragraph2.expected prior consequence = .negated ↔
       prior = .negated ∨ consequence = .negated :=
+  by
+  cases prior <;> cases consequence <;> simp [article65Paragraph2, FactStatus.and, eq_comm]
+theorem article65Paragraph2_undetermined_iff (prior consequence : FactStatus) :
+    article65Paragraph2.expected prior consequence = .undetermined ↔
+      ¬ (prior = .established ∧ consequence = .established) ∧
+        ¬ (prior = .negated ∨ consequence = .negated) :=
   by
   cases prior <;> cases consequence <;> simp [article65Paragraph2, FactStatus.and, eq_comm]
 @[legal_model] def article66Paragraph1 :
@@ -596,6 +678,20 @@ theorem article66Paragraph2_additional_iff (conduct : FactStatus) :
       conduct = .established :=
   by
   cases conduct <;> simp [article66Paragraph2, eq_comm]
+theorem article66Paragraph2_personnel_fine_none (conduct : FactStatus) :
+    (article66Paragraph2.expected conduct).personnelFine = none :=
+  by
+  cases conduct <;> simp [article66Paragraph2]
+theorem article66Paragraph2_additional_negated_iff (conduct : FactStatus) :
+    (article66Paragraph2.expected conduct).additionalConsequence = .negated ↔
+      conduct = .negated :=
+  by
+  cases conduct <;> simp [article66Paragraph2, eq_comm]
+theorem article66Paragraph2_additional_undetermined_iff (conduct : FactStatus) :
+    (article66Paragraph2.expected conduct).additionalConsequence = .undetermined ↔
+      conduct = .undetermined :=
+  by
+  cases conduct <;> simp [article66Paragraph2]
 @[legal_model] def article66Paragraph3 :
     LegalModel (FactStatus → FactStatus → BanResult) :=
   ⟨{ source := .inEdition ⟨"cn_05_048", "2026-01-01"⟩ 66 "3"
@@ -629,6 +725,26 @@ theorem article66Paragraph3_lifetime_ban_iff (adminPenalty criminalPenalty : Fac
         .established ↔ criminalPenalty = .established :=
   by
   cases adminPenalty <;> cases criminalPenalty <;> simp [article66Paragraph3, eq_comm]
+theorem article66Paragraph3_five_year_ban_negated_iff (adminPenalty criminalPenalty : FactStatus) :
+    (article66Paragraph3.expected adminPenalty criminalPenalty).fiveYearBan =
+        .negated ↔ adminPenalty = .negated :=
+  by
+  cases adminPenalty <;> cases criminalPenalty <;> simp [article66Paragraph3, eq_comm]
+theorem article66Paragraph3_five_year_ban_undetermined_iff (adminPenalty criminalPenalty : FactStatus) :
+    (article66Paragraph3.expected adminPenalty criminalPenalty).fiveYearBan =
+        .undetermined ↔ adminPenalty = .undetermined :=
+  by
+  cases adminPenalty <;> cases criminalPenalty <;> simp [article66Paragraph3]
+theorem article66Paragraph3_lifetime_ban_negated_iff (adminPenalty criminalPenalty : FactStatus) :
+    (article66Paragraph3.expected adminPenalty criminalPenalty).lifetimeBan =
+        .negated ↔ criminalPenalty = .negated :=
+  by
+  cases adminPenalty <;> cases criminalPenalty <;> simp [article66Paragraph3, eq_comm]
+theorem article66Paragraph3_lifetime_ban_undetermined_iff (adminPenalty criminalPenalty : FactStatus) :
+    (article66Paragraph3.expected adminPenalty criminalPenalty).lifetimeBan =
+        .undetermined ↔ criminalPenalty = .undetermined :=
+  by
+  cases adminPenalty <;> cases criminalPenalty <;> simp [article66Paragraph3]
 @[legal_model] def article68Paragraph1 :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → DetentionResult) :=
   ⟨{ source := .inEdition ⟨"cn_05_048", "2026-01-01"⟩ 68 "1"
@@ -727,6 +843,20 @@ theorem article68Paragraph2_additional_iff (conduct : FactStatus) :
       conduct = .established :=
   by
   cases conduct <;> simp [article68Paragraph2, eq_comm]
+theorem article68Paragraph2_personnel_fine_none (conduct : FactStatus) :
+    (article68Paragraph2.expected conduct).personnelFine = none :=
+  by
+  cases conduct <;> simp [article68Paragraph2]
+theorem article68Paragraph2_additional_negated_iff (conduct : FactStatus) :
+    (article68Paragraph2.expected conduct).additionalConsequence = .negated ↔
+      conduct = .negated :=
+  by
+  cases conduct <;> simp [article68Paragraph2, eq_comm]
+theorem article68Paragraph2_additional_undetermined_iff (conduct : FactStatus) :
+    (article68Paragraph2.expected conduct).additionalConsequence = .undetermined ↔
+      conduct = .undetermined :=
+  by
+  cases conduct <;> simp [article68Paragraph2]
 @[legal_model] def article69Paragraph2 :
     LegalModel (FactStatus → FactStatus → FineAdditionalResult) :=
   ⟨{ source := .inEdition ⟨"cn_05_048", "2026-01-01"⟩ 69 "2"
@@ -772,6 +902,35 @@ theorem article69Paragraph2_additional_iff (prior especially : FactStatus) :
       prior = .established ∧ especially = .established :=
   by
   cases prior <;> cases especially <;> simp [article69Paragraph2, FactStatus.and, eq_comm]
+theorem article69Paragraph2_personnel_fine_characterization (prior especially : FactStatus) (range : FineRange) :
+    (article69Paragraph2.expected prior especially).personnelFine = some range ↔
+      prior = .established ∧ especially = .established ∧
+        range = ⟨20000000, 100000000⟩ :=
+  by
+  cases prior <;> cases especially <;> simp [article69Paragraph2, FactStatus.and, eq_comm]
+theorem article69Paragraph2_additional_negated_iff (prior especially : FactStatus) :
+    (article69Paragraph2.expected prior especially).additionalConsequence =
+        .negated ↔
+      prior = .negated ∨ especially = .negated :=
+  by
+  cases prior <;> cases especially <;> simp [article69Paragraph2, FactStatus.and, eq_comm]
+theorem article69Paragraph2_additional_undetermined_iff (prior especially : FactStatus) :
+    (article69Paragraph2.expected prior especially).additionalConsequence =
+        .undetermined ↔
+      ¬ (prior = .established ∧ especially = .established) ∧
+        ¬ (prior = .negated ∨ especially = .negated) :=
+  by
+  cases prior <;> cases especially <;> simp [article69Paragraph2, FactStatus.and, eq_comm]
+theorem article69Paragraph2_review_counterexamples :
+    article69Paragraph2.expected .negated .established =
+        ⟨none, none, .negated⟩ ∧
+      (article69Paragraph2.expected .undetermined .established).additionalConsequence =
+        .undetermined ∧
+      (article69Paragraph2.expected .undetermined .established).personnelFine = none ∧
+      (article69Paragraph2.expected .established .undetermined).additionalConsequence =
+        .undetermined :=
+  by
+  decide
 @[legal_model] def article69Paragraph3 :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := .inEdition ⟨"cn_05_048", "2026-01-01"⟩ 69 "3"
@@ -804,6 +963,14 @@ theorem article69Paragraph3_established_iff (provider1 provider2 nonperformance 
 theorem article69Paragraph3_negated_iff (provider1 provider2 nonperformance : FactStatus) :
     article69Paragraph3.expected provider1 provider2 nonperformance = .negated ↔
       (provider1 = .negated ∧ provider2 = .negated) ∨ nonperformance = .negated :=
+  by
+  cases provider1 <;> cases provider2 <;> cases nonperformance <;> simp [article69Paragraph3, FactStatus.and, FactStatus.or, eq_comm]
+theorem article69Paragraph3_undetermined_iff (provider1 provider2 nonperformance : FactStatus) :
+    article69Paragraph3.expected provider1 provider2 nonperformance = .undetermined ↔
+      ¬ ((provider1 = .established ∨ provider2 = .established) ∧
+          nonperformance = .established) ∧
+        ¬ ((provider1 = .negated ∧ provider2 = .negated) ∨
+          nonperformance = .negated) :=
   by
   cases provider1 <;> cases provider2 <;> cases nonperformance <;> simp [article69Paragraph3, FactStatus.and, FactStatus.or, eq_comm]
 end CnLaw.Semantics.Cybersecurity.PenaltyTiers

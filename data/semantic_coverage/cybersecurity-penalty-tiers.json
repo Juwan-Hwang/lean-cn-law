@@ -121,6 +121,12 @@
   },
   {
     "law_id": "cn_05_048",
+    "article": "62",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Cybersecurity.PenaltyTiers.article62Paragraph2_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_048",
     "article": "64",
     "module": "CnLaw.Semantics.Economic.Cybersecurity.PenaltyTiers",
     "theorem": "CnLaw.Semantics.Cybersecurity.PenaltyTiers.article64_each_conduct_independent"
@@ -142,6 +148,30 @@
     "article": "64",
     "module": "CnLaw.Semantics.Economic.Cybersecurity.PenaltyTiers",
     "theorem": "CnLaw.Semantics.Cybersecurity.PenaltyTiers.article64_additional_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "64",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Cybersecurity.PenaltyTiers.article64_personnel_fine_characterization"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "64",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Cybersecurity.PenaltyTiers.article64_additional_negated_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "64",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Cybersecurity.PenaltyTiers.article64_additional_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "64",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Cybersecurity.PenaltyTiers.article64_review_counterexamples"
   },
   {
     "law_id": "cn_05_048",
@@ -171,6 +201,30 @@
     "law_id": "cn_05_048",
     "article": "65",
     "module": "CnLaw.Semantics.Economic.Cybersecurity.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Cybersecurity.PenaltyTiers.article65Paragraph1_personnel_fine_characterization"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "65",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Cybersecurity.PenaltyTiers.article65Paragraph1_additional_negated_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "65",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Cybersecurity.PenaltyTiers.article65Paragraph1_additional_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "65",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Cybersecurity.PenaltyTiers.article65Paragraph1_review_counterexamples"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "65",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.PenaltyTiers",
     "theorem": "CnLaw.Semantics.Cybersecurity.PenaltyTiers.article65Paragraph2_established"
   },
   {
@@ -190,6 +244,12 @@
     "article": "65",
     "module": "CnLaw.Semantics.Economic.Cybersecurity.PenaltyTiers",
     "theorem": "CnLaw.Semantics.Cybersecurity.PenaltyTiers.article65Paragraph2_negated_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "65",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Cybersecurity.PenaltyTiers.article65Paragraph2_undetermined_iff"
   },
   {
     "law_id": "cn_05_048",
@@ -243,6 +303,24 @@
     "law_id": "cn_05_048",
     "article": "66",
     "module": "CnLaw.Semantics.Economic.Cybersecurity.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Cybersecurity.PenaltyTiers.article66Paragraph2_personnel_fine_none"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "66",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Cybersecurity.PenaltyTiers.article66Paragraph2_additional_negated_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "66",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Cybersecurity.PenaltyTiers.article66Paragraph2_additional_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "66",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.PenaltyTiers",
     "theorem": "CnLaw.Semantics.Cybersecurity.PenaltyTiers.article66Paragraph3_each_independent"
   },
   {
@@ -262,6 +340,30 @@
     "article": "66",
     "module": "CnLaw.Semantics.Economic.Cybersecurity.PenaltyTiers",
     "theorem": "CnLaw.Semantics.Cybersecurity.PenaltyTiers.article66Paragraph3_lifetime_ban_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "66",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Cybersecurity.PenaltyTiers.article66Paragraph3_five_year_ban_negated_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "66",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Cybersecurity.PenaltyTiers.article66Paragraph3_five_year_ban_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "66",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Cybersecurity.PenaltyTiers.article66Paragraph3_lifetime_ban_negated_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "66",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Cybersecurity.PenaltyTiers.article66Paragraph3_lifetime_ban_undetermined_iff"
   },
   {
     "law_id": "cn_05_048",
@@ -313,6 +415,24 @@
   },
   {
     "law_id": "cn_05_048",
+    "article": "68",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Cybersecurity.PenaltyTiers.article68Paragraph2_personnel_fine_none"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "68",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Cybersecurity.PenaltyTiers.article68Paragraph2_additional_negated_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "68",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Cybersecurity.PenaltyTiers.article68Paragraph2_additional_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_048",
     "article": "69",
     "module": "CnLaw.Semantics.Economic.Cybersecurity.PenaltyTiers",
     "theorem": "CnLaw.Semantics.Cybersecurity.PenaltyTiers.article69Paragraph2_established"
@@ -339,6 +459,30 @@
     "law_id": "cn_05_048",
     "article": "69",
     "module": "CnLaw.Semantics.Economic.Cybersecurity.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Cybersecurity.PenaltyTiers.article69Paragraph2_personnel_fine_characterization"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "69",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Cybersecurity.PenaltyTiers.article69Paragraph2_additional_negated_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "69",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Cybersecurity.PenaltyTiers.article69Paragraph2_additional_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "69",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Cybersecurity.PenaltyTiers.article69Paragraph2_review_counterexamples"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "69",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.PenaltyTiers",
     "theorem": "CnLaw.Semantics.Cybersecurity.PenaltyTiers.article69Paragraph3_each_provider_independent"
   },
   {
@@ -358,5 +502,11 @@
     "article": "69",
     "module": "CnLaw.Semantics.Economic.Cybersecurity.PenaltyTiers",
     "theorem": "CnLaw.Semantics.Cybersecurity.PenaltyTiers.article69Paragraph3_negated_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "69",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Cybersecurity.PenaltyTiers.article69Paragraph3_undetermined_iff"
   }
 ]
