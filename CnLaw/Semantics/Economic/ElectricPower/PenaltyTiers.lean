@@ -11,8 +11,11 @@ import CnLaw.Kernel.Organization
 本专题只核十二条：第61条非法占用变电设施用地、
 输电线路走廊或者电缆通道的限期改正与逾期强制清除
 触发；第63条未经许可从事供电或者变更供电营业区的
-违法所得五倍以下罚款；第64条拒绝供电或者中断供电
-情节严重的行政处分触发；第65条危害供电、用电安全
+违法所得五倍以下罚款；第64条违反第二十六条拒绝
+供电或者违反第二十九条中断供电、情节严重的行政
+处分触发（拒绝/中断行为与违反第二十六条/第二十九
+条的认定分别入参，按规定预告的必要检修停电等合法
+中断不触发，合法性未明时保留未定）；第65条危害供电、用电安全
 或者扰乱供电、用电秩序，情节严重或者拒绝改正的
 中止供电裁量触发与五万元以下罚款；第67条减少农业
 和农村用电指标情节严重的行政处分触发与造成损失的
@@ -159,35 +162,84 @@ theorem article63_fine_bounds
   exact ⟨rfl, rfl, by show (0 : Int) ≤ 5 * gain; omega⟩
 
 @[legal_model] def article64 :
-    LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
+    LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus →
+      FactStatus) :=
   ⟨{ source := .inEdition ⟨"cn_05_025", "2018-12-29"⟩ 64 "1"
         "违反本法第二十六条、第二十九条规定，拒绝供电或者中断供电的，由电力管理部门责令改正，给予警告；情节严重的，对有关主管人员和直接责任人员给予行政处分。"
-     methods := [.literal]
-     conclusion := "拒绝供电或者中断供电且情节严重的，触发对有关主管人员和直接责任人员给予行政处分。"
-     scopeNote := "只核第64条行政处分触发；责令改正、给予警告不在本结论内；拒绝供电与中断供电逐项独立入参，情节严重为合取要件。"
+     supporting := [⟨.inEdition ⟨"cn_05_025", "2018-12-29"⟩ 26 "1"
+         "不得违反国家规定对其营业区内申请用电的单位和个人拒绝供电",
+         .relatedProvision, "拒绝供电须违反第二十六条的认定，裸拒绝事实不单独触发。"⟩,
+       ⟨.inEdition ⟨"cn_05_025", "2018-12-29"⟩ 29 "1"
+         "供电企业在发电、供电系统正常的情况下，应当连续向用户供电，不得中断。",
+         .relatedProvision, "中断供电须违反第二十九条的认定。"⟩,
+       ⟨.inEdition ⟨"cn_05_025", "2018-12-29"⟩ 29 "1"
+         "因供电设施检修、依法限电或者用户违法用电等原因，需要中断供电时，供电企业应当按照国家有关规定事先通知用户。",
+         .relatedProvision, "按规定预告的必要检修停电等合法中断不属违反第二十九条，不触发本条处分。"⟩]
+     methods := [.literal, .systematic]
+     conclusion := "违反第二十六条拒绝供电或者违反第二十九条中断供电且情节严重的，触发对有关主管人员和直接责任人员给予行政处分；合法中断不触发，是否违反第二十六条、第二十九条未明时保留未定。"
+     scopeNote := "只核第64条行政处分触发；责令改正、给予警告不在本结论内；拒绝供电与是否违反第二十六条、中断供电与是否违反第二十九条分别独立入参，两路各须行为与违规认定同时确立，情节严重为合取要件。"
      externalFacts := ["是否拒绝供电",
+       "拒绝供电是否违反第二十六条",
        "是否中断供电",
+       "中断供电是否违反第二十九条",
        "是否情节严重"] },
-   fun refuse interrupt serious => (refuse.or interrupt).and serious⟩
+   fun refuse violates26 interrupt violates29 serious =>
+     ((refuse.and violates26).or (interrupt.and violates29)).and serious⟩
 theorem article64_established :
-    article64.expected .established .negated .established = .established ∧
-      article64.expected .negated .established .established = .established := by
+    article64.expected .established .established .negated .negated .established =
+        .established ∧
+      article64.expected .negated .negated .established .established .established =
+        .established := by
   decide
 theorem article64_gates :
-    article64.expected .established .negated .negated = .negated ∧
-      article64.expected .established .negated .undetermined = .undetermined ∧
-      article64.expected .negated .negated .established = .negated := by
+    article64.expected .established .established .negated .negated .negated =
+        .negated ∧
+      article64.expected .established .established .negated .negated .undetermined =
+        .undetermined ∧
+      article64.expected .negated .negated .negated .negated .established =
+        .negated ∧
+      article64.expected .negated .established .negated .established .established =
+        .negated := by
   decide
-theorem article64_established_iff (refuse interrupt serious : FactStatus) :
-    article64.expected refuse interrupt serious = .established ↔
-      (refuse = .established ∨ interrupt = .established) ∧ serious = .established := by
-  cases refuse <;> cases interrupt <;> cases serious <;>
-    simp [article64, FactStatus.or, FactStatus.and]
-theorem article64_negated_iff (refuse interrupt serious : FactStatus) :
-    article64.expected refuse interrupt serious = .negated ↔
-      (refuse = .negated ∧ interrupt = .negated) ∨ serious = .negated := by
-  cases refuse <;> cases interrupt <;> cases serious <;>
-    simp [article64, FactStatus.or, FactStatus.and]
+theorem article64_lawful_interruption_not_triggered :
+    article64.expected .negated .negated .established .negated .established =
+        .negated ∧
+      article64.expected .established .negated .negated .negated .established =
+        .negated ∧
+      article64.expected .negated .negated .established .undetermined .established =
+        .undetermined ∧
+      article64.expected .established .undetermined .negated .negated .established =
+        .undetermined := by
+  decide
+theorem article64_established_iff
+    (refuse violates26 interrupt violates29 serious : FactStatus) :
+    article64.expected refuse violates26 interrupt violates29 serious =
+        .established ↔
+      ((refuse = .established ∧ violates26 = .established) ∨
+        (interrupt = .established ∧ violates29 = .established)) ∧
+        serious = .established := by
+  cases refuse <;> cases violates26 <;> cases interrupt <;> cases violates29 <;>
+    cases serious <;> simp [article64, FactStatus.or, FactStatus.and]
+theorem article64_negated_iff
+    (refuse violates26 interrupt violates29 serious : FactStatus) :
+    article64.expected refuse violates26 interrupt violates29 serious = .negated ↔
+      ((refuse = .negated ∨ violates26 = .negated) ∧
+        (interrupt = .negated ∨ violates29 = .negated)) ∨
+        serious = .negated := by
+  cases refuse <;> cases violates26 <;> cases interrupt <;> cases violates29 <;>
+    cases serious <;> simp [article64, FactStatus.or, FactStatus.and]
+theorem article64_undetermined_iff
+    (refuse violates26 interrupt violates29 serious : FactStatus) :
+    article64.expected refuse violates26 interrupt violates29 serious =
+        .undetermined ↔
+      serious ≠ .negated ∧
+        ¬ ((refuse = .negated ∨ violates26 = .negated) ∧
+          (interrupt = .negated ∨ violates29 = .negated)) ∧
+        ¬ (serious = .established ∧
+          ((refuse = .established ∧ violates26 = .established) ∨
+            (interrupt = .established ∧ violates29 = .established))) := by
+  cases refuse <;> cases violates26 <;> cases interrupt <;> cases violates29 <;>
+    cases serious <;> simp [article64, FactStatus.or, FactStatus.and]
 
 @[legal_model] def article65 :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FineTriggerResult) :=

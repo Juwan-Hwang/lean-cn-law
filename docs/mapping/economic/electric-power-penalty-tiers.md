@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | 61 | 非法占用变电设施用地、输电线路走廊、电缆通道逐项独立，任一确立时限期改正触发成立；再逾期不改正时强制清除障碍触发成立。 | `article61_established, article61_gates, article61_firstTrigger_iff, article61_secondTrigger_iff` |
 | 63 | 未经许可且从事供电或者变更供电营业区任一确立时可以并处违法所得五倍以下罚款，区间下限为零表示裁量可以不处；违法所得负数或未经许可未确立时区间无结果；与第71条同额基数时罚款区间恒等。 | `article63_established, article63_gates, article63_fine_characterization, article63_fine_bounds, article63_article71_same_ceiling` |
-| 64 | 拒绝供电与中断供电逐项独立，任一确立且情节严重时行政处分触发成立；情节严重未定时保留未定。 | `article64_established, article64_gates, article64_established_iff, article64_negated_iff` |
+| 64 | 拒绝供电与是否违反第二十六条、中断供电与是否违反第二十九条分别独立入参，两路各须行为与违规认定同时确立且情节严重时行政处分触发成立；按规定预告的必要检修停电等合法中断（中断确立、违反第二十九条被否定）不触发，合法性未明或情节严重未定时保留未定。 | `article64_established, article64_gates, article64_lawful_interruption_not_triggered, article64_established_iff, article64_negated_iff, article64_undetermined_iff` |
 | 65 | 危害供电、用电安全与扰乱供电、用电秩序逐项独立，情节严重与拒绝改正逐项独立，两组各任一确立时中止供电裁量触发成立且可以并处五万元以下罚款。 | `article65_established, article65_gates, article65_fine_characterization, article65_trigger_iff` |
 | 67 | 减少农业和农村用电指标且情节严重时行政处分触发成立，造成损失时赔偿触发成立；情节严重未定不污染赔偿触发。 | `article67_established, article67_gates, article67_firstTrigger_iff, article67_secondTrigger_iff` |
 | 68 | 未经批准与未采取安全措施逐项独立，任一确立且危及电力设施安全时停止作业、恢复原状并赔偿损失触发成立。 | `article68_established, article68_gates, article68_established_iff, article68_negated_iff` |

@@ -63,6 +63,12 @@
     "law_id": "cn_05_025",
     "article": "64",
     "module": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers.article64_lawful_interruption_not_triggered"
+  },
+  {
+    "law_id": "cn_05_025",
+    "article": "64",
+    "module": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers",
     "theorem": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers.article64_established_iff"
   },
   {
@@ -70,6 +76,12 @@
     "article": "64",
     "module": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers",
     "theorem": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers.article64_negated_iff"
+  },
+  {
+    "law_id": "cn_05_025",
+    "article": "64",
+    "module": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers.article64_undetermined_iff"
   },
   {
     "law_id": "cn_05_025",
