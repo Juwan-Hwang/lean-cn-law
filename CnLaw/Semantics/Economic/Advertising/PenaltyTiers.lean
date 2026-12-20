@@ -214,6 +214,52 @@ theorem article55Paragraph3_unknown_no_fine (feeCents : Nat) :
         .negated .negated .negated feeCents).fine = none := by
   exact ⟨rfl, rfl, rfl⟩
 
+theorem article55Paragraph3_confiscate_eq
+    (violation knowing shouldKnow repeatOffense otherSerious
+      feeUncalculable : FactStatus) (feeCents : Nat) :
+    (article55Paragraph3.expected violation knowing shouldKnow
+        repeatOffense otherSerious feeUncalculable feeCents).confiscateFee =
+      violation.and (knowing.or shouldKnow) := rfl
+
+theorem article55Paragraph3_knowing_only_complete_tiers (feeCents : Nat) :
+    article55Paragraph3.expected .established .established .negated
+          .negated .negated .negated feeCents =
+        { confiscateFee := .established
+          fine := some ⟨3 * feeCents, 5 * feeCents⟩ } ∧
+      article55Paragraph3.expected .established .established .negated
+          .negated .negated .established feeCents =
+        { confiscateFee := .established
+          fine := some ⟨20000000, 100000000⟩ } ∧
+      article55Paragraph3.expected .established .established .negated
+          .established .negated .negated feeCents =
+        { confiscateFee := .established
+          fine := some ⟨5 * feeCents, 10 * feeCents⟩ } ∧
+      article55Paragraph3.expected .established .established .negated
+          .negated .established .established feeCents =
+        { confiscateFee := .established
+          fine := some ⟨100000000, 200000000⟩ } := by
+  exact ⟨rfl, rfl, rfl, rfl⟩
+
+theorem article55Paragraph3_shouldKnow_only_complete_tiers
+    (feeCents : Nat) :
+    article55Paragraph3.expected .established .negated .established
+          .negated .negated .negated feeCents =
+        { confiscateFee := .established
+          fine := some ⟨3 * feeCents, 5 * feeCents⟩ } ∧
+      article55Paragraph3.expected .established .negated .established
+          .negated .negated .established feeCents =
+        { confiscateFee := .established
+          fine := some ⟨20000000, 100000000⟩ } ∧
+      article55Paragraph3.expected .established .negated .established
+          .negated .established .negated feeCents =
+        { confiscateFee := .established
+          fine := some ⟨5 * feeCents, 10 * feeCents⟩ } ∧
+      article55Paragraph3.expected .established .negated .established
+          .established .negated .established feeCents =
+        { confiscateFee := .established
+          fine := some ⟨100000000, 200000000⟩ } := by
+  exact ⟨rfl, rfl, rfl, rfl⟩
+
 /-! ## 第58条：列举行为 -/
 
 /-- 第58条第1款：有本条列举行为之一的广告主，基准档处
@@ -336,6 +382,52 @@ theorem article58Paragraph3_knowing_and_unknown (feeCents : Nat) :
       (article58Paragraph3.expected .established .negated .negated
         .established .negated feeCents).confiscateFee = .negated := by
   exact ⟨rfl, rfl, rfl⟩
+
+theorem article58Paragraph3_confiscate_eq
+    (violation knowing shouldKnow serious feeUncalculable : FactStatus)
+    (feeCents : Nat) :
+    (article58Paragraph3.expected violation knowing shouldKnow serious
+        feeUncalculable feeCents).confiscateFee =
+      violation.and (knowing.or shouldKnow) := rfl
+
+theorem article58Paragraph3_knowing_only_complete_tiers (feeCents : Nat) :
+    article58Paragraph3.expected .established .established .negated
+          .negated .negated feeCents =
+        { confiscateFee := .established
+          fine := some ⟨feeCents, 3 * feeCents⟩ } ∧
+      article58Paragraph3.expected .established .established .negated
+          .negated .established feeCents =
+        { confiscateFee := .established
+          fine := some ⟨10000000, 20000000⟩ } ∧
+      article58Paragraph3.expected .established .established .negated
+          .established .negated feeCents =
+        { confiscateFee := .established
+          fine := some ⟨3 * feeCents, 5 * feeCents⟩ } ∧
+      article58Paragraph3.expected .established .established .negated
+          .established .established feeCents =
+        { confiscateFee := .established
+          fine := some ⟨20000000, 100000000⟩ } := by
+  exact ⟨rfl, rfl, rfl, rfl⟩
+
+theorem article58Paragraph3_shouldKnow_only_complete_tiers
+    (feeCents : Nat) :
+    article58Paragraph3.expected .established .negated .established
+          .negated .negated feeCents =
+        { confiscateFee := .established
+          fine := some ⟨feeCents, 3 * feeCents⟩ } ∧
+      article58Paragraph3.expected .established .negated .established
+          .negated .established feeCents =
+        { confiscateFee := .established
+          fine := some ⟨10000000, 20000000⟩ } ∧
+      article58Paragraph3.expected .established .negated .established
+          .established .negated feeCents =
+        { confiscateFee := .established
+          fine := some ⟨3 * feeCents, 5 * feeCents⟩ } ∧
+      article58Paragraph3.expected .established .negated .established
+          .established .established feeCents =
+        { confiscateFee := .established
+          fine := some ⟨20000000, 100000000⟩ } := by
+  exact ⟨rfl, rfl, rfl, rfl⟩
 
 /-! ## 第61条：广告代言人 -/
 
@@ -488,6 +580,55 @@ theorem article63_gate_none (incomeCents : Nat) :
       article63.expected .established .undetermined .negated
         .established incomeCents = none := by
   exact ⟨rfl, rfl, rfl, rfl⟩
+
+theorem article63_below_threshold_all (incomeCents : Nat)
+    (h : incomeCents < 5000000) :
+    article63.expected .established .established .negated
+          .established incomeCents = some ⟨1000000, 5000000⟩ ∧
+      article63.expected .established .negated .established
+          .established incomeCents = some ⟨1000000, 5000000⟩ := by
+  have h' : ¬ 5000000 ≤ incomeCents := Nat.not_le.mpr h
+  simp only [article63, FactStatus.and, FactStatus.or]
+  simp [h']
+
+theorem article63_zero_income_lower :
+    article63.expected .established .established .negated
+          .established 0 = some ⟨1000000, 5000000⟩ ∧
+      article63.expected .established .negated .established
+          .established 0 = some ⟨1000000, 5000000⟩ := by
+  exact ⟨rfl, rfl⟩
+
+theorem article63_complete
+    (subject knowing shouldKnow notStopped : FactStatus)
+    (incomeCents : Nat) :
+    article63.expected subject knowing shouldKnow notStopped incomeCents =
+      if subject = .established ∧
+            (knowing = .established ∨ shouldKnow = .established) ∧
+            notStopped = .established then
+        if 5000000 ≤ incomeCents then
+          some ⟨incomeCents, 3 * incomeCents⟩
+        else
+          some ⟨1000000, 5000000⟩
+      else
+        none := by
+  cases subject <;> cases knowing <;> cases shouldKnow <;>
+    cases notStopped <;> simp [article63, FactStatus.and, FactStatus.or]
+
+theorem article63_none_iff
+    (subject knowing shouldKnow notStopped : FactStatus)
+    (incomeCents : Nat) :
+    article63.expected subject knowing shouldKnow notStopped incomeCents =
+        none ↔
+      ¬ (subject = .established ∧
+          (knowing = .established ∨ shouldKnow = .established) ∧
+          notStopped = .established) := by
+  rw [article63_complete]
+  constructor
+  · intro hnone hgate
+    rw [ite_eq_left hgate] at hnone
+    split at hnone <;> simp at hnone
+  · intro hnot
+    rw [ite_eq_right hnot]
 
 /-! ## 第64条：广告审查申请与批准 -/
 

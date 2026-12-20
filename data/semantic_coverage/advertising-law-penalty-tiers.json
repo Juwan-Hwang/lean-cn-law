@@ -67,6 +67,24 @@
   },
   {
     "law_id": "cn_05_022",
+    "article": "55",
+    "module": "CnLaw.Semantics.Economic.Advertising.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.PenaltyTiers.article55Paragraph3_confiscate_eq"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "55",
+    "module": "CnLaw.Semantics.Economic.Advertising.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.PenaltyTiers.article55Paragraph3_knowing_only_complete_tiers"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "55",
+    "module": "CnLaw.Semantics.Economic.Advertising.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.PenaltyTiers.article55Paragraph3_shouldKnow_only_complete_tiers"
+  },
+  {
+    "law_id": "cn_05_022",
     "article": "58",
     "module": "CnLaw.Semantics.Economic.Advertising.PenaltyTiers",
     "theorem": "CnLaw.Semantics.Economic.Advertising.PenaltyTiers.article58Paragraph1_tiers"
@@ -100,6 +118,24 @@
     "article": "58",
     "module": "CnLaw.Semantics.Economic.Advertising.PenaltyTiers",
     "theorem": "CnLaw.Semantics.Economic.Advertising.PenaltyTiers.article58Paragraph3_knowing_and_unknown"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "58",
+    "module": "CnLaw.Semantics.Economic.Advertising.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.PenaltyTiers.article58Paragraph3_confiscate_eq"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "58",
+    "module": "CnLaw.Semantics.Economic.Advertising.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.PenaltyTiers.article58Paragraph3_knowing_only_complete_tiers"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "58",
+    "module": "CnLaw.Semantics.Economic.Advertising.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.PenaltyTiers.article58Paragraph3_shouldKnow_only_complete_tiers"
   },
   {
     "law_id": "cn_05_022",
@@ -160,6 +196,30 @@
     "article": "63",
     "module": "CnLaw.Semantics.Economic.Advertising.PenaltyTiers",
     "theorem": "CnLaw.Semantics.Economic.Advertising.PenaltyTiers.article63_gate_none"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "63",
+    "module": "CnLaw.Semantics.Economic.Advertising.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.PenaltyTiers.article63_below_threshold_all"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "63",
+    "module": "CnLaw.Semantics.Economic.Advertising.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.PenaltyTiers.article63_zero_income_lower"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "63",
+    "module": "CnLaw.Semantics.Economic.Advertising.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.PenaltyTiers.article63_complete"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "63",
+    "module": "CnLaw.Semantics.Economic.Advertising.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.PenaltyTiers.article63_none_iff"
   },
   {
     "law_id": "cn_05_022",
