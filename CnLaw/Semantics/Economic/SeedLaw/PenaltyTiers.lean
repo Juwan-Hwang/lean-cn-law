@@ -120,6 +120,15 @@ theorem article76_fine_characterization (act : FactStatus) (value : Int) (range 
 theorem article76_trigger_iff (act : FactStatus) (value : Int) :
     (article76.expected act value).trigger = .established ↔ act = .established := by
   cases act <;> simp [article76]
+theorem article76_trigger_eq_act (act : FactStatus) (value : Int) :
+    (article76.expected act value).trigger = act := by
+  cases act <;> simp [article76]
+theorem article76_trigger_negated_iff (act : FactStatus) (value : Int) :
+    (article76.expected act value).trigger = .negated ↔ act = .negated := by
+  cases act <;> simp [article76]
+theorem article76_trigger_undetermined_iff (act : FactStatus) (value : Int) :
+    (article76.expected act value).trigger = .undetermined ↔ act = .undetermined := by
+  cases act <;> simp [article76]
 theorem article76_bands_meet :
     (3000000 : Int) = 3 * 1000000 ∧
       (article76.expected .established 999999).fine = some ⟨300000, 3000000⟩ := by
@@ -145,6 +154,9 @@ theorem article76Paragraph2_established_iff (revoked : FactStatus) :
   cases revoked <;> simp [article76Paragraph2]
 theorem article76Paragraph2_negated_iff (revoked : FactStatus) :
     article76Paragraph2.expected revoked = .negated ↔ revoked = .negated := by
+  cases revoked <;> simp [article76Paragraph2]
+theorem article76Paragraph2_undetermined_iff (revoked : FactStatus) :
+    article76Paragraph2.expected revoked = .undetermined ↔ revoked = .undetermined := by
   cases revoked <;> simp [article76Paragraph2]
 @[legal_model] def article77Paragraph1 :
     LegalModel (FactStatus → Option FineRange) :=
@@ -199,6 +211,12 @@ theorem article77Paragraph2_negated_iff (ad mismatch : FactStatus) :
     article77Paragraph2.expected ad mismatch = .negated ↔
       ad = .negated ∧ mismatch = .negated := by
   cases ad <;> cases mismatch <;> simp [article77Paragraph2, FactStatus.or]
+theorem article77Paragraph2_undetermined_iff (ad mismatch : FactStatus) :
+    article77Paragraph2.expected ad mismatch = .undetermined ↔
+      (ad = .undetermined ∧ mismatch = .negated) ∨
+        (ad = .negated ∧ mismatch = .undetermined) ∨
+        (ad = .undetermined ∧ mismatch = .undetermined) := by
+  cases ad <;> cases mismatch <;> simp [article77Paragraph2, FactStatus.or]
 @[legal_model] def article78 :
     LegalModel (FactStatus → FactStatus → Int → FineTriggerResult) :=
   ⟨{ source := .inEdition ⟨"cn_05_031", "2022-03-01"⟩ 78 "1"
@@ -237,6 +255,27 @@ theorem article78_trigger_iff (act serious : FactStatus) (value : Int) :
     (article78.expected act serious value).trigger = .established ↔
       act = .established ∧ serious = .established := by
   cases act <;> cases serious <;> simp [article78, FactStatus.and]
+theorem article78_trigger_eq_serious_of_established (serious : FactStatus) (value : Int) :
+    (article78.expected .established serious value).trigger = serious := by
+  cases serious <;> simp [article78, FactStatus.and]
+theorem article78_trigger_negated_iff (act serious : FactStatus) (value : Int) :
+    (article78.expected act serious value).trigger = .negated ↔
+      act = .negated ∨ serious = .negated := by
+  cases act <;> cases serious <;> simp [article78, FactStatus.and]
+theorem article78_trigger_undetermined_iff (act serious : FactStatus) (value : Int) :
+    (article78.expected act serious value).trigger = .undetermined ↔
+      (act = .established ∧ serious = .undetermined) ∨
+        (act = .undetermined ∧ serious = .established) ∨
+        (act = .undetermined ∧ serious = .undetermined) := by
+  cases act <;> cases serious <;> simp [article78, FactStatus.and]
+theorem article78_trigger_threshold_contrast :
+    (article78.expected .established .undetermined 999999).fine = some ⟨300000, 3000000⟩ ∧
+      (article78.expected .established .undetermined 999999).trigger = .undetermined ∧
+      (article78.expected .established .undetermined 1000000).fine = some ⟨3000000, 5000000⟩ ∧
+      (article78.expected .established .undetermined 1000000).trigger = .undetermined ∧
+      (article78.expected .established .negated 999999).trigger = .negated ∧
+      (article78.expected .established .established 999999).trigger = .established := by
+  decide
 theorem article78_same_bands_as_article76 (value : Int) :
     (article78.expected .established .negated value).fine =
       (article76.expected .established value).fine := by
@@ -296,6 +335,17 @@ theorem article80_compensationTrigger_iff (invade collect loss : FactStatus) :
     (article80.expected invade collect loss).compensationTrigger = .established ↔
       (invade = .established ∨ collect = .established) ∧ loss = .established := by
   cases invade <;> cases collect <;> cases loss <;> simp [article80, FactStatus.or, FactStatus.and, eq_comm]
+theorem article80_compensationTrigger_negated_iff (invade collect loss : FactStatus) :
+    (article80.expected invade collect loss).compensationTrigger = .negated ↔
+      (invade = .negated ∧ collect = .negated) ∨ loss = .negated := by
+  cases invade <;> cases collect <;> cases loss <;> simp [article80, FactStatus.or, FactStatus.and]
+theorem article80_compensationTrigger_undetermined_iff (invade collect loss : FactStatus) :
+    (article80.expected invade collect loss).compensationTrigger = .undetermined ↔
+      (((invade = .undetermined ∨ collect = .undetermined) ∧
+          invade ≠ .established ∧ collect ≠ .established) ∧
+        (loss = .established ∨ loss = .undetermined)) ∨
+        ((invade = .established ∨ collect = .established) ∧ loss = .undetermined) := by
+  cases invade <;> cases collect <;> cases loss <;> simp [article80, FactStatus.or, FactStatus.and]
 @[legal_model] def article81Paragraph1 :
     LegalModel (FactStatus → FactStatus → FactStatus → Option FineRange) :=
   ⟨{ source := .inEdition ⟨"cn_05_031", "2022-03-01"⟩ 81 "1"
@@ -352,6 +402,12 @@ theorem article81Paragraph2_negated_iff (unapproved carry : FactStatus) :
     article81Paragraph2.expected unapproved carry = .negated ↔
       unapproved = .negated ∨ carry = .negated := by
   cases unapproved <;> cases carry <;> simp [article81Paragraph2, FactStatus.and]
+theorem article81Paragraph2_undetermined_iff (unapproved carry : FactStatus) :
+    article81Paragraph2.expected unapproved carry = .undetermined ↔
+      (unapproved = .established ∧ carry = .undetermined) ∨
+        (unapproved = .undetermined ∧ carry = .established) ∨
+        (unapproved = .undetermined ∧ carry = .undetermined) := by
+  cases unapproved <;> cases carry <;> simp [article81Paragraph2, FactStatus.and]
 @[legal_model] def article83 :
     LegalModel (FactStatus → FactStatus → FineBarCompResult) :=
   ⟨{ source := .inEdition ⟨"cn_05_031", "2022-03-01"⟩ 83 "1"
@@ -382,6 +438,22 @@ theorem article83_barTrigger_iff (fraud loss : FactStatus) :
 theorem article83_compensationTrigger_iff (fraud loss : FactStatus) :
     (article83.expected fraud loss).compensationTrigger = .established ↔
       fraud = .established ∧ loss = .established := by
+  cases fraud <;> cases loss <;> simp [article83, FactStatus.and]
+theorem article83_barTrigger_negated_iff (fraud loss : FactStatus) :
+    (article83.expected fraud loss).barTrigger = .negated ↔ fraud = .negated := by
+  cases fraud <;> cases loss <;> simp [article83]
+theorem article83_barTrigger_undetermined_iff (fraud loss : FactStatus) :
+    (article83.expected fraud loss).barTrigger = .undetermined ↔ fraud = .undetermined := by
+  cases fraud <;> cases loss <;> simp [article83]
+theorem article83_compensationTrigger_negated_iff (fraud loss : FactStatus) :
+    (article83.expected fraud loss).compensationTrigger = .negated ↔
+      fraud = .negated ∨ loss = .negated := by
+  cases fraud <;> cases loss <;> simp [article83, FactStatus.and]
+theorem article83_compensationTrigger_undetermined_iff (fraud loss : FactStatus) :
+    (article83.expected fraud loss).compensationTrigger = .undetermined ↔
+      (fraud = .established ∧ loss = .undetermined) ∨
+        (fraud = .undetermined ∧ loss = .established) ∨
+        (fraud = .undetermined ∧ loss = .undetermined) := by
   cases fraud <;> cases loss <;> simp [article83, FactStatus.and]
 @[legal_model] def article84 :
     LegalModel (FactStatus → FactStatus → Option FineRange) :=
@@ -478,3 +550,31 @@ theorem article86_referralTrigger_iff (obstruct security : FactStatus) :
     (article86.expected obstruct security).referralTrigger = .established ↔
       obstruct = .established ∧ security = .established := by
   cases obstruct <;> cases security <;> simp [article86, FactStatus.and]
+theorem article86_suspensionTrigger_eq_obstruct (obstruct security : FactStatus) :
+    (article86.expected obstruct security).suspensionTrigger = obstruct := by
+  cases obstruct <;> cases security <;> simp [article86]
+theorem article86_suspensionTrigger_negated_iff (obstruct security : FactStatus) :
+    (article86.expected obstruct security).suspensionTrigger = .negated ↔
+      obstruct = .negated := by
+  cases obstruct <;> cases security <;> simp [article86]
+theorem article86_suspensionTrigger_undetermined_iff (obstruct security : FactStatus) :
+    (article86.expected obstruct security).suspensionTrigger = .undetermined ↔
+      obstruct = .undetermined := by
+  cases obstruct <;> cases security <;> simp [article86]
+theorem article86_referralTrigger_negated_iff (obstruct security : FactStatus) :
+    (article86.expected obstruct security).referralTrigger = .negated ↔
+      obstruct = .negated ∨ security = .negated := by
+  cases obstruct <;> cases security <;> simp [article86, FactStatus.and]
+theorem article86_referralTrigger_undetermined_iff (obstruct security : FactStatus) :
+    (article86.expected obstruct security).referralTrigger = .undetermined ↔
+      (obstruct = .established ∧ security = .undetermined) ∨
+        (obstruct = .undetermined ∧ security = .established) ∨
+        (obstruct = .undetermined ∧ security = .undetermined) := by
+  cases obstruct <;> cases security <;> simp [article86, FactStatus.and]
+theorem article86_referralTrigger_obstruct_undetermined :
+    (article86.expected .undetermined .established).fine = none ∧
+      (article86.expected .undetermined .established).suspensionTrigger = .undetermined ∧
+      (article86.expected .undetermined .established).referralTrigger = .undetermined ∧
+      (article86.expected .negated .established).referralTrigger = .negated ∧
+      (article86.expected .established .established).referralTrigger = .established := by
+  decide
