@@ -133,6 +133,24 @@
   },
   {
     "law_id": "cn_05_028",
+    "article": "61",
+    "module": "CnLaw.Semantics.Economic.FloodControl.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.FloodControl.PenaltyTiers.article61_triggers_negated_iff"
+  },
+  {
+    "law_id": "cn_05_028",
+    "article": "61",
+    "module": "CnLaw.Semantics.Economic.FloodControl.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.FloodControl.PenaltyTiers.article61_triggers_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_028",
+    "article": "61",
+    "module": "CnLaw.Semantics.Economic.FloodControl.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.FloodControl.PenaltyTiers.article61_undetermined_crime_public_security_gate"
+  },
+  {
+    "law_id": "cn_05_028",
     "article": "63",
     "module": "CnLaw.Semantics.Economic.FloodControl.PenaltyTiers",
     "theorem": "CnLaw.Semantics.Economic.FloodControl.PenaltyTiers.article63_established"
@@ -154,6 +172,24 @@
     "article": "63",
     "module": "CnLaw.Semantics.Economic.FloodControl.PenaltyTiers",
     "theorem": "CnLaw.Semantics.Economic.FloodControl.PenaltyTiers.article63_second_trigger_negated_iff"
+  },
+  {
+    "law_id": "cn_05_028",
+    "article": "63",
+    "module": "CnLaw.Semantics.Economic.FloodControl.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.FloodControl.PenaltyTiers.article63_triggers_negated_iff"
+  },
+  {
+    "law_id": "cn_05_028",
+    "article": "63",
+    "module": "CnLaw.Semantics.Economic.FloodControl.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.FloodControl.PenaltyTiers.article63_triggers_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_028",
+    "article": "63",
+    "module": "CnLaw.Semantics.Economic.FloodControl.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.FloodControl.PenaltyTiers.article63_public_security_excludes_general"
   },
   {
     "law_id": "cn_05_028",

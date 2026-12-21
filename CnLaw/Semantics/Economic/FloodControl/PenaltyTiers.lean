@@ -21,9 +21,11 @@ import CnLaw.Kernel.Organization
 罚款、采取补救措施、民事责任、治安管理处罚与
 刑事责任触发；第61条阻碍、威胁工作人员依法
 执行职务的刑事责任与治安管理处罚触发；
-第63条本章行政处罚和行政措施的决定机关与
-第六十条、第六十一条治安管理处罚决定机关
-转致触发；第64条国家工作人员列举行为的刑事
+第63条按单项处罚或者措施判断本章行政处罚和
+行政措施的决定机关：该项为第六十条、第六十一条
+治安管理处罚时只走决定机关转致、不归一般决定
+机关，同案独立补救措施按其单项属性另行判断；
+第64条国家工作人员列举行为的刑事
 责任与行政处分触发。
 
 既有登记第16、22、23、27、41、42、45、57、58、62条
@@ -43,8 +45,11 @@ import CnLaw.Kernel.Organization
 入参；附加事实未定时，可能影响的触发保留未定，
 且不污染不依赖该事实的区间或者触发；「尚不
 构成犯罪」以构成犯罪事实的强克莱尼否定入参，
-构成犯罪未定时刑事与治安或者处分两路均保留
-未定，不预判分流。
+不预判分流：第61条构成犯罪未定时刑事路保留
+未定，治安路仅在应当给予治安管理处罚未被否定
+时保留未定、该条件明确否定时治安路为否定；
+第64条构成犯罪未定时刑事与行政处分两路均
+保留未定。
 -/
 
 namespace CnLaw.Semantics.Economic.FloodControl.PenaltyTiers
@@ -384,7 +389,7 @@ theorem article60_criminal_trigger_iff (destroy occupy damageAct damage
        .relatedProvision, "同一条第二句的治安管理处罚分流，与第一句刑事责任并列核验。"⟩]
      methods := [.literal]
      conclusion := "阻碍或者威胁防汛指挥机构、水行政主管部门或者流域管理机构的工作人员依法执行职务，构成犯罪的触发依法追究刑事责任；尚不构成犯罪且应当给予治安管理处罚的，触发依照治安管理处罚法的规定处罚。"
-     scopeNote := "只核第61条刑事责任与治安管理处罚两项触发；阻碍与威胁逐项独立入参且对象与依法执行职务限定写明于外部事实，尚不构成犯罪以构成犯罪事实的强克莱尼否定入参，构成犯罪未定时两路均保留未定。"
+     scopeNote := "只核第61条刑事责任与治安管理处罚两项触发；阻碍与威胁逐项独立入参且对象与依法执行职务限定写明于外部事实，尚不构成犯罪以构成犯罪事实的强克莱尼否定入参；构成犯罪未定时刑事路保留未定，治安路仅在应当给予治安管理处罚确立或者亦未定时保留未定，该条件明确否定时治安路为否定。"
      externalFacts := ["是否阻碍防汛指挥机构、水行政主管部门或者流域管理机构的工作人员依法执行职务",
        "是否威胁防汛指挥机构、水行政主管部门或者流域管理机构的工作人员依法执行职务",
        "是否构成犯罪",
@@ -430,6 +435,53 @@ theorem article61_second_trigger_iff (obstruct threaten crime shouldPunish :
       (crime.not.and shouldPunish)) = .established ↔ _
   rw [factStatus_and_established_iff, factStatus_or_established_iff,
     factStatus_and_established_iff, factStatus_not_established_iff]
+theorem article61_triggers_negated_iff (obstruct threaten crime
+    shouldPunish : FactStatus) :
+    ((article61.expected obstruct threaten crime
+        shouldPunish).firstTrigger = .negated ↔
+      (obstruct = .negated ∧ threaten = .negated) ∨
+        crime = .negated) ∧
+    ((article61.expected obstruct threaten crime
+        shouldPunish).secondTrigger = .negated ↔
+      (obstruct = .negated ∧ threaten = .negated) ∨
+        crime = .established ∨ shouldPunish = .negated) := by
+  cases obstruct <;> cases threaten <;> cases crime <;>
+    cases shouldPunish <;> simp [article61, FactStatus.or,
+      FactStatus.and, FactStatus.not]
+theorem article61_triggers_undetermined_iff (obstruct threaten crime
+    shouldPunish : FactStatus) :
+    ((article61.expected obstruct threaten crime
+        shouldPunish).firstTrigger = .undetermined ↔
+      (((obstruct = .undetermined ∧ threaten ≠ .established) ∨
+          (threaten = .undetermined ∧ obstruct ≠ .established)) ∧
+        crime ≠ .negated) ∨
+      ((obstruct = .established ∨ threaten = .established) ∧
+        crime = .undetermined)) ∧
+    ((article61.expected obstruct threaten crime
+        shouldPunish).secondTrigger = .undetermined ↔
+      (((obstruct = .undetermined ∧ threaten ≠ .established) ∨
+          (threaten = .undetermined ∧ obstruct ≠ .established)) ∧
+        crime ≠ .established ∧ shouldPunish ≠ .negated) ∨
+      ((obstruct = .established ∨ threaten = .established) ∧
+        ((crime = .undetermined ∧ shouldPunish ≠ .negated) ∨
+          (crime = .negated ∧
+            shouldPunish = .undetermined)))) := by
+  cases obstruct <;> cases threaten <;> cases crime <;>
+    cases shouldPunish <;> simp [article61, FactStatus.or,
+      FactStatus.and, FactStatus.not]
+-- 固定对照：阻碍或者威胁确立、构成犯罪未定而应当给予治安
+-- 管理处罚明确否定时为〈未定，否定〉；治安条件确立或者亦
+-- 未定时两路均未定。
+theorem article61_undetermined_crime_public_security_gate :
+    article61.expected .established .negated .undetermined
+        .negated = ⟨.undetermined, .negated⟩ ∧
+      article61.expected .negated .established .undetermined
+        .negated = ⟨.undetermined, .negated⟩ ∧
+      article61.expected .established .negated .undetermined
+        .established = ⟨.undetermined, .undetermined⟩ ∧
+      article61.expected .established .negated .undetermined
+        .undetermined = ⟨.undetermined, .undetermined⟩ := by
+  decide
 
 @[legal_model] def article63 :
     LegalModel (FactStatus → FactStatus → FactStatus →
@@ -441,23 +493,25 @@ theorem article61_second_trigger_iff (obstruct threaten crime shouldPunish :
        .relatedProvision, "同一条第一句后半的流域管理机构决定权限，与县级以上人民政府水行政主管部门决定并列核验。"⟩,
       ⟨.inEdition ⟨"cn_05_028", "2016-07-02"⟩ 63 "1"
         "但是，本法第六十条、第六十一条规定的治安管理处罚的决定机关，按照治安管理处罚法的规定执行。",
-       .relatedProvision, "同一条第二句的治安管理处罚决定机关转致，与第一句决定机关并列核验。"⟩]
+       .relatedProvision, "同一条第二句的治安管理处罚决定机关转致，按单项处罚识别但书，与第一句一般决定机关并列核验。"⟩]
      methods := [.literal]
-     conclusion := "除第五十九条的规定外，本章规定的行政处罚和行政措施触发由县级以上人民政府水行政主管部门决定；流域管理机构按照国务院水行政主管部门规定的权限时，亦触发由流域管理机构决定；第六十条、第六十一条规定的治安管理处罚，触发其决定机关按照治安管理处罚法的规定执行。"
-     scopeNote := "只核第63条三项决定机关触发；本章行政处罚和行政措施入参明示不属于第五十九条规定情形，流域管理机构权限为附加合取事实且不否定县级以上人民政府水行政主管部门决定触发，治安管理处罚决定机关只核转致触发。"
-     externalFacts := ["是否属于本章规定的行政处罚或者行政措施且不属于第五十九条规定情形",
-       "流域管理机构是否按照国务院水行政主管部门规定的权限决定",
-       "是否属于第六十条、第六十一条规定的治安管理处罚"] },
-   fun chapterCase basinWithinScope publicSecurityCase =>
-     ⟨chapterCase, chapterCase.and basinWithinScope,
-      publicSecurityCase⟩⟩
+     conclusion := "按单项处罚或者措施判断：除第五十九条的规定外，本章规定的行政处罚和行政措施且该项不是第六十条、第六十一条规定的治安管理处罚的，触发由县级以上人民政府水行政主管部门决定；流域管理机构按照国务院水行政主管部门规定的权限时，亦触发由流域管理机构决定；该项是第六十条、第六十一条规定的治安管理处罚的，触发其决定机关按照治安管理处罚法的规定执行，且该项不触发前两项一般决定权限；同案独立补救措施按其单项属性另行走普通路径。"
+     scopeNote := "只核第63条三项决定机关触发，按单项处罚或者措施识别但书；所问单项属于本章且不属于第五十九条规定情形、该单项是否为第六十条或者第六十一条规定的治安管理处罚分别入参，一般决定权限以该项非治安管理处罚为门控，治安属性未定时一般决定权限保留未定，流域管理机构权限为附加合取事实，治安管理处罚决定机关只核转致触发。"
+     externalFacts := ["所问单项处罚或者措施是否属于本章规定的行政处罚或者行政措施且不属于第五十九条规定情形（按单项识别）",
+       "就所问单项而言，流域管理机构是否按照国务院水行政主管部门规定的权限决定",
+       "所问单项处罚是否为第六十条、第六十一条规定的治安管理处罚（按单项识别，同案其他补救措施另行判断）"] },
+   fun chapterItem basinWithinScope itemIsPublicSecurityPunishment =>
+     let generalItem := chapterItem.and
+       itemIsPublicSecurityPunishment.not
+     ⟨generalItem, generalItem.and basinWithinScope,
+      itemIsPublicSecurityPunishment⟩⟩
 
 theorem article63_established :
     (article63.expected .established .negated
         .negated).firstTrigger = .established ∧
       (article63.expected .established .established
         .negated).secondTrigger = .established ∧
-      (article63.expected .negated .negated
+      (article63.expected .established .negated
         .established).thirdTrigger = .established := by
   decide
 theorem article63_gates :
@@ -468,33 +522,112 @@ theorem article63_gates :
       (article63.expected .established .undetermined
         .negated).firstTrigger = .established ∧
       (article63.expected .established .undetermined
-        .negated).secondTrigger = .undetermined := by
+        .negated).secondTrigger = .undetermined ∧
+      (article63.expected .established .established
+        .undetermined).firstTrigger = .undetermined ∧
+      (article63.expected .established .established
+        .undetermined).secondTrigger = .undetermined ∧
+      (article63.expected .established .established
+        .undetermined).thirdTrigger = .undetermined := by
   decide
-theorem article63_triggers_iff (chapterCase basinWithinScope
-    publicSecurityCase : FactStatus) :
-    ((article63.expected chapterCase basinWithinScope
-        publicSecurityCase).firstTrigger = .established ↔
-      chapterCase = .established) ∧
-    ((article63.expected chapterCase basinWithinScope
-        publicSecurityCase).secondTrigger = .established ↔
-      chapterCase = .established ∧
+theorem article63_triggers_iff (chapterItem basinWithinScope
+    itemIsPublicSecurityPunishment : FactStatus) :
+    ((article63.expected chapterItem basinWithinScope
+        itemIsPublicSecurityPunishment).firstTrigger =
+        .established ↔
+      chapterItem = .established ∧
+        itemIsPublicSecurityPunishment = .negated) ∧
+    ((article63.expected chapterItem basinWithinScope
+        itemIsPublicSecurityPunishment).secondTrigger =
+        .established ↔
+      chapterItem = .established ∧
+        itemIsPublicSecurityPunishment = .negated ∧
         basinWithinScope = .established) ∧
-    ((article63.expected chapterCase basinWithinScope
-        publicSecurityCase).thirdTrigger = .established ↔
-      publicSecurityCase = .established) := by
-  change (chapterCase = .established ↔ chapterCase = .established) ∧
-    ((chapterCase.and basinWithinScope) = .established ↔ _) ∧
-    (publicSecurityCase = .established ↔
-      publicSecurityCase = .established)
-  rw [factStatus_and_established_iff]
-  exact ⟨Iff.rfl, Iff.rfl, Iff.rfl⟩
-theorem article63_second_trigger_negated_iff (chapterCase basinWithinScope
-    publicSecurityCase : FactStatus) :
-    (article63.expected chapterCase basinWithinScope
-        publicSecurityCase).secondTrigger = .negated ↔
-      chapterCase = .negated ∨ basinWithinScope = .negated := by
-  change (chapterCase.and basinWithinScope) = .negated ↔ _
-  rw [factStatus_and_negated_iff]
+    ((article63.expected chapterItem basinWithinScope
+        itemIsPublicSecurityPunishment).thirdTrigger =
+        .established ↔
+      itemIsPublicSecurityPunishment = .established) := by
+  cases chapterItem <;> cases basinWithinScope <;>
+    cases itemIsPublicSecurityPunishment <;>
+    simp [article63, FactStatus.and, FactStatus.not]
+theorem article63_triggers_negated_iff (chapterItem basinWithinScope
+    itemIsPublicSecurityPunishment : FactStatus) :
+    ((article63.expected chapterItem basinWithinScope
+        itemIsPublicSecurityPunishment).firstTrigger = .negated ↔
+      chapterItem = .negated ∨
+        itemIsPublicSecurityPunishment = .established) ∧
+    ((article63.expected chapterItem basinWithinScope
+        itemIsPublicSecurityPunishment).secondTrigger = .negated ↔
+      chapterItem = .negated ∨
+        itemIsPublicSecurityPunishment = .established ∨
+        basinWithinScope = .negated) ∧
+    ((article63.expected chapterItem basinWithinScope
+        itemIsPublicSecurityPunishment).thirdTrigger = .negated ↔
+      itemIsPublicSecurityPunishment = .negated) := by
+  cases chapterItem <;> cases basinWithinScope <;>
+    cases itemIsPublicSecurityPunishment <;>
+    simp [article63, FactStatus.and, FactStatus.not]
+theorem article63_triggers_undetermined_iff (chapterItem
+    basinWithinScope itemIsPublicSecurityPunishment : FactStatus) :
+    ((article63.expected chapterItem basinWithinScope
+        itemIsPublicSecurityPunishment).firstTrigger =
+        .undetermined ↔
+      (chapterItem = .undetermined ∧
+          itemIsPublicSecurityPunishment ≠ .established) ∨
+        (chapterItem = .established ∧
+          itemIsPublicSecurityPunishment = .undetermined)) ∧
+    ((article63.expected chapterItem basinWithinScope
+        itemIsPublicSecurityPunishment).secondTrigger =
+        .undetermined ↔
+      (((chapterItem = .undetermined ∧
+            itemIsPublicSecurityPunishment ≠ .established) ∨
+          (chapterItem = .established ∧
+            itemIsPublicSecurityPunishment = .undetermined)) ∧
+        basinWithinScope ≠ .negated) ∨
+      (chapterItem = .established ∧
+        itemIsPublicSecurityPunishment = .negated ∧
+        basinWithinScope = .undetermined)) ∧
+    ((article63.expected chapterItem basinWithinScope
+        itemIsPublicSecurityPunishment).thirdTrigger =
+        .undetermined ↔
+      itemIsPublicSecurityPunishment = .undetermined) := by
+  cases chapterItem <;> cases basinWithinScope <;>
+    cases itemIsPublicSecurityPunishment <;>
+    simp [article63, FactStatus.and, FactStatus.not]
+theorem article63_second_trigger_negated_iff (chapterItem
+    basinWithinScope itemIsPublicSecurityPunishment : FactStatus) :
+    (article63.expected chapterItem basinWithinScope
+        itemIsPublicSecurityPunishment).secondTrigger = .negated ↔
+      chapterItem = .negated ∨
+        itemIsPublicSecurityPunishment = .established ∨
+        basinWithinScope = .negated := by
+  exact (article63_triggers_negated_iff chapterItem basinWithinScope
+    itemIsPublicSecurityPunishment).2.1
+-- 固定对照依次为：本章非第五十九条、无流域权限而该项为治安
+-- 管理处罚时只走转致；有流域权限时一般权限亦被排除；该项
+-- 治安属性未定时三项均未定；同案独立补救措施（非治安处罚）
+-- 无流域权限与有流域权限时分别走普通路径。
+theorem article63_public_security_excludes_general :
+    (∀ chapterItem basinWithinScope : FactStatus,
+      (article63.expected chapterItem basinWithinScope
+          .established).firstTrigger = .negated ∧
+        (article63.expected chapterItem basinWithinScope
+          .established).secondTrigger = .negated ∧
+        (article63.expected chapterItem basinWithinScope
+          .established).thirdTrigger = .established) ∧
+      article63.expected .established .negated .established =
+        ⟨.negated, .negated, .established⟩ ∧
+      article63.expected .established .established .established =
+        ⟨.negated, .negated, .established⟩ ∧
+      article63.expected .established .established .undetermined =
+        ⟨.undetermined, .undetermined, .undetermined⟩ ∧
+      article63.expected .established .negated .negated =
+        ⟨.established, .negated, .negated⟩ ∧
+      article63.expected .established .established .negated =
+        ⟨.established, .established, .negated⟩ := by
+  refine ⟨fun chapterItem basinWithinScope => ?_, by decide, by decide,
+    by decide, by decide, by decide⟩
+  cases chapterItem <;> cases basinWithinScope <;> decide
 
 @[legal_model] def article64 :
     LegalModel (FactStatus → FactStatus → FactStatus →
