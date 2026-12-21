@@ -7,7 +7,7 @@
 | 条款 | 条件与边界 | 证明 |
 | --- | --- | --- |
 | 62 | 监督管理工作场景与滥用职权、玩忽职守、徇私舞弊逐项独立，任一行为确立且在监督管理工作中时处分触发成立。 | `article62_established`, `article62_gates`, `article62_established_iff`, `article62_negated_iff` |
-| 63.1 | 未取得探矿权勘查矿产资源且不属于第28条无需取得探矿权情形（国家出资勘查、采矿权人在登记的开采区域内为开采活动需要进行勘查、国务院和国务院自然资源主管部门规定的其他情形）时并处十万元以上一百万元以下罚款；拒不停止违法行为时停业整顿资格触发成立，拒不停止未定不污染罚款区间。依法免权时无罚款区间且停业整顿不触发，是否免权未定时区间无结果、停业整顿资格保留未定。 | `article63Paragraph1_established`, `article63Paragraph1_gates`, `article63Paragraph1_fine_characterization`, `article63Paragraph1_trigger_iff`, `article63Paragraph1_trigger_negated_iff` |
+| 63.1 | 未取得探矿权勘查矿产资源且不属于第28条无需取得探矿权情形（国家出资勘查、采矿权人在登记的开采区域内为开采活动需要进行勘查、国务院和国务院自然资源主管部门规定的其他情形）时并处十万元以上一百万元以下罚款；拒不停止违法行为时停业整顿资格触发成立，拒不停止未定不污染罚款区间。依法免权时无罚款区间且停业整顿不触发；无权勘查成立而是否免权未定时区间无结果，此时已明确未拒不停止的停业整顿资格为否定，拒不停止成立或者未定时资格才保留未定。 | `article63Paragraph1_established`, `article63Paragraph1_gates`, `article63Paragraph1_fine_characterization`, `article63Paragraph1_trigger_iff`, `article63Paragraph1_trigger_negated_iff` |
 | 63.2 | 超出探矿权登记的勘查区域勘查时依照前款处十万元以上一百万元以下罚款，区间与第1款相同；拒不停止且情节严重时吊销勘查许可证资格触发成立。 | `article63Paragraph2_established`, `article63Paragraph2_gates`, `article63Paragraph2_fine_characterization`, `article63Paragraph2_trigger_iff`, `article63Paragraph2_trigger_negated_iff` |
 | 65 | 建设项目未经批准压覆战略性矿产资源时处十万元以上一百万元以下罚款并触发责令改正；未定或者否定不产生区间。 | `article65_established`, `article65_gates`, `article65_fine_characterization`, `article65_trigger_iff`, `article65_trigger_negated_iff` |
 | 66 | 探矿权人未取得勘查许可证作业且拒不改正时处十万元以上五十万元以下罚款并触发可以停业整顿；拒不改正未定时区间无结果。 | `article66_established`, `article66_gates`, `article66_fine_characterization`, `article66_trigger_iff`, `article66_trigger_negated_iff` |
