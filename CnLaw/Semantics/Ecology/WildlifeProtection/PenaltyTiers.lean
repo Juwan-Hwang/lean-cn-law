@@ -1,3 +1,4 @@
+import CnLaw.Kernel.Interpretation
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Kernel.Organization
 
@@ -49,8 +50,12 @@ import CnLaw.Kernel.Organization
 主体、并列对象逐项独立入参；情节严重、逾期不改正、
 构成犯罪等附加事实未定时只影响依赖该事实的结论，
 强三值析取中任一分支确立时结论即确立，不把未定当作
-否定。多项结论依次对应各模型结论与范围说明列明的
-顺序。
+否定。全部触发分量除肯定充要外另有否定与未定全称
+充要（未定即既未确立、亦未被否定），混合输入下待查
+状态不得折成否定。第48条第2款吊销的递进与并列两
+读法并列建模并证明差异；第53条两款保护对象与
+其他陆生野生动物分别有刑责入口。多项结论依次对应
+各模型结论与范围说明列明的顺序。
 -/
 
 namespace CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers
@@ -178,6 +183,21 @@ theorem factStatus_and_established_iff (a b : FactStatus) :
     (a.and b) = .established ↔ a = .established ∧ b = .established := by
   cases a <;> cases b <;> simp [FactStatus.and]
 
+@[legal_auxiliary "三值析取否定条件，析取全否才否，供各分量否定刻画证明"]
+theorem factStatus_or_negated_iff (a b : FactStatus) :
+    (a.or b) = .negated ↔ a = .negated ∧ b = .negated := by
+  cases a <;> cases b <;> simp [FactStatus.or]
+
+@[legal_auxiliary "三值合取否定条件，合取有否即否，供各分量否定刻画证明"]
+theorem factStatus_and_negated_iff (a b : FactStatus) :
+    (a.and b) = .negated ↔ a = .negated ∨ b = .negated := by
+  cases a <;> cases b <;> simp [FactStatus.and]
+
+@[legal_auxiliary "三值未定即既未确立亦未被否定，供各分量未定刻画证明"]
+theorem factStatus_undetermined_iff (a : FactStatus) :
+    a = .undetermined ↔ ¬ a = .established ∧ ¬ a = .negated := by
+  cases a <;> decide
+
 
 @[legal_model] def article45 :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus → TriggerPair) :=
@@ -214,6 +234,26 @@ theorem article45_characterization (noPermitDecision : FactStatus) (foundNotHand
         (((noPermitDecision = .established ∨ foundNotHandled = .established) ∨ reportNotHandled = .established) ∨ otherMisconduct = .established) ∧ crime = .established) := by
   simp [article45, factStatus_or_established_iff, factStatus_and_established_iff]
 
+theorem article45_firstTrigger_negated_iff (noPermitDecision : FactStatus) (foundNotHandled : FactStatus) (reportNotHandled : FactStatus) (otherMisconduct : FactStatus) (crime : FactStatus) :
+    (article45.expected noPermitDecision foundNotHandled reportNotHandled otherMisconduct crime).firstTrigger = .negated ↔
+      (((noPermitDecision = .negated ∧ foundNotHandled = .negated) ∧ reportNotHandled = .negated) ∧ otherMisconduct = .negated) := by
+  simp [article45, factStatus_or_negated_iff]
+
+theorem article45_firstTrigger_undetermined_iff (noPermitDecision : FactStatus) (foundNotHandled : FactStatus) (reportNotHandled : FactStatus) (otherMisconduct : FactStatus) (crime : FactStatus) :
+    (article45.expected noPermitDecision foundNotHandled reportNotHandled otherMisconduct crime).firstTrigger = .undetermined ↔
+      ¬(((noPermitDecision = .established ∨ foundNotHandled = .established) ∨ reportNotHandled = .established) ∨ otherMisconduct = .established) ∧ ¬(((noPermitDecision = .negated ∧ foundNotHandled = .negated) ∧ reportNotHandled = .negated) ∧ otherMisconduct = .negated) := by
+  simp [article45, factStatus_undetermined_iff, factStatus_or_established_iff, factStatus_or_negated_iff]
+
+theorem article45_secondTrigger_negated_iff (noPermitDecision : FactStatus) (foundNotHandled : FactStatus) (reportNotHandled : FactStatus) (otherMisconduct : FactStatus) (crime : FactStatus) :
+    (article45.expected noPermitDecision foundNotHandled reportNotHandled otherMisconduct crime).secondTrigger = .negated ↔
+      ((((noPermitDecision = .negated ∧ foundNotHandled = .negated) ∧ reportNotHandled = .negated) ∧ otherMisconduct = .negated) ∨ crime = .negated) := by
+  simp [article45, factStatus_or_negated_iff, factStatus_and_negated_iff]
+
+theorem article45_secondTrigger_undetermined_iff (noPermitDecision : FactStatus) (foundNotHandled : FactStatus) (reportNotHandled : FactStatus) (otherMisconduct : FactStatus) (crime : FactStatus) :
+    (article45.expected noPermitDecision foundNotHandled reportNotHandled otherMisconduct crime).secondTrigger = .undetermined ↔
+      ¬((((noPermitDecision = .established ∨ foundNotHandled = .established) ∨ reportNotHandled = .established) ∨ otherMisconduct = .established) ∧ crime = .established) ∧ ¬((((noPermitDecision = .negated ∧ foundNotHandled = .negated) ∧ reportNotHandled = .negated) ∧ otherMisconduct = .negated) ∨ crime = .negated) := by
+  simp [article45, factStatus_undetermined_iff, factStatus_or_established_iff, factStatus_and_established_iff, factStatus_or_negated_iff, factStatus_and_negated_iff]
+
 @[legal_model] def article46 :
     LegalModel (FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := .inEdition ⟨"cn_07_008", "2023-05-01"⟩ 46 "1"
@@ -239,6 +279,16 @@ theorem article46_characterization (viol12 : FactStatus) (viol13 : FactStatus) :
     (article46.expected viol12 viol13 = .established ↔
         viol12 = .established ∨ viol13 = .established) := by
   simp [article46, factStatus_or_established_iff]
+
+theorem article46_negated_iff (viol12 : FactStatus) (viol13 : FactStatus) :
+    article46.expected viol12 viol13 = .negated ↔
+      (viol12 = .negated ∧ viol13 = .negated) := by
+  simp [article46, factStatus_or_negated_iff]
+
+theorem article46_undetermined_iff (viol12 : FactStatus) (viol13 : FactStatus) :
+    article46.expected viol12 viol13 = .undetermined ↔
+      ¬(viol12 = .established ∨ viol13 = .established) ∧ ¬(viol12 = .negated ∧ viol13 = .negated) := by
+  simp [article46, factStatus_undetermined_iff, factStatus_or_established_iff, factStatus_or_negated_iff]
 
 @[legal_model] def article47 :
     LegalModel (FactStatus → Int → FactStatus → FineThreeTriggerResult) :=
@@ -286,6 +336,36 @@ theorem article47_characterization (conduct : FactStatus) (value : Int) (crime :
       ((article47.expected conduct value crime).thirdTrigger = .established ↔
         conduct = .established ∧ crime = .established) := by
   simp [article47, multipleFine_eq_some_iff, factStatus_and_established_iff]
+
+theorem article47_firstTrigger_negated_iff (conduct : FactStatus) (value : Int) (crime : FactStatus) :
+    (article47.expected conduct value crime).firstTrigger = .negated ↔
+      conduct = .negated := by
+  simp [article47]
+
+theorem article47_firstTrigger_undetermined_iff (conduct : FactStatus) (value : Int) (crime : FactStatus) :
+    (article47.expected conduct value crime).firstTrigger = .undetermined ↔
+      ¬conduct = .established ∧ ¬conduct = .negated := by
+  simp [article47, factStatus_undetermined_iff]
+
+theorem article47_secondTrigger_negated_iff (conduct : FactStatus) (value : Int) (crime : FactStatus) :
+    (article47.expected conduct value crime).secondTrigger = .negated ↔
+      conduct = .negated := by
+  simp [article47]
+
+theorem article47_secondTrigger_undetermined_iff (conduct : FactStatus) (value : Int) (crime : FactStatus) :
+    (article47.expected conduct value crime).secondTrigger = .undetermined ↔
+      ¬conduct = .established ∧ ¬conduct = .negated := by
+  simp [article47, factStatus_undetermined_iff]
+
+theorem article47_thirdTrigger_negated_iff (conduct : FactStatus) (value : Int) (crime : FactStatus) :
+    (article47.expected conduct value crime).thirdTrigger = .negated ↔
+      (conduct = .negated ∨ crime = .negated) := by
+  simp [article47, factStatus_and_negated_iff]
+
+theorem article47_thirdTrigger_undetermined_iff (conduct : FactStatus) (value : Int) (crime : FactStatus) :
+    (article47.expected conduct value crime).thirdTrigger = .undetermined ↔
+      ¬(conduct = .established ∧ crime = .established) ∧ ¬(conduct = .negated ∨ crime = .negated) := by
+  simp [article47, factStatus_undetermined_iff, factStatus_and_established_iff, factStatus_and_negated_iff]
 
 @[legal_model] def article48Paragraph1 :
     LegalModel (FactStatus → Int → FactStatus → FineThreeTriggerResult) :=
@@ -339,13 +419,43 @@ theorem article48Paragraph1_characterization (listed : FactStatus) (value : Int)
         listed = .established ∧ crime = .established) := by
   simp [article48Paragraph1, thresholdFine_eq_some_iff, factStatus_and_established_iff]
 
+theorem article48Paragraph1_firstTrigger_negated_iff (listed : FactStatus) (value : Int) (crime : FactStatus) :
+    (article48Paragraph1.expected listed value crime).firstTrigger = .negated ↔
+      listed = .negated := by
+  simp [article48Paragraph1]
+
+theorem article48Paragraph1_firstTrigger_undetermined_iff (listed : FactStatus) (value : Int) (crime : FactStatus) :
+    (article48Paragraph1.expected listed value crime).firstTrigger = .undetermined ↔
+      ¬listed = .established ∧ ¬listed = .negated := by
+  simp [article48Paragraph1, factStatus_undetermined_iff]
+
+theorem article48Paragraph1_secondTrigger_negated_iff (listed : FactStatus) (value : Int) (crime : FactStatus) :
+    (article48Paragraph1.expected listed value crime).secondTrigger = .negated ↔
+      listed = .negated := by
+  simp [article48Paragraph1]
+
+theorem article48Paragraph1_secondTrigger_undetermined_iff (listed : FactStatus) (value : Int) (crime : FactStatus) :
+    (article48Paragraph1.expected listed value crime).secondTrigger = .undetermined ↔
+      ¬listed = .established ∧ ¬listed = .negated := by
+  simp [article48Paragraph1, factStatus_undetermined_iff]
+
+theorem article48Paragraph1_thirdTrigger_negated_iff (listed : FactStatus) (value : Int) (crime : FactStatus) :
+    (article48Paragraph1.expected listed value crime).thirdTrigger = .negated ↔
+      (listed = .negated ∨ crime = .negated) := by
+  simp [article48Paragraph1, factStatus_and_negated_iff]
+
+theorem article48Paragraph1_thirdTrigger_undetermined_iff (listed : FactStatus) (value : Int) (crime : FactStatus) :
+    (article48Paragraph1.expected listed value crime).thirdTrigger = .undetermined ↔
+      ¬(listed = .established ∧ crime = .established) ∧ ¬(listed = .negated ∨ crime = .negated) := by
+  simp [article48Paragraph1, factStatus_undetermined_iff, factStatus_and_established_iff, factStatus_and_negated_iff]
+
 @[legal_model] def article48Paragraph2 :
     LegalModel (FactStatus → FactStatus → FactStatus → FineTwoTriggerResult) :=
   ⟨{ source := .inEdition ⟨"cn_07_008", "2023-05-01"⟩ 48 "2"
         "违反本法第二十三条第一款规定，未将猎捕情况向野生动物保护主管部门备案的，由核发特许猎捕证、狩猎证的野生动物保护主管部门责令限期改正；逾期不改正的，处一万元以上十万元以下罚款；情节严重的，吊销特许猎捕证、狩猎证。"
      methods := [.literal]
-     conclusion := "违反本法第二十三条第一款规定、未将猎捕情况向野生动物保护主管部门备案时，触发责令限期改正；逾期不改正的处一万元以上十万元以下罚款，逾期不改正且情节严重的另触发吊销特许猎捕证、狩猎证。"
-     scopeNote := "只核第48条第2款罚款区间与责令限期改正、吊销两项触发；吊销门控为逾期不改正与情节严重合取，口径待法学复核，逾期与情节严重未定不污染责令限期改正触发。"
+     conclusion := "违反本法第二十三条第一款规定、未将猎捕情况向野生动物保护主管部门备案时，触发责令限期改正；逾期不改正的处一万元以上十万元以下罚款。本模型按递进读法以逾期不改正且情节严重触发吊销特许猎捕证、狩猎证；情节严重修饰未备案本身的并列读法以 article48Paragraph2ParallelRevocation 并列保留，两读法差异与一致情形均有定理锁定，待法学复核。"
+     scopeNote := "只核第48条第2款罚款区间与责令限期改正、吊销两项触发；本模型吊销门控为递进读法（逾期不改正与情节严重合取），并列读法（未备案且情节严重即吊销、不以逾期为前提）另行并列建模，两读法在未备案、未逾期、情节严重时吊证一否一是，逾期且严重时均吊证罚款，口径待法学复核；逾期与情节严重未定不污染责令限期改正触发。"
      externalFacts := ["是否违反本法第二十三条第一款规定未将猎捕情况向野生动物保护主管部门备案",
        "是否逾期不改正",
        "是否情节严重"] },
@@ -375,6 +485,55 @@ theorem article48Paragraph2_characterization (conduct : FactStatus) (overdue : F
       ((article48Paragraph2.expected conduct overdue serious).secondTrigger = .established ↔
         (conduct = .established ∧ overdue = .established) ∧ serious = .established) := by
   simp [article48Paragraph2, gatedFine_eq_some_iff, factStatus_and_established_iff]
+
+theorem article48Paragraph2_firstTrigger_negated_iff (conduct : FactStatus) (overdue : FactStatus) (serious : FactStatus) :
+    (article48Paragraph2.expected conduct overdue serious).firstTrigger = .negated ↔
+      conduct = .negated := by
+  simp [article48Paragraph2]
+
+theorem article48Paragraph2_firstTrigger_undetermined_iff (conduct : FactStatus) (overdue : FactStatus) (serious : FactStatus) :
+    (article48Paragraph2.expected conduct overdue serious).firstTrigger = .undetermined ↔
+      ¬conduct = .established ∧ ¬conduct = .negated := by
+  simp [article48Paragraph2, factStatus_undetermined_iff]
+
+theorem article48Paragraph2_secondTrigger_negated_iff (conduct : FactStatus) (overdue : FactStatus) (serious : FactStatus) :
+    (article48Paragraph2.expected conduct overdue serious).secondTrigger = .negated ↔
+      ((conduct = .negated ∨ overdue = .negated) ∨ serious = .negated) := by
+  simp [article48Paragraph2, factStatus_and_negated_iff]
+
+theorem article48Paragraph2_secondTrigger_undetermined_iff (conduct : FactStatus) (overdue : FactStatus) (serious : FactStatus) :
+    (article48Paragraph2.expected conduct overdue serious).secondTrigger = .undetermined ↔
+      ¬((conduct = .established ∧ overdue = .established) ∧ serious = .established) ∧ ¬((conduct = .negated ∨ overdue = .negated) ∨ serious = .negated) := by
+  simp [article48Paragraph2, factStatus_undetermined_iff, factStatus_and_established_iff, factStatus_and_negated_iff]
+
+@[legal_auxiliary "第48条第2款并列读法：情节严重修饰未备案本身，未备案且情节严重即吊销、不以逾期不改正为前提，与递进读法并列保留待法学复核"]
+def article48Paragraph2ParallelRevocation (conduct serious : FactStatus) :
+    FactStatus :=
+  conduct.and serious
+
+theorem article48Paragraph2_revocation_readings_disagree :
+    Interpretation.DisagreeOn
+      (fun x : FactStatus × FactStatus × FactStatus =>
+        x.1 = .established ∧ x.2.1 = .negated ∧ x.2.2 = .established)
+      (fun x => (article48Paragraph2.expected x.1 x.2.1 x.2.2).secondTrigger =
+        .established)
+      (fun x => article48Paragraph2ParallelRevocation x.1 x.2.2 =
+        .established) := by
+  exact ⟨(.established, .negated, .established), ⟨rfl, rfl, rfl⟩,
+    Or.inr ⟨rfl, by decide⟩⟩
+
+theorem article48Paragraph2_revocation_readings_agree_overdue_serious :
+    (article48Paragraph2.expected .established .established
+        .established).secondTrigger = .established ∧
+      article48Paragraph2ParallelRevocation .established .established =
+        .established ∧
+      (article48Paragraph2.expected .established .established
+        .established).fine = some ⟨1000000, 10000000⟩ ∧
+      (article48Paragraph2.expected .established .negated
+        .established).secondTrigger = .negated ∧
+      article48Paragraph2ParallelRevocation .established .established =
+        .established := by
+  decide
 
 @[legal_model] def article49Paragraph1 :
     LegalModel (FactStatus → Int → FactStatus → FineThreeTriggerResult) :=
@@ -428,6 +587,36 @@ theorem article49Paragraph1_characterization (listed : FactStatus) (value : Int)
         listed = .established ∧ crime = .established) := by
   simp [article49Paragraph1, thresholdFine_eq_some_iff, factStatus_and_established_iff]
 
+theorem article49Paragraph1_firstTrigger_negated_iff (listed : FactStatus) (value : Int) (crime : FactStatus) :
+    (article49Paragraph1.expected listed value crime).firstTrigger = .negated ↔
+      listed = .negated := by
+  simp [article49Paragraph1]
+
+theorem article49Paragraph1_firstTrigger_undetermined_iff (listed : FactStatus) (value : Int) (crime : FactStatus) :
+    (article49Paragraph1.expected listed value crime).firstTrigger = .undetermined ↔
+      ¬listed = .established ∧ ¬listed = .negated := by
+  simp [article49Paragraph1, factStatus_undetermined_iff]
+
+theorem article49Paragraph1_secondTrigger_negated_iff (listed : FactStatus) (value : Int) (crime : FactStatus) :
+    (article49Paragraph1.expected listed value crime).secondTrigger = .negated ↔
+      listed = .negated := by
+  simp [article49Paragraph1]
+
+theorem article49Paragraph1_secondTrigger_undetermined_iff (listed : FactStatus) (value : Int) (crime : FactStatus) :
+    (article49Paragraph1.expected listed value crime).secondTrigger = .undetermined ↔
+      ¬listed = .established ∧ ¬listed = .negated := by
+  simp [article49Paragraph1, factStatus_undetermined_iff]
+
+theorem article49Paragraph1_thirdTrigger_negated_iff (listed : FactStatus) (value : Int) (crime : FactStatus) :
+    (article49Paragraph1.expected listed value crime).thirdTrigger = .negated ↔
+      (listed = .negated ∨ crime = .negated) := by
+  simp [article49Paragraph1, factStatus_and_negated_iff]
+
+theorem article49Paragraph1_thirdTrigger_undetermined_iff (listed : FactStatus) (value : Int) (crime : FactStatus) :
+    (article49Paragraph1.expected listed value crime).thirdTrigger = .undetermined ↔
+      ¬(listed = .established ∧ crime = .established) ∧ ¬(listed = .negated ∨ crime = .negated) := by
+  simp [article49Paragraph1, factStatus_undetermined_iff, factStatus_and_established_iff, factStatus_and_negated_iff]
+
 @[legal_model] def article49Paragraph2 :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → Int → FactStatus → FineTwoTriggerResult) :=
   ⟨{ source := .inEdition ⟨"cn_07_008", "2023-05-01"⟩ 49 "2"
@@ -478,6 +667,26 @@ theorem article49Paragraph2_characterization (place : FactStatus) (period : Fact
         (((place = .established ∨ period = .established) ∨ bannedMeans = .established) ∧ ecoDamage = .established) ∧ crime = .established) := by
   simp [article49Paragraph2, thresholdFine_eq_some_iff, factStatus_or_established_iff, factStatus_and_established_iff]
 
+theorem article49Paragraph2_firstTrigger_negated_iff (place : FactStatus) (period : FactStatus) (bannedMeans : FactStatus) (ecoDamage : FactStatus) (value : Int) (crime : FactStatus) :
+    (article49Paragraph2.expected place period bannedMeans ecoDamage value crime).firstTrigger = .negated ↔
+      (((place = .negated ∧ period = .negated) ∧ bannedMeans = .negated) ∨ ecoDamage = .negated) := by
+  simp [article49Paragraph2, factStatus_or_negated_iff, factStatus_and_negated_iff]
+
+theorem article49Paragraph2_firstTrigger_undetermined_iff (place : FactStatus) (period : FactStatus) (bannedMeans : FactStatus) (ecoDamage : FactStatus) (value : Int) (crime : FactStatus) :
+    (article49Paragraph2.expected place period bannedMeans ecoDamage value crime).firstTrigger = .undetermined ↔
+      ¬(((place = .established ∨ period = .established) ∨ bannedMeans = .established) ∧ ecoDamage = .established) ∧ ¬(((place = .negated ∧ period = .negated) ∧ bannedMeans = .negated) ∨ ecoDamage = .negated) := by
+  simp [article49Paragraph2, factStatus_undetermined_iff, factStatus_or_established_iff, factStatus_and_established_iff, factStatus_or_negated_iff, factStatus_and_negated_iff]
+
+theorem article49Paragraph2_secondTrigger_negated_iff (place : FactStatus) (period : FactStatus) (bannedMeans : FactStatus) (ecoDamage : FactStatus) (value : Int) (crime : FactStatus) :
+    (article49Paragraph2.expected place period bannedMeans ecoDamage value crime).secondTrigger = .negated ↔
+      ((((place = .negated ∧ period = .negated) ∧ bannedMeans = .negated) ∨ ecoDamage = .negated) ∨ crime = .negated) := by
+  simp [article49Paragraph2, factStatus_or_negated_iff, factStatus_and_negated_iff]
+
+theorem article49Paragraph2_secondTrigger_undetermined_iff (place : FactStatus) (period : FactStatus) (bannedMeans : FactStatus) (ecoDamage : FactStatus) (value : Int) (crime : FactStatus) :
+    (article49Paragraph2.expected place period bannedMeans ecoDamage value crime).secondTrigger = .undetermined ↔
+      ¬((((place = .established ∨ period = .established) ∨ bannedMeans = .established) ∧ ecoDamage = .established) ∧ crime = .established) ∧ ¬((((place = .negated ∧ period = .negated) ∧ bannedMeans = .negated) ∨ ecoDamage = .negated) ∨ crime = .negated) := by
+  simp [article49Paragraph2, factStatus_undetermined_iff, factStatus_or_established_iff, factStatus_and_established_iff, factStatus_or_negated_iff, factStatus_and_negated_iff]
+
 @[legal_model] def article49Paragraph3 :
     LegalModel (FactStatus → FactStatus → FactStatus → TriggerPair) :=
   ⟨{ source := .inEdition ⟨"cn_07_008", "2023-05-01"⟩ 49 "3"
@@ -510,6 +719,26 @@ theorem article49Paragraph3_characterization (conduct : FactStatus) (publicOrder
         conduct = .established ∧ crime = .established) := by
   simp [article49Paragraph3, factStatus_and_established_iff]
 
+theorem article49Paragraph3_firstTrigger_negated_iff (conduct : FactStatus) (publicOrder : FactStatus) (crime : FactStatus) :
+    (article49Paragraph3.expected conduct publicOrder crime).firstTrigger = .negated ↔
+      (conduct = .negated ∨ publicOrder = .negated) := by
+  simp [article49Paragraph3, factStatus_and_negated_iff]
+
+theorem article49Paragraph3_firstTrigger_undetermined_iff (conduct : FactStatus) (publicOrder : FactStatus) (crime : FactStatus) :
+    (article49Paragraph3.expected conduct publicOrder crime).firstTrigger = .undetermined ↔
+      ¬(conduct = .established ∧ publicOrder = .established) ∧ ¬(conduct = .negated ∨ publicOrder = .negated) := by
+  simp [article49Paragraph3, factStatus_undetermined_iff, factStatus_and_established_iff, factStatus_and_negated_iff]
+
+theorem article49Paragraph3_secondTrigger_negated_iff (conduct : FactStatus) (publicOrder : FactStatus) (crime : FactStatus) :
+    (article49Paragraph3.expected conduct publicOrder crime).secondTrigger = .negated ↔
+      (conduct = .negated ∨ crime = .negated) := by
+  simp [article49Paragraph3, factStatus_and_negated_iff]
+
+theorem article49Paragraph3_secondTrigger_undetermined_iff (conduct : FactStatus) (publicOrder : FactStatus) (crime : FactStatus) :
+    (article49Paragraph3.expected conduct publicOrder crime).secondTrigger = .undetermined ↔
+      ¬(conduct = .established ∧ crime = .established) ∧ ¬(conduct = .negated ∨ crime = .negated) := by
+  simp [article49Paragraph3, factStatus_undetermined_iff, factStatus_and_established_iff, factStatus_and_negated_iff]
+
 @[legal_model] def article50Paragraph1 :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := .inEdition ⟨"cn_07_008", "2023-05-01"⟩ 50 "1"
@@ -536,6 +765,16 @@ theorem article50Paragraph1_characterization (hunt : FactStatus) (trade : FactSt
     (article50Paragraph1.expected hunt trade transport = .established ↔
         (hunt = .established ∨ trade = .established) ∨ transport = .established) := by
   simp [article50Paragraph1, factStatus_or_established_iff]
+
+theorem article50Paragraph1_negated_iff (hunt : FactStatus) (trade : FactStatus) (transport : FactStatus) :
+    article50Paragraph1.expected hunt trade transport = .negated ↔
+      ((hunt = .negated ∧ trade = .negated) ∧ transport = .negated) := by
+  simp [article50Paragraph1, factStatus_or_negated_iff]
+
+theorem article50Paragraph1_undetermined_iff (hunt : FactStatus) (trade : FactStatus) (transport : FactStatus) :
+    article50Paragraph1.expected hunt trade transport = .undetermined ↔
+      ¬((hunt = .established ∨ trade = .established) ∨ transport = .established) ∧ ¬((hunt = .negated ∧ trade = .negated) ∧ transport = .negated) := by
+  simp [article50Paragraph1, factStatus_undetermined_iff, factStatus_or_established_iff, factStatus_or_negated_iff]
 
 @[legal_model] def article50Paragraph2 :
     LegalModel (FactStatus → FactStatus → Int → FactStatus → FineTwoTriggerResult) :=
@@ -584,6 +823,26 @@ theorem article50Paragraph2_characterization (conduct : FactStatus) (serious : F
         conduct = .established ∧ crime = .established) := by
   simp [article50Paragraph2, thresholdFine_eq_some_iff, factStatus_and_established_iff]
 
+theorem article50Paragraph2_firstTrigger_negated_iff (conduct : FactStatus) (serious : FactStatus) (value : Int) (crime : FactStatus) :
+    (article50Paragraph2.expected conduct serious value crime).firstTrigger = .negated ↔
+      conduct = .negated := by
+  simp [article50Paragraph2]
+
+theorem article50Paragraph2_firstTrigger_undetermined_iff (conduct : FactStatus) (serious : FactStatus) (value : Int) (crime : FactStatus) :
+    (article50Paragraph2.expected conduct serious value crime).firstTrigger = .undetermined ↔
+      ¬conduct = .established ∧ ¬conduct = .negated := by
+  simp [article50Paragraph2, factStatus_undetermined_iff]
+
+theorem article50Paragraph2_secondTrigger_negated_iff (conduct : FactStatus) (serious : FactStatus) (value : Int) (crime : FactStatus) :
+    (article50Paragraph2.expected conduct serious value crime).secondTrigger = .negated ↔
+      (conduct = .negated ∨ crime = .negated) := by
+  simp [article50Paragraph2, factStatus_and_negated_iff]
+
+theorem article50Paragraph2_secondTrigger_undetermined_iff (conduct : FactStatus) (serious : FactStatus) (value : Int) (crime : FactStatus) :
+    (article50Paragraph2.expected conduct serious value crime).secondTrigger = .undetermined ↔
+      ¬(conduct = .established ∧ crime = .established) ∧ ¬(conduct = .negated ∨ crime = .negated) := by
+  simp [article50Paragraph2, factStatus_undetermined_iff, factStatus_and_established_iff, factStatus_and_negated_iff]
+
 @[legal_model] def article50Paragraph3 :
     LegalModel (FactStatus → FactStatus → FactStatus → Int → FactStatus → FineTwoTriggerResult) :=
   ⟨{ source := .inEdition ⟨"cn_07_008", "2023-05-01"⟩ 50 "3"
@@ -628,6 +887,26 @@ theorem article50Paragraph3_characterization (trade : FactStatus) (transport : F
         (trade = .established ∨ transport = .established) ∧ crime = .established) := by
   simp [article50Paragraph3, multipleFine_eq_some_iff, factStatus_or_established_iff, factStatus_and_established_iff]
 
+theorem article50Paragraph3_firstTrigger_negated_iff (trade : FactStatus) (transport : FactStatus) (serious : FactStatus) (value : Int) (crime : FactStatus) :
+    (article50Paragraph3.expected trade transport serious value crime).firstTrigger = .negated ↔
+      (trade = .negated ∧ transport = .negated) := by
+  simp [article50Paragraph3, factStatus_or_negated_iff]
+
+theorem article50Paragraph3_firstTrigger_undetermined_iff (trade : FactStatus) (transport : FactStatus) (serious : FactStatus) (value : Int) (crime : FactStatus) :
+    (article50Paragraph3.expected trade transport serious value crime).firstTrigger = .undetermined ↔
+      ¬(trade = .established ∨ transport = .established) ∧ ¬(trade = .negated ∧ transport = .negated) := by
+  simp [article50Paragraph3, factStatus_undetermined_iff, factStatus_or_established_iff, factStatus_or_negated_iff]
+
+theorem article50Paragraph3_secondTrigger_negated_iff (trade : FactStatus) (transport : FactStatus) (serious : FactStatus) (value : Int) (crime : FactStatus) :
+    (article50Paragraph3.expected trade transport serious value crime).secondTrigger = .negated ↔
+      ((trade = .negated ∧ transport = .negated) ∨ crime = .negated) := by
+  simp [article50Paragraph3, factStatus_or_negated_iff, factStatus_and_negated_iff]
+
+theorem article50Paragraph3_secondTrigger_undetermined_iff (trade : FactStatus) (transport : FactStatus) (serious : FactStatus) (value : Int) (crime : FactStatus) :
+    (article50Paragraph3.expected trade transport serious value crime).secondTrigger = .undetermined ↔
+      ¬((trade = .established ∨ transport = .established) ∧ crime = .established) ∧ ¬((trade = .negated ∧ transport = .negated) ∨ crime = .negated) := by
+  simp [article50Paragraph3, factStatus_undetermined_iff, factStatus_or_established_iff, factStatus_and_established_iff, factStatus_or_negated_iff, factStatus_and_negated_iff]
+
 @[legal_model] def article51Paragraph1 :
     LegalModel (FactStatus → FactStatus → Int → FineTriggerResult) :=
   ⟨{ source := .inEdition ⟨"cn_07_008", "2023-05-01"⟩ 51 "1"
@@ -664,6 +943,16 @@ theorem article51Paragraph1_characterization (keyProtected : FactStatus) (remove
         keyProtected = .established ∨ removed = .established) := by
   simp [article51Paragraph1, multipleFine_eq_some_iff, factStatus_or_established_iff]
 
+theorem article51Paragraph1_trigger_negated_iff (keyProtected : FactStatus) (removed : FactStatus) (value : Int) :
+    (article51Paragraph1.expected keyProtected removed value).trigger = .negated ↔
+      (keyProtected = .negated ∧ removed = .negated) := by
+  simp [article51Paragraph1, factStatus_or_negated_iff]
+
+theorem article51Paragraph1_trigger_undetermined_iff (keyProtected : FactStatus) (removed : FactStatus) (value : Int) :
+    (article51Paragraph1.expected keyProtected removed value).trigger = .undetermined ↔
+      ¬(keyProtected = .established ∨ removed = .established) ∧ ¬(keyProtected = .negated ∧ removed = .negated) := by
+  simp [article51Paragraph1, factStatus_undetermined_iff, factStatus_or_established_iff, factStatus_or_negated_iff]
+
 @[legal_model] def article51Paragraph2 :
     LegalModel (FactStatus → FactStatus → FactStatus → FineTriggerResult) :=
   ⟨{ source := .inEdition ⟨"cn_07_008", "2023-05-01"⟩ 51 "2"
@@ -696,6 +985,16 @@ theorem article51Paragraph2_characterization (valued : FactStatus) (removed : Fa
       ((article51Paragraph2.expected valued removed overdue).trigger = .established ↔
         valued = .established ∨ removed = .established) := by
   simp [article51Paragraph2, gatedFine_eq_some_iff, factStatus_or_established_iff, factStatus_and_established_iff]
+
+theorem article51Paragraph2_trigger_negated_iff (valued : FactStatus) (removed : FactStatus) (overdue : FactStatus) :
+    (article51Paragraph2.expected valued removed overdue).trigger = .negated ↔
+      (valued = .negated ∧ removed = .negated) := by
+  simp [article51Paragraph2, factStatus_or_negated_iff]
+
+theorem article51Paragraph2_trigger_undetermined_iff (valued : FactStatus) (removed : FactStatus) (overdue : FactStatus) :
+    (article51Paragraph2.expected valued removed overdue).trigger = .undetermined ↔
+      ¬(valued = .established ∨ removed = .established) ∧ ¬(valued = .negated ∧ removed = .negated) := by
+  simp [article51Paragraph2, factStatus_undetermined_iff, factStatus_or_established_iff, factStatus_or_negated_iff]
 
 @[legal_model] def article52Paragraph1 :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus → FactStatus → Int → FactStatus → FactStatus → FineThreeTriggerResult) :=
@@ -751,6 +1050,36 @@ theorem article52Paragraph1_characterization (sell : FactStatus) (buy : FactStat
         (((((sell = .established ∨ buy = .established) ∨ use = .established) ∨ transport = .established) ∨ carry = .established) ∨ mail = .established) ∧ crime = .established) := by
   simp [article52Paragraph1, multipleFine_eq_some_iff, factStatus_or_established_iff, factStatus_and_established_iff]
 
+theorem article52Paragraph1_firstTrigger_negated_iff (sell : FactStatus) (buy : FactStatus) (use : FactStatus) (transport : FactStatus) (carry : FactStatus) (mail : FactStatus) (value : Int) (serious : FactStatus) (crime : FactStatus) :
+    (article52Paragraph1.expected sell buy use transport carry mail value serious crime).firstTrigger = .negated ↔
+      (((((sell = .negated ∧ buy = .negated) ∧ use = .negated) ∧ transport = .negated) ∧ carry = .negated) ∧ mail = .negated) := by
+  simp [article52Paragraph1, factStatus_or_negated_iff]
+
+theorem article52Paragraph1_firstTrigger_undetermined_iff (sell : FactStatus) (buy : FactStatus) (use : FactStatus) (transport : FactStatus) (carry : FactStatus) (mail : FactStatus) (value : Int) (serious : FactStatus) (crime : FactStatus) :
+    (article52Paragraph1.expected sell buy use transport carry mail value serious crime).firstTrigger = .undetermined ↔
+      ¬(((((sell = .established ∨ buy = .established) ∨ use = .established) ∨ transport = .established) ∨ carry = .established) ∨ mail = .established) ∧ ¬(((((sell = .negated ∧ buy = .negated) ∧ use = .negated) ∧ transport = .negated) ∧ carry = .negated) ∧ mail = .negated) := by
+  simp [article52Paragraph1, factStatus_undetermined_iff, factStatus_or_established_iff, factStatus_or_negated_iff]
+
+theorem article52Paragraph1_secondTrigger_negated_iff (sell : FactStatus) (buy : FactStatus) (use : FactStatus) (transport : FactStatus) (carry : FactStatus) (mail : FactStatus) (value : Int) (serious : FactStatus) (crime : FactStatus) :
+    (article52Paragraph1.expected sell buy use transport carry mail value serious crime).secondTrigger = .negated ↔
+      ((((((sell = .negated ∧ buy = .negated) ∧ use = .negated) ∧ transport = .negated) ∧ carry = .negated) ∧ mail = .negated) ∨ serious = .negated) := by
+  simp [article52Paragraph1, factStatus_or_negated_iff, factStatus_and_negated_iff]
+
+theorem article52Paragraph1_secondTrigger_undetermined_iff (sell : FactStatus) (buy : FactStatus) (use : FactStatus) (transport : FactStatus) (carry : FactStatus) (mail : FactStatus) (value : Int) (serious : FactStatus) (crime : FactStatus) :
+    (article52Paragraph1.expected sell buy use transport carry mail value serious crime).secondTrigger = .undetermined ↔
+      ¬((((((sell = .established ∨ buy = .established) ∨ use = .established) ∨ transport = .established) ∨ carry = .established) ∨ mail = .established) ∧ serious = .established) ∧ ¬((((((sell = .negated ∧ buy = .negated) ∧ use = .negated) ∧ transport = .negated) ∧ carry = .negated) ∧ mail = .negated) ∨ serious = .negated) := by
+  simp [article52Paragraph1, factStatus_undetermined_iff, factStatus_or_established_iff, factStatus_and_established_iff, factStatus_or_negated_iff, factStatus_and_negated_iff]
+
+theorem article52Paragraph1_thirdTrigger_negated_iff (sell : FactStatus) (buy : FactStatus) (use : FactStatus) (transport : FactStatus) (carry : FactStatus) (mail : FactStatus) (value : Int) (serious : FactStatus) (crime : FactStatus) :
+    (article52Paragraph1.expected sell buy use transport carry mail value serious crime).thirdTrigger = .negated ↔
+      ((((((sell = .negated ∧ buy = .negated) ∧ use = .negated) ∧ transport = .negated) ∧ carry = .negated) ∧ mail = .negated) ∨ crime = .negated) := by
+  simp [article52Paragraph1, factStatus_or_negated_iff, factStatus_and_negated_iff]
+
+theorem article52Paragraph1_thirdTrigger_undetermined_iff (sell : FactStatus) (buy : FactStatus) (use : FactStatus) (transport : FactStatus) (carry : FactStatus) (mail : FactStatus) (value : Int) (serious : FactStatus) (crime : FactStatus) :
+    (article52Paragraph1.expected sell buy use transport carry mail value serious crime).thirdTrigger = .undetermined ↔
+      ¬((((((sell = .established ∨ buy = .established) ∨ use = .established) ∨ transport = .established) ∨ carry = .established) ∨ mail = .established) ∧ crime = .established) ∧ ¬((((((sell = .negated ∧ buy = .negated) ∧ use = .negated) ∧ transport = .negated) ∧ carry = .negated) ∧ mail = .negated) ∨ crime = .negated) := by
+  simp [article52Paragraph1, factStatus_undetermined_iff, factStatus_or_established_iff, factStatus_and_established_iff, factStatus_or_negated_iff, factStatus_and_negated_iff]
+
 @[legal_model] def article52Paragraph2 :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus → Int → FactStatus → FineTwoTriggerResult) :=
   ⟨{ source := .inEdition ⟨"cn_07_008", "2023-05-01"⟩ 52 "2"
@@ -797,6 +1126,26 @@ theorem article52Paragraph2_characterization (sell : FactStatus) (use : FactStat
         ((((sell = .established ∨ use = .established) ∨ transport = .established) ∨ carry = .established) ∨ mail = .established) ∧ crime = .established) := by
   simp [article52Paragraph2, multipleFine_eq_some_iff, factStatus_or_established_iff, factStatus_and_established_iff]
 
+theorem article52Paragraph2_firstTrigger_negated_iff (sell : FactStatus) (use : FactStatus) (transport : FactStatus) (carry : FactStatus) (mail : FactStatus) (value : Int) (crime : FactStatus) :
+    (article52Paragraph2.expected sell use transport carry mail value crime).firstTrigger = .negated ↔
+      ((((sell = .negated ∧ use = .negated) ∧ transport = .negated) ∧ carry = .negated) ∧ mail = .negated) := by
+  simp [article52Paragraph2, factStatus_or_negated_iff]
+
+theorem article52Paragraph2_firstTrigger_undetermined_iff (sell : FactStatus) (use : FactStatus) (transport : FactStatus) (carry : FactStatus) (mail : FactStatus) (value : Int) (crime : FactStatus) :
+    (article52Paragraph2.expected sell use transport carry mail value crime).firstTrigger = .undetermined ↔
+      ¬((((sell = .established ∨ use = .established) ∨ transport = .established) ∨ carry = .established) ∨ mail = .established) ∧ ¬((((sell = .negated ∧ use = .negated) ∧ transport = .negated) ∧ carry = .negated) ∧ mail = .negated) := by
+  simp [article52Paragraph2, factStatus_undetermined_iff, factStatus_or_established_iff, factStatus_or_negated_iff]
+
+theorem article52Paragraph2_secondTrigger_negated_iff (sell : FactStatus) (use : FactStatus) (transport : FactStatus) (carry : FactStatus) (mail : FactStatus) (value : Int) (crime : FactStatus) :
+    (article52Paragraph2.expected sell use transport carry mail value crime).secondTrigger = .negated ↔
+      (((((sell = .negated ∧ use = .negated) ∧ transport = .negated) ∧ carry = .negated) ∧ mail = .negated) ∨ crime = .negated) := by
+  simp [article52Paragraph2, factStatus_or_negated_iff, factStatus_and_negated_iff]
+
+theorem article52Paragraph2_secondTrigger_undetermined_iff (sell : FactStatus) (use : FactStatus) (transport : FactStatus) (carry : FactStatus) (mail : FactStatus) (value : Int) (crime : FactStatus) :
+    (article52Paragraph2.expected sell use transport carry mail value crime).secondTrigger = .undetermined ↔
+      ¬(((((sell = .established ∨ use = .established) ∨ transport = .established) ∨ carry = .established) ∨ mail = .established) ∧ crime = .established) ∧ ¬(((((sell = .negated ∧ use = .negated) ∧ transport = .negated) ∧ carry = .negated) ∧ mail = .negated) ∨ crime = .negated) := by
+  simp [article52Paragraph2, factStatus_undetermined_iff, factStatus_or_established_iff, factStatus_and_established_iff, factStatus_or_negated_iff, factStatus_and_negated_iff]
+
 @[legal_model] def article52Paragraph3 :
     LegalModel (FactStatus → FactStatus → FactStatus → Int → FactStatus → FineTwoTriggerResult) :=
   ⟨{ source := .inEdition ⟨"cn_07_008", "2023-05-01"⟩ 52 "3"
@@ -841,47 +1190,106 @@ theorem article52Paragraph3_characterization (noCheck : FactStatus) (carry : Fac
         ((noCheck = .established ∨ carry = .established) ∨ mail = .established) ∧ serious = .established) := by
   simp [article52Paragraph3, multipleFine_eq_some_iff, factStatus_or_established_iff, factStatus_and_established_iff]
 
+theorem article52Paragraph3_firstTrigger_negated_iff (noCheck : FactStatus) (carry : FactStatus) (mail : FactStatus) (gains : Int) (serious : FactStatus) :
+    (article52Paragraph3.expected noCheck carry mail gains serious).firstTrigger = .negated ↔
+      ((noCheck = .negated ∧ carry = .negated) ∧ mail = .negated) := by
+  simp [article52Paragraph3, factStatus_or_negated_iff]
+
+theorem article52Paragraph3_firstTrigger_undetermined_iff (noCheck : FactStatus) (carry : FactStatus) (mail : FactStatus) (gains : Int) (serious : FactStatus) :
+    (article52Paragraph3.expected noCheck carry mail gains serious).firstTrigger = .undetermined ↔
+      ¬((noCheck = .established ∨ carry = .established) ∨ mail = .established) ∧ ¬((noCheck = .negated ∧ carry = .negated) ∧ mail = .negated) := by
+  simp [article52Paragraph3, factStatus_undetermined_iff, factStatus_or_established_iff, factStatus_or_negated_iff]
+
+theorem article52Paragraph3_secondTrigger_negated_iff (noCheck : FactStatus) (carry : FactStatus) (mail : FactStatus) (gains : Int) (serious : FactStatus) :
+    (article52Paragraph3.expected noCheck carry mail gains serious).secondTrigger = .negated ↔
+      (((noCheck = .negated ∧ carry = .negated) ∧ mail = .negated) ∨ serious = .negated) := by
+  simp [article52Paragraph3, factStatus_or_negated_iff, factStatus_and_negated_iff]
+
+theorem article52Paragraph3_secondTrigger_undetermined_iff (noCheck : FactStatus) (carry : FactStatus) (mail : FactStatus) (gains : Int) (serious : FactStatus) :
+    (article52Paragraph3.expected noCheck carry mail gains serious).secondTrigger = .undetermined ↔
+      ¬(((noCheck = .established ∨ carry = .established) ∨ mail = .established) ∧ serious = .established) ∧ ¬(((noCheck = .negated ∧ carry = .negated) ∧ mail = .negated) ∨ serious = .negated) := by
+  simp [article52Paragraph3, factStatus_undetermined_iff, factStatus_or_established_iff, factStatus_and_established_iff, factStatus_or_negated_iff, factStatus_and_negated_iff]
+
 @[legal_model] def article53Paragraph1Protected :
-    LegalModel (FactStatus → FactStatus → Int → FineTwoTriggerResult) :=
+    LegalModel (FactStatus → FactStatus → Int → FactStatus → FineThreeTriggerResult) :=
   ⟨{ source := .inEdition ⟨"cn_07_008", "2023-05-01"⟩ 53 "1"
         "违反本法第三十一条第一款、第四款规定，食用或者为食用非法购买本法规定保护的野生动物及其制品的，由县级以上人民政府野生动物保护主管部门和市场监督管理部门按照职责分工责令停止违法行为，没收野生动物及其制品，并处野生动物及其制品价值二倍以上二十倍以下罚款；"
      methods := [.literal]
-     conclusion := "违反本法第三十一条第一款、第四款规定，食用或者为食用非法购买本法规定保护的野生动物及其制品任一确立时，触发责令停止违法行为、没收野生动物及其制品，并处价值二倍以上二十倍以下罚款。"
-     scopeNote := "只核第53条第1款前半句罚款区间与停止、没收两项触发；食用与为食用非法购买逐项独立入参，价值负值为非法输入且不污染触发，本款后半句与刑事责任见 article53Paragraph1Other。"
+     conclusion := "违反本法第三十一条第一款、第四款规定，食用或者为食用非法购买本法规定保护的野生动物及其制品任一确立时，触发责令停止违法行为、没收野生动物及其制品，并处价值二倍以上二十倍以下罚款；本款款末构成犯罪另触发刑事责任，保护对象行为亦有刑责入口，不以其他陆生野生动物行为为前提。"
+     scopeNote := "只核第53条第1款前半句罚款区间与停止、没收、刑事责任三项触发；食用与为食用非法购买逐项独立入参，构成犯罪为独立入参且只与保护对象行为合取，价值负值为非法输入且不污染触发，本款后半句其他陆生野生动物见 article53Paragraph1Other，两类对象刑责分别建模、互不改填。"
      externalFacts := ["是否违反本法第三十一条第一款、第四款规定食用本法规定保护的野生动物及其制品",
        "是否违反本法第三十一条第一款、第四款规定为食用非法购买本法规定保护的野生动物及其制品",
-       "野生动物及其制品价值（整数分）"] },
-   fun eat buyForEat value =>
+       "野生动物及其制品价值（整数分）",
+       "是否构成犯罪"] },
+   fun eat buyForEat value crime =>
      let conduct := eat.or buyForEat
-     ⟨multipleFine conduct value 2 20, conduct, conduct⟩⟩
+     ⟨multipleFine conduct value 2 20, conduct, conduct, conduct.and crime⟩⟩
 
 theorem article53Paragraph1Protected_established :
-    (article53Paragraph1Protected.expected .established .established 1000000).fine = some ⟨2000000, 20000000⟩ ∧
-      (article53Paragraph1Protected.expected .established .established 1000000).firstTrigger = .established ∧
-      (article53Paragraph1Protected.expected .established .established 1000000).secondTrigger = .established := by
+    (article53Paragraph1Protected.expected .established .established 1000000 .established).fine = some ⟨2000000, 20000000⟩ ∧
+      (article53Paragraph1Protected.expected .established .established 1000000 .established).firstTrigger = .established ∧
+      (article53Paragraph1Protected.expected .established .established 1000000 .established).secondTrigger = .established ∧
+      (article53Paragraph1Protected.expected .established .established 1000000 .established).thirdTrigger = .established := by
   decide
 
 theorem article53Paragraph1Protected_gates :
-    (article53Paragraph1Protected.expected .undetermined .undetermined 1000000).fine = none ∧
-      (article53Paragraph1Protected.expected .negated .negated 1000000).fine = none ∧
-      (article53Paragraph1Protected.expected .established .established (-1)).fine = none ∧
-      (article53Paragraph1Protected.expected .undetermined .undetermined 1000000).firstTrigger = .undetermined ∧
-      (article53Paragraph1Protected.expected .negated .negated 1000000).firstTrigger = .negated ∧
-      (article53Paragraph1Protected.expected .established .established (-1)).firstTrigger = .established ∧
-      (article53Paragraph1Protected.expected .undetermined .undetermined 1000000).secondTrigger = .undetermined ∧
-      (article53Paragraph1Protected.expected .negated .negated 1000000).secondTrigger = .negated ∧
-      (article53Paragraph1Protected.expected .established .established (-1)).secondTrigger = .established := by
+    (article53Paragraph1Protected.expected .undetermined .undetermined 1000000 .undetermined).fine = none ∧
+      (article53Paragraph1Protected.expected .negated .negated 1000000 .negated).fine = none ∧
+      (article53Paragraph1Protected.expected .established .established (-1) .established).fine = none ∧
+      (article53Paragraph1Protected.expected .undetermined .undetermined 1000000 .undetermined).firstTrigger = .undetermined ∧
+      (article53Paragraph1Protected.expected .negated .negated 1000000 .negated).firstTrigger = .negated ∧
+      (article53Paragraph1Protected.expected .established .established (-1) .established).firstTrigger = .established ∧
+      (article53Paragraph1Protected.expected .undetermined .undetermined 1000000 .undetermined).secondTrigger = .undetermined ∧
+      (article53Paragraph1Protected.expected .negated .negated 1000000 .negated).secondTrigger = .negated ∧
+      (article53Paragraph1Protected.expected .established .established (-1) .established).secondTrigger = .established ∧
+      (article53Paragraph1Protected.expected .undetermined .undetermined 1000000 .undetermined).thirdTrigger = .undetermined ∧
+      (article53Paragraph1Protected.expected .negated .negated 1000000 .negated).thirdTrigger = .negated ∧
+      (article53Paragraph1Protected.expected .established .established (-1) .established).thirdTrigger = .established ∧
+      (article53Paragraph1Protected.expected .negated .established 1000000 .undetermined).thirdTrigger = .undetermined ∧
+      (article53Paragraph1Protected.expected .negated .established 1000000 .negated).thirdTrigger = .negated := by
   decide
 
-theorem article53Paragraph1Protected_characterization (eat : FactStatus) (buyForEat : FactStatus) (value : Int) (range : FineRange) :
-    ((article53Paragraph1Protected.expected eat buyForEat value).fine = some range ↔
+theorem article53Paragraph1Protected_characterization (eat : FactStatus) (buyForEat : FactStatus) (value : Int) (crime : FactStatus) (range : FineRange) :
+    ((article53Paragraph1Protected.expected eat buyForEat value crime).fine = some range ↔
         (eat = .established ∨ buyForEat = .established) ∧ 0 ≤ value ∧
           range = ⟨2 * value, 20 * value⟩) ∧
-      ((article53Paragraph1Protected.expected eat buyForEat value).firstTrigger = .established ↔
+      ((article53Paragraph1Protected.expected eat buyForEat value crime).firstTrigger = .established ↔
         eat = .established ∨ buyForEat = .established) ∧
-      ((article53Paragraph1Protected.expected eat buyForEat value).secondTrigger = .established ↔
-        eat = .established ∨ buyForEat = .established) := by
-  simp [article53Paragraph1Protected, multipleFine_eq_some_iff, factStatus_or_established_iff]
+      ((article53Paragraph1Protected.expected eat buyForEat value crime).secondTrigger = .established ↔
+        eat = .established ∨ buyForEat = .established) ∧
+      ((article53Paragraph1Protected.expected eat buyForEat value crime).thirdTrigger = .established ↔
+        (eat = .established ∨ buyForEat = .established) ∧ crime = .established) := by
+  simp [article53Paragraph1Protected, multipleFine_eq_some_iff, factStatus_or_established_iff, factStatus_and_established_iff]
+
+theorem article53Paragraph1Protected_firstTrigger_negated_iff (eat : FactStatus) (buyForEat : FactStatus) (value : Int) (crime : FactStatus) :
+    (article53Paragraph1Protected.expected eat buyForEat value crime).firstTrigger = .negated ↔
+      (eat = .negated ∧ buyForEat = .negated) := by
+  simp [article53Paragraph1Protected, factStatus_or_negated_iff]
+
+theorem article53Paragraph1Protected_firstTrigger_undetermined_iff (eat : FactStatus) (buyForEat : FactStatus) (value : Int) (crime : FactStatus) :
+    (article53Paragraph1Protected.expected eat buyForEat value crime).firstTrigger = .undetermined ↔
+      ¬(eat = .established ∨ buyForEat = .established) ∧ ¬(eat = .negated ∧ buyForEat = .negated) := by
+  simp [article53Paragraph1Protected, factStatus_undetermined_iff, factStatus_or_established_iff, factStatus_or_negated_iff]
+
+theorem article53Paragraph1Protected_secondTrigger_negated_iff (eat : FactStatus) (buyForEat : FactStatus) (value : Int) (crime : FactStatus) :
+    (article53Paragraph1Protected.expected eat buyForEat value crime).secondTrigger = .negated ↔
+      (eat = .negated ∧ buyForEat = .negated) := by
+  simp [article53Paragraph1Protected, factStatus_or_negated_iff]
+
+theorem article53Paragraph1Protected_secondTrigger_undetermined_iff (eat : FactStatus) (buyForEat : FactStatus) (value : Int) (crime : FactStatus) :
+    (article53Paragraph1Protected.expected eat buyForEat value crime).secondTrigger = .undetermined ↔
+      ¬(eat = .established ∨ buyForEat = .established) ∧ ¬(eat = .negated ∧ buyForEat = .negated) := by
+  simp [article53Paragraph1Protected, factStatus_undetermined_iff, factStatus_or_established_iff, factStatus_or_negated_iff]
+
+theorem article53Paragraph1Protected_thirdTrigger_negated_iff (eat : FactStatus) (buyForEat : FactStatus) (value : Int) (crime : FactStatus) :
+    (article53Paragraph1Protected.expected eat buyForEat value crime).thirdTrigger = .negated ↔
+      ((eat = .negated ∧ buyForEat = .negated) ∨ crime = .negated) := by
+  simp [article53Paragraph1Protected, factStatus_or_negated_iff, factStatus_and_negated_iff]
+
+theorem article53Paragraph1Protected_thirdTrigger_undetermined_iff (eat : FactStatus) (buyForEat : FactStatus) (value : Int) (crime : FactStatus) :
+    (article53Paragraph1Protected.expected eat buyForEat value crime).thirdTrigger = .undetermined ↔
+      ¬((eat = .established ∨ buyForEat = .established) ∧ crime = .established) ∧ ¬((eat = .negated ∧ buyForEat = .negated) ∨ crime = .negated) := by
+  simp [article53Paragraph1Protected, factStatus_undetermined_iff, factStatus_or_established_iff, factStatus_and_established_iff, factStatus_or_negated_iff, factStatus_and_negated_iff]
 
 @[legal_model] def article53Paragraph1Other :
     LegalModel (FactStatus → FactStatus → FactStatus → Int → FactStatus → FineTwoTriggerResult) :=
@@ -889,7 +1297,7 @@ theorem article53Paragraph1Protected_characterization (eat : FactStatus) (buyFor
         "食用或者为食用非法购买其他陆生野生动物及其制品的，责令停止违法行为，给予批评教育，没收野生动物及其制品，情节严重的，并处野生动物及其制品价值一倍以上五倍以下罚款；构成犯罪的，依法追究刑事责任"
      methods := [.literal]
      conclusion := "食用或者为食用非法购买其他陆生野生动物及其制品任一确立时，触发责令停止违法行为、给予批评教育、没收野生动物及其制品；情节严重的并处价值一倍以上五倍以下罚款；构成犯罪另触发刑事责任。"
-     scopeNote := "只核第53条第1款后半句情节严重门控的罚款区间与停止批评教育没收、刑事责任两项触发；食用与为食用非法购买逐项独立入参，情节严重未定不污染第一项触发，价值负值为非法输入。"
+     scopeNote := "只核第53条第1款后半句情节严重门控的罚款区间与停止批评教育没收、刑事责任两项触发；食用与为食用非法购买逐项独立入参，此处构成犯罪只与其他陆生野生动物行为合取，保护对象刑责见 article53Paragraph1Protected，情节严重未定不污染第一项触发，价值负值为非法输入。"
      externalFacts := ["是否食用其他陆生野生动物及其制品",
        "是否为食用非法购买其他陆生野生动物及其制品",
        "是否情节严重",
@@ -927,41 +1335,101 @@ theorem article53Paragraph1Other_characterization (eat : FactStatus) (buyForEat 
         (eat = .established ∨ buyForEat = .established) ∧ crime = .established) := by
   simp [article53Paragraph1Other, multipleFine_eq_some_iff, factStatus_or_established_iff, factStatus_and_established_iff]
 
+theorem article53Paragraph1Other_firstTrigger_negated_iff (eat : FactStatus) (buyForEat : FactStatus) (serious : FactStatus) (value : Int) (crime : FactStatus) :
+    (article53Paragraph1Other.expected eat buyForEat serious value crime).firstTrigger = .negated ↔
+      (eat = .negated ∧ buyForEat = .negated) := by
+  simp [article53Paragraph1Other, factStatus_or_negated_iff]
+
+theorem article53Paragraph1Other_firstTrigger_undetermined_iff (eat : FactStatus) (buyForEat : FactStatus) (serious : FactStatus) (value : Int) (crime : FactStatus) :
+    (article53Paragraph1Other.expected eat buyForEat serious value crime).firstTrigger = .undetermined ↔
+      ¬(eat = .established ∨ buyForEat = .established) ∧ ¬(eat = .negated ∧ buyForEat = .negated) := by
+  simp [article53Paragraph1Other, factStatus_undetermined_iff, factStatus_or_established_iff, factStatus_or_negated_iff]
+
+theorem article53Paragraph1Other_secondTrigger_negated_iff (eat : FactStatus) (buyForEat : FactStatus) (serious : FactStatus) (value : Int) (crime : FactStatus) :
+    (article53Paragraph1Other.expected eat buyForEat serious value crime).secondTrigger = .negated ↔
+      ((eat = .negated ∧ buyForEat = .negated) ∨ crime = .negated) := by
+  simp [article53Paragraph1Other, factStatus_or_negated_iff, factStatus_and_negated_iff]
+
+theorem article53Paragraph1Other_secondTrigger_undetermined_iff (eat : FactStatus) (buyForEat : FactStatus) (serious : FactStatus) (value : Int) (crime : FactStatus) :
+    (article53Paragraph1Other.expected eat buyForEat serious value crime).secondTrigger = .undetermined ↔
+      ¬((eat = .established ∨ buyForEat = .established) ∧ crime = .established) ∧ ¬((eat = .negated ∧ buyForEat = .negated) ∨ crime = .negated) := by
+  simp [article53Paragraph1Other, factStatus_undetermined_iff, factStatus_or_established_iff, factStatus_and_established_iff, factStatus_or_negated_iff, factStatus_and_negated_iff]
+
+theorem article53Paragraph1_crime_paths :
+    (article53Paragraph1Protected.expected .negated .established 1000000
+        .established).thirdTrigger = .established ∧
+      (article53Paragraph1Other.expected .negated .negated .negated 0
+        .established).secondTrigger = .negated ∧
+      (article53Paragraph1Protected.expected .negated .negated 1000000
+        .established).thirdTrigger = .negated ∧
+      (article53Paragraph1Protected.expected .negated .established 1000000
+        .undetermined).thirdTrigger = .undetermined := by
+  decide
+
 @[legal_model] def article53Paragraph2Protected :
-    LegalModel (FactStatus → FactStatus → Int → FineTriggerResult) :=
+    LegalModel (FactStatus → FactStatus → Int → FactStatus → FineTwoTriggerResult) :=
   ⟨{ source := .inEdition ⟨"cn_07_008", "2023-05-01"⟩ 53 "2"
         "违反本法第三十一条第三款规定，生产、经营使用本法规定保护的野生动物及其制品制作的食品的，由县级以上人民政府野生动物保护主管部门和市场监督管理部门按照职责分工责令停止违法行为，没收野生动物及其制品和违法所得，责令关闭违法经营场所，并处违法所得十五倍以上三十倍以下罚款；"
      methods := [.literal]
-     conclusion := "违反本法第三十一条第三款规定，生产或者经营使用本法规定保护的野生动物及其制品制作的食品任一确立时，触发责令停止违法行为、没收野生动物及其制品和违法所得、责令关闭违法经营场所，并处违法所得十五倍以上三十倍以下罚款。"
-     scopeNote := "只核第53条第2款前半句罚款区间与停止没收关闭触发；生产与经营逐项独立入参，违法所得负值为非法输入且不污染触发，本款后半句与刑事责任见 article53Paragraph2Other。"
+     conclusion := "违反本法第三十一条第三款规定，生产或者经营使用本法规定保护的野生动物及其制品制作的食品任一确立时，触发责令停止违法行为、没收野生动物及其制品和违法所得、责令关闭违法经营场所，并处违法所得十五倍以上三十倍以下罚款；本款款末构成犯罪另触发刑事责任，保护对象行为亦有刑责入口，不以其他陆生野生动物行为为前提。"
+     scopeNote := "只核第53条第2款前半句罚款区间与停止没收关闭、刑事责任两项触发；生产与经营逐项独立入参，构成犯罪为独立入参且只与保护对象行为合取，违法所得负值为非法输入且不污染触发，本款后半句其他陆生野生动物见 article53Paragraph2Other，两类对象刑责分别建模、互不改填。"
      externalFacts := ["是否违反本法第三十一条第三款规定生产使用本法规定保护的野生动物及其制品制作的食品",
        "是否违反本法第三十一条第三款规定经营使用本法规定保护的野生动物及其制品制作的食品",
-       "违法所得（整数分）"] },
-   fun produce operate gains =>
+       "违法所得（整数分）",
+       "是否构成犯罪"] },
+   fun produce operate gains crime =>
      let conduct := produce.or operate
-     ⟨multipleFine conduct gains 15 30, conduct⟩⟩
+     ⟨multipleFine conduct gains 15 30, conduct, conduct.and crime⟩⟩
 
 theorem article53Paragraph2Protected_established :
-    (article53Paragraph2Protected.expected .established .established 1000000).fine = some ⟨15000000, 30000000⟩ ∧
-      (article53Paragraph2Protected.expected .established .established 1000000).trigger = .established := by
+    (article53Paragraph2Protected.expected .established .established 1000000 .established).fine = some ⟨15000000, 30000000⟩ ∧
+      (article53Paragraph2Protected.expected .established .established 1000000 .established).firstTrigger = .established ∧
+      (article53Paragraph2Protected.expected .established .established 1000000 .established).secondTrigger = .established := by
   decide
 
 theorem article53Paragraph2Protected_gates :
-    (article53Paragraph2Protected.expected .undetermined .undetermined 1000000).fine = none ∧
-      (article53Paragraph2Protected.expected .negated .negated 1000000).fine = none ∧
-      (article53Paragraph2Protected.expected .established .established (-1)).fine = none ∧
-      (article53Paragraph2Protected.expected .undetermined .undetermined 1000000).trigger = .undetermined ∧
-      (article53Paragraph2Protected.expected .negated .negated 1000000).trigger = .negated ∧
-      (article53Paragraph2Protected.expected .established .established (-1)).trigger = .established := by
+    (article53Paragraph2Protected.expected .undetermined .undetermined 1000000 .undetermined).fine = none ∧
+      (article53Paragraph2Protected.expected .negated .negated 1000000 .negated).fine = none ∧
+      (article53Paragraph2Protected.expected .established .established (-1) .established).fine = none ∧
+      (article53Paragraph2Protected.expected .undetermined .undetermined 1000000 .undetermined).firstTrigger = .undetermined ∧
+      (article53Paragraph2Protected.expected .negated .negated 1000000 .negated).firstTrigger = .negated ∧
+      (article53Paragraph2Protected.expected .established .established (-1) .established).firstTrigger = .established ∧
+      (article53Paragraph2Protected.expected .undetermined .undetermined 1000000 .undetermined).secondTrigger = .undetermined ∧
+      (article53Paragraph2Protected.expected .negated .negated 1000000 .negated).secondTrigger = .negated ∧
+      (article53Paragraph2Protected.expected .established .established (-1) .established).secondTrigger = .established ∧
+      (article53Paragraph2Protected.expected .negated .established 1000000 .undetermined).secondTrigger = .undetermined ∧
+      (article53Paragraph2Protected.expected .negated .established 1000000 .negated).secondTrigger = .negated := by
   decide
 
-theorem article53Paragraph2Protected_characterization (produce : FactStatus) (operate : FactStatus) (gains : Int) (range : FineRange) :
-    ((article53Paragraph2Protected.expected produce operate gains).fine = some range ↔
+theorem article53Paragraph2Protected_characterization (produce : FactStatus) (operate : FactStatus) (gains : Int) (crime : FactStatus) (range : FineRange) :
+    ((article53Paragraph2Protected.expected produce operate gains crime).fine = some range ↔
         (produce = .established ∨ operate = .established) ∧ 0 ≤ gains ∧
           range = ⟨15 * gains, 30 * gains⟩) ∧
-      ((article53Paragraph2Protected.expected produce operate gains).trigger = .established ↔
-        produce = .established ∨ operate = .established) := by
-  simp [article53Paragraph2Protected, multipleFine_eq_some_iff, factStatus_or_established_iff]
+      ((article53Paragraph2Protected.expected produce operate gains crime).firstTrigger = .established ↔
+        produce = .established ∨ operate = .established) ∧
+      ((article53Paragraph2Protected.expected produce operate gains crime).secondTrigger = .established ↔
+        (produce = .established ∨ operate = .established) ∧ crime = .established) := by
+  simp [article53Paragraph2Protected, multipleFine_eq_some_iff, factStatus_or_established_iff, factStatus_and_established_iff]
+
+theorem article53Paragraph2Protected_firstTrigger_negated_iff (produce : FactStatus) (operate : FactStatus) (gains : Int) (crime : FactStatus) :
+    (article53Paragraph2Protected.expected produce operate gains crime).firstTrigger = .negated ↔
+      (produce = .negated ∧ operate = .negated) := by
+  simp [article53Paragraph2Protected, factStatus_or_negated_iff]
+
+theorem article53Paragraph2Protected_firstTrigger_undetermined_iff (produce : FactStatus) (operate : FactStatus) (gains : Int) (crime : FactStatus) :
+    (article53Paragraph2Protected.expected produce operate gains crime).firstTrigger = .undetermined ↔
+      ¬(produce = .established ∨ operate = .established) ∧ ¬(produce = .negated ∧ operate = .negated) := by
+  simp [article53Paragraph2Protected, factStatus_undetermined_iff, factStatus_or_established_iff, factStatus_or_negated_iff]
+
+theorem article53Paragraph2Protected_secondTrigger_negated_iff (produce : FactStatus) (operate : FactStatus) (gains : Int) (crime : FactStatus) :
+    (article53Paragraph2Protected.expected produce operate gains crime).secondTrigger = .negated ↔
+      ((produce = .negated ∧ operate = .negated) ∨ crime = .negated) := by
+  simp [article53Paragraph2Protected, factStatus_or_negated_iff, factStatus_and_negated_iff]
+
+theorem article53Paragraph2Protected_secondTrigger_undetermined_iff (produce : FactStatus) (operate : FactStatus) (gains : Int) (crime : FactStatus) :
+    (article53Paragraph2Protected.expected produce operate gains crime).secondTrigger = .undetermined ↔
+      ¬((produce = .established ∨ operate = .established) ∧ crime = .established) ∧ ¬((produce = .negated ∧ operate = .negated) ∨ crime = .negated) := by
+  simp [article53Paragraph2Protected, factStatus_undetermined_iff, factStatus_or_established_iff, factStatus_and_established_iff, factStatus_or_negated_iff, factStatus_and_negated_iff]
 
 @[legal_model] def article53Paragraph2Other :
     LegalModel (FactStatus → FactStatus → FactStatus → Int → FactStatus → FineTwoTriggerResult) :=
@@ -969,7 +1437,7 @@ theorem article53Paragraph2Protected_characterization (produce : FactStatus) (op
         "生产、经营使用其他陆生野生动物及其制品制作的食品的，给予批评教育，没收野生动物及其制品和违法所得，情节严重的，并处违法所得一倍以上十倍以下罚款；构成犯罪的，依法追究刑事责任。"
      methods := [.literal]
      conclusion := "生产或者经营使用其他陆生野生动物及其制品制作的食品任一确立时，触发给予批评教育、没收野生动物及其制品和违法所得；情节严重的并处违法所得一倍以上十倍以下罚款；构成犯罪另触发刑事责任。"
-     scopeNote := "只核第53条第2款后半句情节严重门控的罚款区间与批评教育没收、刑事责任两项触发；生产与经营逐项独立入参，情节严重未定不污染第一项触发，违法所得负值为非法输入。"
+     scopeNote := "只核第53条第2款后半句情节严重门控的罚款区间与批评教育没收、刑事责任两项触发；生产与经营逐项独立入参，此处构成犯罪只与其他陆生野生动物行为合取，保护对象刑责见 article53Paragraph2Protected，情节严重未定不污染第一项触发，违法所得负值为非法输入。"
      externalFacts := ["是否生产使用其他陆生野生动物及其制品制作的食品",
        "是否经营使用其他陆生野生动物及其制品制作的食品",
        "是否情节严重",
@@ -1007,6 +1475,37 @@ theorem article53Paragraph2Other_characterization (produce : FactStatus) (operat
         (produce = .established ∨ operate = .established) ∧ crime = .established) := by
   simp [article53Paragraph2Other, multipleFine_eq_some_iff, factStatus_or_established_iff, factStatus_and_established_iff]
 
+theorem article53Paragraph2Other_firstTrigger_negated_iff (produce : FactStatus) (operate : FactStatus) (serious : FactStatus) (gains : Int) (crime : FactStatus) :
+    (article53Paragraph2Other.expected produce operate serious gains crime).firstTrigger = .negated ↔
+      (produce = .negated ∧ operate = .negated) := by
+  simp [article53Paragraph2Other, factStatus_or_negated_iff]
+
+theorem article53Paragraph2Other_firstTrigger_undetermined_iff (produce : FactStatus) (operate : FactStatus) (serious : FactStatus) (gains : Int) (crime : FactStatus) :
+    (article53Paragraph2Other.expected produce operate serious gains crime).firstTrigger = .undetermined ↔
+      ¬(produce = .established ∨ operate = .established) ∧ ¬(produce = .negated ∧ operate = .negated) := by
+  simp [article53Paragraph2Other, factStatus_undetermined_iff, factStatus_or_established_iff, factStatus_or_negated_iff]
+
+theorem article53Paragraph2Other_secondTrigger_negated_iff (produce : FactStatus) (operate : FactStatus) (serious : FactStatus) (gains : Int) (crime : FactStatus) :
+    (article53Paragraph2Other.expected produce operate serious gains crime).secondTrigger = .negated ↔
+      ((produce = .negated ∧ operate = .negated) ∨ crime = .negated) := by
+  simp [article53Paragraph2Other, factStatus_or_negated_iff, factStatus_and_negated_iff]
+
+theorem article53Paragraph2Other_secondTrigger_undetermined_iff (produce : FactStatus) (operate : FactStatus) (serious : FactStatus) (gains : Int) (crime : FactStatus) :
+    (article53Paragraph2Other.expected produce operate serious gains crime).secondTrigger = .undetermined ↔
+      ¬((produce = .established ∨ operate = .established) ∧ crime = .established) ∧ ¬((produce = .negated ∧ operate = .negated) ∨ crime = .negated) := by
+  simp [article53Paragraph2Other, factStatus_undetermined_iff, factStatus_or_established_iff, factStatus_and_established_iff, factStatus_or_negated_iff, factStatus_and_negated_iff]
+
+theorem article53Paragraph2_crime_paths :
+    (article53Paragraph2Protected.expected .negated .established 1000000
+        .established).secondTrigger = .established ∧
+      (article53Paragraph2Other.expected .negated .negated .negated 0
+        .established).secondTrigger = .negated ∧
+      (article53Paragraph2Protected.expected .negated .negated 1000000
+        .established).secondTrigger = .negated ∧
+      (article53Paragraph2Protected.expected .negated .established 1000000
+        .undetermined).secondTrigger = .undetermined := by
+  decide
+
 @[legal_model] def article54 :
     LegalModel (FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := .inEdition ⟨"cn_07_008", "2023-05-01"⟩ 54 "1"
@@ -1032,6 +1531,16 @@ theorem article54_characterization (animalAd : FactStatus) (toolAd : FactStatus)
     (article54.expected animalAd toolAd = .established ↔
         animalAd = .established ∨ toolAd = .established) := by
   simp [article54, factStatus_or_established_iff]
+
+theorem article54_negated_iff (animalAd : FactStatus) (toolAd : FactStatus) :
+    article54.expected animalAd toolAd = .negated ↔
+      (animalAd = .negated ∧ toolAd = .negated) := by
+  simp [article54, factStatus_or_negated_iff]
+
+theorem article54_undetermined_iff (animalAd : FactStatus) (toolAd : FactStatus) :
+    article54.expected animalAd toolAd = .undetermined ↔
+      ¬(animalAd = .established ∨ toolAd = .established) ∧ ¬(animalAd = .negated ∧ toolAd = .negated) := by
+  simp [article54, factStatus_undetermined_iff, factStatus_or_established_iff, factStatus_or_negated_iff]
 
 @[legal_model] def article56 :
     LegalModel (FactStatus → FactStatus → TriggerPair) :=
@@ -1063,6 +1572,26 @@ theorem article56_characterization (conduct : FactStatus) (crime : FactStatus) :
       ((article56.expected conduct crime).secondTrigger = .established ↔
         conduct = .established ∧ crime = .established) := by
   simp [article56, factStatus_and_established_iff]
+
+theorem article56_firstTrigger_negated_iff (conduct : FactStatus) (crime : FactStatus) :
+    (article56.expected conduct crime).firstTrigger = .negated ↔
+      conduct = .negated := by
+  simp [article56]
+
+theorem article56_firstTrigger_undetermined_iff (conduct : FactStatus) (crime : FactStatus) :
+    (article56.expected conduct crime).firstTrigger = .undetermined ↔
+      ¬conduct = .established ∧ ¬conduct = .negated := by
+  simp [article56, factStatus_undetermined_iff]
+
+theorem article56_secondTrigger_negated_iff (conduct : FactStatus) (crime : FactStatus) :
+    (article56.expected conduct crime).secondTrigger = .negated ↔
+      (conduct = .negated ∨ crime = .negated) := by
+  simp [article56, factStatus_and_negated_iff]
+
+theorem article56_secondTrigger_undetermined_iff (conduct : FactStatus) (crime : FactStatus) :
+    (article56.expected conduct crime).secondTrigger = .undetermined ↔
+      ¬(conduct = .established ∧ crime = .established) ∧ ¬(conduct = .negated ∨ crime = .negated) := by
+  simp [article56, factStatus_undetermined_iff, factStatus_and_established_iff, factStatus_and_negated_iff]
 
 @[legal_model] def article57 :
     LegalModel (FactStatus → FactStatus → Int → FactStatus → FineTwoTriggerResult) :=
@@ -1107,6 +1636,26 @@ theorem article57_characterization (toOrg : FactStatus) (toPerson : FactStatus) 
         (toOrg = .established ∨ toPerson = .established) ∧ crime = .established) := by
   simp [article57, multipleFine_eq_some_iff, factStatus_or_established_iff, factStatus_and_established_iff]
 
+theorem article57_firstTrigger_negated_iff (toOrg : FactStatus) (toPerson : FactStatus) (base : Int) (crime : FactStatus) :
+    (article57.expected toOrg toPerson base crime).firstTrigger = .negated ↔
+      (toOrg = .negated ∧ toPerson = .negated) := by
+  simp [article57, factStatus_or_negated_iff]
+
+theorem article57_firstTrigger_undetermined_iff (toOrg : FactStatus) (toPerson : FactStatus) (base : Int) (crime : FactStatus) :
+    (article57.expected toOrg toPerson base crime).firstTrigger = .undetermined ↔
+      ¬(toOrg = .established ∨ toPerson = .established) ∧ ¬(toOrg = .negated ∧ toPerson = .negated) := by
+  simp [article57, factStatus_undetermined_iff, factStatus_or_established_iff, factStatus_or_negated_iff]
+
+theorem article57_secondTrigger_negated_iff (toOrg : FactStatus) (toPerson : FactStatus) (base : Int) (crime : FactStatus) :
+    (article57.expected toOrg toPerson base crime).secondTrigger = .negated ↔
+      ((toOrg = .negated ∧ toPerson = .negated) ∨ crime = .negated) := by
+  simp [article57, factStatus_or_negated_iff, factStatus_and_negated_iff]
+
+theorem article57_secondTrigger_undetermined_iff (toOrg : FactStatus) (toPerson : FactStatus) (base : Int) (crime : FactStatus) :
+    (article57.expected toOrg toPerson base crime).secondTrigger = .undetermined ↔
+      ¬((toOrg = .established ∨ toPerson = .established) ∧ crime = .established) ∧ ¬((toOrg = .negated ∧ toPerson = .negated) ∨ crime = .negated) := by
+  simp [article57, factStatus_undetermined_iff, factStatus_or_established_iff, factStatus_and_established_iff, factStatus_or_negated_iff, factStatus_and_negated_iff]
+
 @[legal_model] def article58 :
     LegalModel (FactStatus → FactStatus → FactStatus → FineThreeTriggerResult) :=
   ⟨{ source := .inEdition ⟨"cn_07_008", "2023-05-01"⟩ 58 "1"
@@ -1148,6 +1697,36 @@ theorem article58_characterization (conduct : FactStatus) (noQuarantine : FactSt
       ((article58.expected conduct noQuarantine crime).thirdTrigger = .established ↔
         conduct = .established ∧ crime = .established) := by
   simp [article58, gatedFine_eq_some_iff, factStatus_and_established_iff]
+
+theorem article58_firstTrigger_negated_iff (conduct : FactStatus) (noQuarantine : FactStatus) (crime : FactStatus) :
+    (article58.expected conduct noQuarantine crime).firstTrigger = .negated ↔
+      conduct = .negated := by
+  simp [article58]
+
+theorem article58_firstTrigger_undetermined_iff (conduct : FactStatus) (noQuarantine : FactStatus) (crime : FactStatus) :
+    (article58.expected conduct noQuarantine crime).firstTrigger = .undetermined ↔
+      ¬conduct = .established ∧ ¬conduct = .negated := by
+  simp [article58, factStatus_undetermined_iff]
+
+theorem article58_secondTrigger_negated_iff (conduct : FactStatus) (noQuarantine : FactStatus) (crime : FactStatus) :
+    (article58.expected conduct noQuarantine crime).secondTrigger = .negated ↔
+      (conduct = .negated ∨ noQuarantine = .negated) := by
+  simp [article58, factStatus_and_negated_iff]
+
+theorem article58_secondTrigger_undetermined_iff (conduct : FactStatus) (noQuarantine : FactStatus) (crime : FactStatus) :
+    (article58.expected conduct noQuarantine crime).secondTrigger = .undetermined ↔
+      ¬(conduct = .established ∧ noQuarantine = .established) ∧ ¬(conduct = .negated ∨ noQuarantine = .negated) := by
+  simp [article58, factStatus_undetermined_iff, factStatus_and_established_iff, factStatus_and_negated_iff]
+
+theorem article58_thirdTrigger_negated_iff (conduct : FactStatus) (noQuarantine : FactStatus) (crime : FactStatus) :
+    (article58.expected conduct noQuarantine crime).thirdTrigger = .negated ↔
+      (conduct = .negated ∨ crime = .negated) := by
+  simp [article58, factStatus_and_negated_iff]
+
+theorem article58_thirdTrigger_undetermined_iff (conduct : FactStatus) (noQuarantine : FactStatus) (crime : FactStatus) :
+    (article58.expected conduct noQuarantine crime).thirdTrigger = .undetermined ↔
+      ¬(conduct = .established ∧ crime = .established) ∧ ¬(conduct = .negated ∨ crime = .negated) := by
+  simp [article58, factStatus_undetermined_iff, factStatus_and_established_iff, factStatus_and_negated_iff]
 
 @[legal_model] def article59 :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FineThreeTriggerResult) :=
@@ -1192,6 +1771,36 @@ theorem article59_characterization (release : FactStatus) (discard : FactStatus)
       ((article59.expected release discard overdue crime).thirdTrigger = .established ↔
         (release = .established ∨ discard = .established) ∧ crime = .established) := by
   simp [article59, gatedFine_eq_some_iff, factStatus_or_established_iff, factStatus_and_established_iff]
+
+theorem article59_firstTrigger_negated_iff (release : FactStatus) (discard : FactStatus) (overdue : FactStatus) (crime : FactStatus) :
+    (article59.expected release discard overdue crime).firstTrigger = .negated ↔
+      (release = .negated ∧ discard = .negated) := by
+  simp [article59, factStatus_or_negated_iff]
+
+theorem article59_firstTrigger_undetermined_iff (release : FactStatus) (discard : FactStatus) (overdue : FactStatus) (crime : FactStatus) :
+    (article59.expected release discard overdue crime).firstTrigger = .undetermined ↔
+      ¬(release = .established ∨ discard = .established) ∧ ¬(release = .negated ∧ discard = .negated) := by
+  simp [article59, factStatus_undetermined_iff, factStatus_or_established_iff, factStatus_or_negated_iff]
+
+theorem article59_secondTrigger_negated_iff (release : FactStatus) (discard : FactStatus) (overdue : FactStatus) (crime : FactStatus) :
+    (article59.expected release discard overdue crime).secondTrigger = .negated ↔
+      ((release = .negated ∧ discard = .negated) ∨ overdue = .negated) := by
+  simp [article59, factStatus_or_negated_iff, factStatus_and_negated_iff]
+
+theorem article59_secondTrigger_undetermined_iff (release : FactStatus) (discard : FactStatus) (overdue : FactStatus) (crime : FactStatus) :
+    (article59.expected release discard overdue crime).secondTrigger = .undetermined ↔
+      ¬((release = .established ∨ discard = .established) ∧ overdue = .established) ∧ ¬((release = .negated ∧ discard = .negated) ∨ overdue = .negated) := by
+  simp [article59, factStatus_undetermined_iff, factStatus_or_established_iff, factStatus_and_established_iff, factStatus_or_negated_iff, factStatus_and_negated_iff]
+
+theorem article59_thirdTrigger_negated_iff (release : FactStatus) (discard : FactStatus) (overdue : FactStatus) (crime : FactStatus) :
+    (article59.expected release discard overdue crime).thirdTrigger = .negated ↔
+      ((release = .negated ∧ discard = .negated) ∨ crime = .negated) := by
+  simp [article59, factStatus_or_negated_iff, factStatus_and_negated_iff]
+
+theorem article59_thirdTrigger_undetermined_iff (release : FactStatus) (discard : FactStatus) (overdue : FactStatus) (crime : FactStatus) :
+    (article59.expected release discard overdue crime).thirdTrigger = .undetermined ↔
+      ¬((release = .established ∨ discard = .established) ∧ crime = .established) ∧ ¬((release = .negated ∧ discard = .negated) ∨ crime = .negated) := by
+  simp [article59, factStatus_undetermined_iff, factStatus_or_established_iff, factStatus_and_established_iff, factStatus_or_negated_iff, factStatus_and_negated_iff]
 
 @[legal_model] def article60 :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus → FactStatus → FactStatus → FineThreeTriggerResult) :=
@@ -1239,5 +1848,35 @@ theorem article60_characterization (forge : FactStatus) (alter : FactStatus) (tr
       ((article60.expected forge alter trade transfer rent publicOrder crime).thirdTrigger = .established ↔
         (((( forge = .established ∨ alter = .established) ∨ trade = .established) ∨ transfer = .established) ∨ rent = .established) ∧ crime = .established) := by
   simp [article60, gatedFine_eq_some_iff, factStatus_or_established_iff, factStatus_and_established_iff]
+
+theorem article60_firstTrigger_negated_iff (forge : FactStatus) (alter : FactStatus) (trade : FactStatus) (transfer : FactStatus) (rent : FactStatus) (publicOrder : FactStatus) (crime : FactStatus) :
+    (article60.expected forge alter trade transfer rent publicOrder crime).firstTrigger = .negated ↔
+      ((((forge = .negated ∧ alter = .negated) ∧ trade = .negated) ∧ transfer = .negated) ∧ rent = .negated) := by
+  simp [article60, factStatus_or_negated_iff]
+
+theorem article60_firstTrigger_undetermined_iff (forge : FactStatus) (alter : FactStatus) (trade : FactStatus) (transfer : FactStatus) (rent : FactStatus) (publicOrder : FactStatus) (crime : FactStatus) :
+    (article60.expected forge alter trade transfer rent publicOrder crime).firstTrigger = .undetermined ↔
+      ¬((((forge = .established ∨ alter = .established) ∨ trade = .established) ∨ transfer = .established) ∨ rent = .established) ∧ ¬((((forge = .negated ∧ alter = .negated) ∧ trade = .negated) ∧ transfer = .negated) ∧ rent = .negated) := by
+  simp [article60, factStatus_undetermined_iff, factStatus_or_established_iff, factStatus_or_negated_iff]
+
+theorem article60_secondTrigger_negated_iff (forge : FactStatus) (alter : FactStatus) (trade : FactStatus) (transfer : FactStatus) (rent : FactStatus) (publicOrder : FactStatus) (crime : FactStatus) :
+    (article60.expected forge alter trade transfer rent publicOrder crime).secondTrigger = .negated ↔
+      (((((forge = .negated ∧ alter = .negated) ∧ trade = .negated) ∧ transfer = .negated) ∧ rent = .negated) ∨ publicOrder = .negated) := by
+  simp [article60, factStatus_or_negated_iff, factStatus_and_negated_iff]
+
+theorem article60_secondTrigger_undetermined_iff (forge : FactStatus) (alter : FactStatus) (trade : FactStatus) (transfer : FactStatus) (rent : FactStatus) (publicOrder : FactStatus) (crime : FactStatus) :
+    (article60.expected forge alter trade transfer rent publicOrder crime).secondTrigger = .undetermined ↔
+      ¬(((((forge = .established ∨ alter = .established) ∨ trade = .established) ∨ transfer = .established) ∨ rent = .established) ∧ publicOrder = .established) ∧ ¬(((((forge = .negated ∧ alter = .negated) ∧ trade = .negated) ∧ transfer = .negated) ∧ rent = .negated) ∨ publicOrder = .negated) := by
+  simp [article60, factStatus_undetermined_iff, factStatus_or_established_iff, factStatus_and_established_iff, factStatus_or_negated_iff, factStatus_and_negated_iff]
+
+theorem article60_thirdTrigger_negated_iff (forge : FactStatus) (alter : FactStatus) (trade : FactStatus) (transfer : FactStatus) (rent : FactStatus) (publicOrder : FactStatus) (crime : FactStatus) :
+    (article60.expected forge alter trade transfer rent publicOrder crime).thirdTrigger = .negated ↔
+      (((((forge = .negated ∧ alter = .negated) ∧ trade = .negated) ∧ transfer = .negated) ∧ rent = .negated) ∨ crime = .negated) := by
+  simp [article60, factStatus_or_negated_iff, factStatus_and_negated_iff]
+
+theorem article60_thirdTrigger_undetermined_iff (forge : FactStatus) (alter : FactStatus) (trade : FactStatus) (transfer : FactStatus) (rent : FactStatus) (publicOrder : FactStatus) (crime : FactStatus) :
+    (article60.expected forge alter trade transfer rent publicOrder crime).thirdTrigger = .undetermined ↔
+      ¬(((((forge = .established ∨ alter = .established) ∨ trade = .established) ∨ transfer = .established) ∨ rent = .established) ∧ crime = .established) ∧ ¬(((((forge = .negated ∧ alter = .negated) ∧ trade = .negated) ∧ transfer = .negated) ∧ rent = .negated) ∨ crime = .negated) := by
+  simp [article60, factStatus_undetermined_iff, factStatus_or_established_iff, factStatus_and_established_iff, factStatus_or_negated_iff, factStatus_and_negated_iff]
 
 end CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers
