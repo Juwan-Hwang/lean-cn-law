@@ -62,6 +62,18 @@ theorem taxablePollutant_undetermined_propagates :
         .undetermined := by
   exact ⟨rfl, rfl⟩
 
+theorem taxablePollutant_negated_iff (category listed : FactStatus) :
+    taxablePollutant.expected category listed = .negated ↔
+      category = .negated ∨ listed = .negated := by
+  cases category <;> cases listed <;> decide
+
+theorem taxablePollutant_undetermined_iff
+    (category listed : FactStatus) :
+    taxablePollutant.expected category listed = .undetermined ↔
+      ¬ (category = .established ∧ listed = .established) ∧
+        ¬ (category = .negated ∨ listed = .negated) := by
+  cases category <;> cases listed <;> decide
+
 /-- 程序结果：事项是否已经提出并决定，以及决定后是否欠缺向
 全国人大常委会或国务院的备案（第6条第2款、第9条第3款共用）。 -/
 @[legal_model] structure ProcedureResult where
@@ -103,6 +115,43 @@ theorem rateDetermination_filingGap_iff
         filedS).filingGap = .established ↔
       decided = .established ∧
         (filedN = .negated ∨ filedS = .negated) := by
+  cases proposed <;> cases decided <;> cases filedN <;> cases filedS <;>
+    decide
+
+theorem rateDetermination_decided_negated_iff
+    (proposed decided filedN filedS : FactStatus) :
+    (rateDetermination.expected proposed decided filedN
+        filedS).decided = .negated ↔
+      proposed = .negated ∨ decided = .negated := by
+  cases proposed <;> cases decided <;> cases filedN <;> cases filedS <;>
+    decide
+
+theorem rateDetermination_decided_undetermined_iff
+    (proposed decided filedN filedS : FactStatus) :
+    (rateDetermination.expected proposed decided filedN
+        filedS).decided = .undetermined ↔
+      ¬ (proposed = .established ∧ decided = .established) ∧
+        ¬ (proposed = .negated ∨ decided = .negated) := by
+  cases proposed <;> cases decided <;> cases filedN <;> cases filedS <;>
+    decide
+
+theorem rateDetermination_filingGap_negated_iff
+    (proposed decided filedN filedS : FactStatus) :
+    (rateDetermination.expected proposed decided filedN
+        filedS).filingGap = .negated ↔
+      decided = .negated ∨
+        (filedN = .established ∧ filedS = .established) := by
+  cases proposed <;> cases decided <;> cases filedN <;> cases filedS <;>
+    decide
+
+theorem rateDetermination_filingGap_undetermined_iff
+    (proposed decided filedN filedS : FactStatus) :
+    (rateDetermination.expected proposed decided filedN
+        filedS).filingGap = .undetermined ↔
+      ¬ (decided = .established ∧
+          (filedN = .negated ∨ filedS = .negated)) ∧
+        ¬ (decided = .negated ∨
+          (filedN = .established ∧ filedS = .established)) := by
   cases proposed <;> cases decided <;> cases filedN <;> cases filedS <;>
     decide
 
@@ -268,6 +317,43 @@ theorem increaseItemsProcedure_filingGap_iff
         filedS).filingGap = .established ↔
       decided = .established ∧
         (filedN = .negated ∨ filedS = .negated) := by
+  cases specialNeed <;> cases decided <;> cases filedN <;>
+    cases filedS <;> decide
+
+theorem increaseItemsProcedure_decided_negated_iff
+    (specialNeed decided filedN filedS : FactStatus) :
+    (increaseItemsProcedure.expected specialNeed decided filedN
+        filedS).decided = .negated ↔
+      specialNeed = .negated ∨ decided = .negated := by
+  cases specialNeed <;> cases decided <;> cases filedN <;>
+    cases filedS <;> decide
+
+theorem increaseItemsProcedure_decided_undetermined_iff
+    (specialNeed decided filedN filedS : FactStatus) :
+    (increaseItemsProcedure.expected specialNeed decided filedN
+        filedS).decided = .undetermined ↔
+      ¬ (specialNeed = .established ∧ decided = .established) ∧
+        ¬ (specialNeed = .negated ∨ decided = .negated) := by
+  cases specialNeed <;> cases decided <;> cases filedN <;>
+    cases filedS <;> decide
+
+theorem increaseItemsProcedure_filingGap_negated_iff
+    (specialNeed decided filedN filedS : FactStatus) :
+    (increaseItemsProcedure.expected specialNeed decided filedN
+        filedS).filingGap = .negated ↔
+      decided = .negated ∨
+        (filedN = .established ∧ filedS = .established) := by
+  cases specialNeed <;> cases decided <;> cases filedN <;>
+    cases filedS <;> decide
+
+theorem increaseItemsProcedure_filingGap_undetermined_iff
+    (specialNeed decided filedN filedS : FactStatus) :
+    (increaseItemsProcedure.expected specialNeed decided filedN
+        filedS).filingGap = .undetermined ↔
+      ¬ (decided = .established ∧
+          (filedN = .negated ∨ filedS = .negated)) ∧
+        ¬ (decided = .negated ∨
+          (filedN = .established ∧ filedS = .established)) := by
   cases specialNeed <;> cases decided <;> cases filedN <;>
     cases filedS <;> decide
 
@@ -531,6 +617,55 @@ theorem filingDeadline_undetermined_route
       (filingDeadline.expected .undetermined
         perOccurrenceApplicable).days = 15 := by
   cases perOccurrenceApplicable <;> exact ⟨rfl, rfl⟩
+
+/-- 两入参九格独立结果表：逐格写出十五日与两锚点。两入参
+均未定时两锚点均未定，不得提前确定按次起算日；不能按
+固定期限且按次适用未定时季度锚点被否定、按次锚点未定。 -/
+theorem filingDeadline_all_states :
+    filingDeadline.expected .established .established =
+        ⟨15, .established, .negated⟩ ∧
+      filingDeadline.expected .established .negated =
+        ⟨15, .established, .negated⟩ ∧
+      filingDeadline.expected .established .undetermined =
+        ⟨15, .established, .negated⟩ ∧
+      filingDeadline.expected .negated .established =
+        ⟨15, .negated, .established⟩ ∧
+      filingDeadline.expected .negated .negated =
+        ⟨15, .negated, .negated⟩ ∧
+      filingDeadline.expected .negated .undetermined =
+        ⟨15, .negated, .undetermined⟩ ∧
+      filingDeadline.expected .undetermined .established =
+        ⟨15, .undetermined, .undetermined⟩ ∧
+      filingDeadline.expected .undetermined .negated =
+        ⟨15, .undetermined, .negated⟩ ∧
+      filingDeadline.expected .undetermined .undetermined =
+        ⟨15, .undetermined, .undetermined⟩ := by
+  exact ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+
+theorem filingDeadline_anchorQuarterEnd_eq (fixedPeriod
+    perOccurrenceApplicable : FactStatus) :
+    (filingDeadline.expected fixedPeriod
+      perOccurrenceApplicable).anchorQuarterEnd = fixedPeriod := by
+  cases fixedPeriod <;> cases perOccurrenceApplicable <;> rfl
+
+theorem filingDeadline_anchorObligationDay_negated_iff
+    (fixedPeriod perOccurrenceApplicable : FactStatus) :
+    (filingDeadline.expected fixedPeriod
+        perOccurrenceApplicable).anchorObligationDay = .negated ↔
+      fixedPeriod = .established ∨
+        perOccurrenceApplicable = .negated := by
+  cases fixedPeriod <;> cases perOccurrenceApplicable <;> decide
+
+theorem filingDeadline_anchorObligationDay_undetermined_iff
+    (fixedPeriod perOccurrenceApplicable : FactStatus) :
+    (filingDeadline.expected fixedPeriod
+        perOccurrenceApplicable).anchorObligationDay =
+        .undetermined ↔
+      ¬ (fixedPeriod = .negated ∧
+          perOccurrenceApplicable = .established) ∧
+        ¬ (fixedPeriod = .established ∨
+          perOccurrenceApplicable = .negated) := by
+  cases fixedPeriod <;> cases perOccurrenceApplicable <;> decide
 
 /-! ## 回归断言 -/
 
