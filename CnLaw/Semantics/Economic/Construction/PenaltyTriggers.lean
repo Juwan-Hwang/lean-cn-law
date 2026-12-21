@@ -121,7 +121,21 @@ theorem article64_gates :
       (article64.expected .negated .negated .negated).thirdTrigger = .negated ∧
       (article64.expected .established .undetermined .undetermined).firstTrigger = .established ∧
       (article64.expected .established .undetermined .undetermined).secondTrigger = .undetermined ∧
-      (article64.expected .established .undetermined .undetermined).thirdTrigger = .established := by
+      (article64.expected .established .undetermined .undetermined).thirdTrigger = .established ∧
+      article64.expected .negated .established .undetermined =
+        ⟨.established, .undetermined, .established⟩ ∧
+      article64.expected .negated .established .established =
+        ⟨.established, .established, .established⟩ ∧
+      article64.expected .negated .established .negated =
+        ⟨.established, .negated, .established⟩ ∧
+      article64.expected .established .negated .undetermined =
+        ⟨.established, .undetermined, .established⟩ ∧
+      article64.expected .negated .negated .established =
+        ⟨.negated, .negated, .negated⟩ ∧
+      article64.expected .undetermined .negated .established =
+        ⟨.undetermined, .undetermined, .undetermined⟩ ∧
+      article64.expected .negated .undetermined .negated =
+        ⟨.undetermined, .negated, .undetermined⟩ := by
   decide
 
 theorem article64_characterization
@@ -1196,5 +1210,780 @@ theorem article80_characterization
       (withinLife = .established ∧ damage = .established) := by
   simp [article80, factStatus_and_established_iff ]
 
+
+
+/- 三态全称刻画补充：每一触发分量在肯定充要之外补否定与未定全称充要
+（未定即既未确立、亦未被否定），预期按法条原始事实写出；第64条停工在
+两类擅自施工各自独立成立时随不符合开工条件完整变化，未定不折成否定。 -/
+theorem article64_firstTrigger_negated_iff (noPermit : FactStatus) (unapproved : FactStatus) (nonconforming : FactStatus) :
+    (article64.expected noPermit unapproved nonconforming).firstTrigger = .negated ↔
+      (noPermit = .negated ∧ unapproved = .negated) := by
+  change (noPermit.or unapproved) = .negated ↔ _
+  cases noPermit <;> cases unapproved <;> cases nonconforming <;> decide
+theorem article64_firstTrigger_undetermined_iff (noPermit : FactStatus) (unapproved : FactStatus) (nonconforming : FactStatus) :
+    (article64.expected noPermit unapproved nonconforming).firstTrigger = .undetermined ↔
+      ¬(noPermit = .established ∨ unapproved = .established) ∧ ¬(noPermit = .negated ∧ unapproved = .negated) := by
+  change (noPermit.or unapproved) = .undetermined ↔ _
+  cases noPermit <;> cases unapproved <;> cases nonconforming <;> decide
+theorem article64_secondTrigger_negated_iff (noPermit : FactStatus) (unapproved : FactStatus) (nonconforming : FactStatus) :
+    (article64.expected noPermit unapproved nonconforming).secondTrigger = .negated ↔
+      ((noPermit = .negated ∧ unapproved = .negated) ∨ nonconforming = .negated) := by
+  change ((noPermit.or unapproved).and nonconforming) = .negated ↔ _
+  cases noPermit <;> cases unapproved <;> cases nonconforming <;> decide
+theorem article64_secondTrigger_undetermined_iff (noPermit : FactStatus) (unapproved : FactStatus) (nonconforming : FactStatus) :
+    (article64.expected noPermit unapproved nonconforming).secondTrigger = .undetermined ↔
+      ¬((noPermit = .established ∨ unapproved = .established) ∧ nonconforming = .established) ∧ ¬((noPermit = .negated ∧ unapproved = .negated) ∨ nonconforming = .negated) := by
+  change ((noPermit.or unapproved).and nonconforming) = .undetermined ↔ _
+  cases noPermit <;> cases unapproved <;> cases nonconforming <;> decide
+theorem article64_thirdTrigger_negated_iff (noPermit : FactStatus) (unapproved : FactStatus) (nonconforming : FactStatus) :
+    (article64.expected noPermit unapproved nonconforming).thirdTrigger = .negated ↔
+      (noPermit = .negated ∧ unapproved = .negated) := by
+  change (noPermit.or unapproved) = .negated ↔ _
+  cases noPermit <;> cases unapproved <;> cases nonconforming <;> decide
+theorem article64_thirdTrigger_undetermined_iff (noPermit : FactStatus) (unapproved : FactStatus) (nonconforming : FactStatus) :
+    (article64.expected noPermit unapproved nonconforming).thirdTrigger = .undetermined ↔
+      ¬(noPermit = .established ∨ unapproved = .established) ∧ ¬(noPermit = .negated ∧ unapproved = .negated) := by
+  change (noPermit.or unapproved) = .undetermined ↔ _
+  cases noPermit <;> cases unapproved <;> cases nonconforming <;> decide
+theorem article65Paragraph1_firstTrigger_negated_iff (awardUnqualified : FactStatus) (dismember : FactStatus) :
+    (article65Paragraph1.expected awardUnqualified dismember).firstTrigger = .negated ↔
+      (awardUnqualified = .negated ∧ dismember = .negated) := by
+  change (awardUnqualified.or dismember) = .negated ↔ _
+  cases awardUnqualified <;> cases dismember <;> decide
+theorem article65Paragraph1_firstTrigger_undetermined_iff (awardUnqualified : FactStatus) (dismember : FactStatus) :
+    (article65Paragraph1.expected awardUnqualified dismember).firstTrigger = .undetermined ↔
+      ¬(awardUnqualified = .established ∨ dismember = .established) ∧ ¬(awardUnqualified = .negated ∧ dismember = .negated) := by
+  change (awardUnqualified.or dismember) = .undetermined ↔ _
+  cases awardUnqualified <;> cases dismember <;> decide
+theorem article65Paragraph1_secondTrigger_negated_iff (awardUnqualified : FactStatus) (dismember : FactStatus) :
+    (article65Paragraph1.expected awardUnqualified dismember).secondTrigger = .negated ↔
+      (awardUnqualified = .negated ∧ dismember = .negated) := by
+  change (awardUnqualified.or dismember) = .negated ↔ _
+  cases awardUnqualified <;> cases dismember <;> decide
+theorem article65Paragraph1_secondTrigger_undetermined_iff (awardUnqualified : FactStatus) (dismember : FactStatus) :
+    (article65Paragraph1.expected awardUnqualified dismember).secondTrigger = .undetermined ↔
+      ¬(awardUnqualified = .established ∨ dismember = .established) ∧ ¬(awardUnqualified = .negated ∧ dismember = .negated) := by
+  change (awardUnqualified.or dismember) = .undetermined ↔ _
+  cases awardUnqualified <;> cases dismember <;> decide
+theorem article65Paragraph2_firstTrigger_negated_iff (exceed : FactStatus) (serious : FactStatus) (illegalGain : FactStatus) :
+    (article65Paragraph2.expected exceed serious illegalGain).firstTrigger = .negated ↔
+      exceed = .negated := by
+  change exceed = .negated ↔ _
+  cases exceed <;> cases serious <;> cases illegalGain <;> decide
+theorem article65Paragraph2_firstTrigger_undetermined_iff (exceed : FactStatus) (serious : FactStatus) (illegalGain : FactStatus) :
+    (article65Paragraph2.expected exceed serious illegalGain).firstTrigger = .undetermined ↔
+      ¬(exceed = .established) ∧ ¬(exceed = .negated) := by
+  change exceed = .undetermined ↔ _
+  cases exceed <;> cases serious <;> cases illegalGain <;> decide
+theorem article65Paragraph2_secondTrigger_negated_iff (exceed : FactStatus) (serious : FactStatus) (illegalGain : FactStatus) :
+    (article65Paragraph2.expected exceed serious illegalGain).secondTrigger = .negated ↔
+      exceed = .negated := by
+  change exceed = .negated ↔ _
+  cases exceed <;> cases serious <;> cases illegalGain <;> decide
+theorem article65Paragraph2_secondTrigger_undetermined_iff (exceed : FactStatus) (serious : FactStatus) (illegalGain : FactStatus) :
+    (article65Paragraph2.expected exceed serious illegalGain).secondTrigger = .undetermined ↔
+      ¬(exceed = .established) ∧ ¬(exceed = .negated) := by
+  change exceed = .undetermined ↔ _
+  cases exceed <;> cases serious <;> cases illegalGain <;> decide
+theorem article65Paragraph2_thirdTrigger_negated_iff (exceed : FactStatus) (serious : FactStatus) (illegalGain : FactStatus) :
+    (article65Paragraph2.expected exceed serious illegalGain).thirdTrigger = .negated ↔
+      exceed = .negated := by
+  change exceed = .negated ↔ _
+  cases exceed <;> cases serious <;> cases illegalGain <;> decide
+theorem article65Paragraph2_thirdTrigger_undetermined_iff (exceed : FactStatus) (serious : FactStatus) (illegalGain : FactStatus) :
+    (article65Paragraph2.expected exceed serious illegalGain).thirdTrigger = .undetermined ↔
+      ¬(exceed = .established) ∧ ¬(exceed = .negated) := by
+  change exceed = .undetermined ↔ _
+  cases exceed <;> cases serious <;> cases illegalGain <;> decide
+theorem article65Paragraph2_fourthTrigger_negated_iff (exceed : FactStatus) (serious : FactStatus) (illegalGain : FactStatus) :
+    (article65Paragraph2.expected exceed serious illegalGain).fourthTrigger = .negated ↔
+      (exceed = .negated ∨ serious = .negated) := by
+  change (exceed.and serious) = .negated ↔ _
+  cases exceed <;> cases serious <;> cases illegalGain <;> decide
+theorem article65Paragraph2_fourthTrigger_undetermined_iff (exceed : FactStatus) (serious : FactStatus) (illegalGain : FactStatus) :
+    (article65Paragraph2.expected exceed serious illegalGain).fourthTrigger = .undetermined ↔
+      ¬(exceed = .established ∧ serious = .established) ∧ ¬(exceed = .negated ∨ serious = .negated) := by
+  change (exceed.and serious) = .undetermined ↔ _
+  cases exceed <;> cases serious <;> cases illegalGain <;> decide
+theorem article65Paragraph2_fifthTrigger_negated_iff (exceed : FactStatus) (serious : FactStatus) (illegalGain : FactStatus) :
+    (article65Paragraph2.expected exceed serious illegalGain).fifthTrigger = .negated ↔
+      (exceed = .negated ∨ illegalGain = .negated) := by
+  change (exceed.and illegalGain) = .negated ↔ _
+  cases exceed <;> cases serious <;> cases illegalGain <;> decide
+theorem article65Paragraph2_fifthTrigger_undetermined_iff (exceed : FactStatus) (serious : FactStatus) (illegalGain : FactStatus) :
+    (article65Paragraph2.expected exceed serious illegalGain).fifthTrigger = .undetermined ↔
+      ¬(exceed = .established ∧ illegalGain = .established) ∧ ¬(exceed = .negated ∨ illegalGain = .negated) := by
+  change (exceed.and illegalGain) = .undetermined ↔ _
+  cases exceed <;> cases serious <;> cases illegalGain <;> decide
+theorem article65Paragraph3_firstTrigger_negated_iff (noCertificate : FactStatus) (illegalGain : FactStatus) :
+    (article65Paragraph3.expected noCertificate illegalGain).firstTrigger = .negated ↔
+      noCertificate = .negated := by
+  change noCertificate = .negated ↔ _
+  cases noCertificate <;> cases illegalGain <;> decide
+theorem article65Paragraph3_firstTrigger_undetermined_iff (noCertificate : FactStatus) (illegalGain : FactStatus) :
+    (article65Paragraph3.expected noCertificate illegalGain).firstTrigger = .undetermined ↔
+      ¬(noCertificate = .established) ∧ ¬(noCertificate = .negated) := by
+  change noCertificate = .undetermined ↔ _
+  cases noCertificate <;> cases illegalGain <;> decide
+theorem article65Paragraph3_secondTrigger_negated_iff (noCertificate : FactStatus) (illegalGain : FactStatus) :
+    (article65Paragraph3.expected noCertificate illegalGain).secondTrigger = .negated ↔
+      noCertificate = .negated := by
+  change noCertificate = .negated ↔ _
+  cases noCertificate <;> cases illegalGain <;> decide
+theorem article65Paragraph3_secondTrigger_undetermined_iff (noCertificate : FactStatus) (illegalGain : FactStatus) :
+    (article65Paragraph3.expected noCertificate illegalGain).secondTrigger = .undetermined ↔
+      ¬(noCertificate = .established) ∧ ¬(noCertificate = .negated) := by
+  change noCertificate = .undetermined ↔ _
+  cases noCertificate <;> cases illegalGain <;> decide
+theorem article65Paragraph3_thirdTrigger_negated_iff (noCertificate : FactStatus) (illegalGain : FactStatus) :
+    (article65Paragraph3.expected noCertificate illegalGain).thirdTrigger = .negated ↔
+      (noCertificate = .negated ∨ illegalGain = .negated) := by
+  change (noCertificate.and illegalGain) = .negated ↔ _
+  cases noCertificate <;> cases illegalGain <;> decide
+theorem article65Paragraph3_thirdTrigger_undetermined_iff (noCertificate : FactStatus) (illegalGain : FactStatus) :
+    (article65Paragraph3.expected noCertificate illegalGain).thirdTrigger = .undetermined ↔
+      ¬(noCertificate = .established ∧ illegalGain = .established) ∧ ¬(noCertificate = .negated ∨ illegalGain = .negated) := by
+  change (noCertificate.and illegalGain) = .undetermined ↔ _
+  cases noCertificate <;> cases illegalGain <;> decide
+theorem article65Paragraph4_firstTrigger_negated_iff (fraud : FactStatus) (crime : FactStatus) :
+    (article65Paragraph4.expected fraud crime).firstTrigger = .negated ↔
+      fraud = .negated := by
+  change fraud = .negated ↔ _
+  cases fraud <;> cases crime <;> decide
+theorem article65Paragraph4_firstTrigger_undetermined_iff (fraud : FactStatus) (crime : FactStatus) :
+    (article65Paragraph4.expected fraud crime).firstTrigger = .undetermined ↔
+      ¬(fraud = .established) ∧ ¬(fraud = .negated) := by
+  change fraud = .undetermined ↔ _
+  cases fraud <;> cases crime <;> decide
+theorem article65Paragraph4_secondTrigger_negated_iff (fraud : FactStatus) (crime : FactStatus) :
+    (article65Paragraph4.expected fraud crime).secondTrigger = .negated ↔
+      fraud = .negated := by
+  change fraud = .negated ↔ _
+  cases fraud <;> cases crime <;> decide
+theorem article65Paragraph4_secondTrigger_undetermined_iff (fraud : FactStatus) (crime : FactStatus) :
+    (article65Paragraph4.expected fraud crime).secondTrigger = .undetermined ↔
+      ¬(fraud = .established) ∧ ¬(fraud = .negated) := by
+  change fraud = .undetermined ↔ _
+  cases fraud <;> cases crime <;> decide
+theorem article65Paragraph4_thirdTrigger_negated_iff (fraud : FactStatus) (crime : FactStatus) :
+    (article65Paragraph4.expected fraud crime).thirdTrigger = .negated ↔
+      (fraud = .negated ∨ crime = .negated) := by
+  change (fraud.and crime) = .negated ↔ _
+  cases fraud <;> cases crime <;> decide
+theorem article65Paragraph4_thirdTrigger_undetermined_iff (fraud : FactStatus) (crime : FactStatus) :
+    (article65Paragraph4.expected fraud crime).thirdTrigger = .undetermined ↔
+      ¬(fraud = .established ∧ crime = .established) ∧ ¬(fraud = .negated ∨ crime = .negated) := by
+  change (fraud.and crime) = .undetermined ↔ _
+  cases fraud <;> cases crime <;> decide
+theorem article66Penalty_firstTrigger_negated_iff (transfer : FactStatus) (lend : FactStatus) (otherAllow : FactStatus) (serious : FactStatus) :
+    (article66Penalty.expected transfer lend otherAllow serious).firstTrigger = .negated ↔
+      ((transfer = .negated ∧ lend = .negated) ∧ otherAllow = .negated) := by
+  change ((transfer.or lend).or otherAllow) = .negated ↔ _
+  cases transfer <;> cases lend <;> cases otherAllow <;> cases serious <;> decide
+theorem article66Penalty_firstTrigger_undetermined_iff (transfer : FactStatus) (lend : FactStatus) (otherAllow : FactStatus) (serious : FactStatus) :
+    (article66Penalty.expected transfer lend otherAllow serious).firstTrigger = .undetermined ↔
+      ¬((transfer = .established ∨ lend = .established) ∨ otherAllow = .established) ∧ ¬((transfer = .negated ∧ lend = .negated) ∧ otherAllow = .negated) := by
+  change ((transfer.or lend).or otherAllow) = .undetermined ↔ _
+  cases transfer <;> cases lend <;> cases otherAllow <;> cases serious <;> decide
+theorem article66Penalty_secondTrigger_negated_iff (transfer : FactStatus) (lend : FactStatus) (otherAllow : FactStatus) (serious : FactStatus) :
+    (article66Penalty.expected transfer lend otherAllow serious).secondTrigger = .negated ↔
+      ((transfer = .negated ∧ lend = .negated) ∧ otherAllow = .negated) := by
+  change ((transfer.or lend).or otherAllow) = .negated ↔ _
+  cases transfer <;> cases lend <;> cases otherAllow <;> cases serious <;> decide
+theorem article66Penalty_secondTrigger_undetermined_iff (transfer : FactStatus) (lend : FactStatus) (otherAllow : FactStatus) (serious : FactStatus) :
+    (article66Penalty.expected transfer lend otherAllow serious).secondTrigger = .undetermined ↔
+      ¬((transfer = .established ∨ lend = .established) ∨ otherAllow = .established) ∧ ¬((transfer = .negated ∧ lend = .negated) ∧ otherAllow = .negated) := by
+  change ((transfer.or lend).or otherAllow) = .undetermined ↔ _
+  cases transfer <;> cases lend <;> cases otherAllow <;> cases serious <;> decide
+theorem article66Penalty_thirdTrigger_negated_iff (transfer : FactStatus) (lend : FactStatus) (otherAllow : FactStatus) (serious : FactStatus) :
+    (article66Penalty.expected transfer lend otherAllow serious).thirdTrigger = .negated ↔
+      ((transfer = .negated ∧ lend = .negated) ∧ otherAllow = .negated) := by
+  change ((transfer.or lend).or otherAllow) = .negated ↔ _
+  cases transfer <;> cases lend <;> cases otherAllow <;> cases serious <;> decide
+theorem article66Penalty_thirdTrigger_undetermined_iff (transfer : FactStatus) (lend : FactStatus) (otherAllow : FactStatus) (serious : FactStatus) :
+    (article66Penalty.expected transfer lend otherAllow serious).thirdTrigger = .undetermined ↔
+      ¬((transfer = .established ∨ lend = .established) ∨ otherAllow = .established) ∧ ¬((transfer = .negated ∧ lend = .negated) ∧ otherAllow = .negated) := by
+  change ((transfer.or lend).or otherAllow) = .undetermined ↔ _
+  cases transfer <;> cases lend <;> cases otherAllow <;> cases serious <;> decide
+theorem article66Penalty_fourthTrigger_negated_iff (transfer : FactStatus) (lend : FactStatus) (otherAllow : FactStatus) (serious : FactStatus) :
+    (article66Penalty.expected transfer lend otherAllow serious).fourthTrigger = .negated ↔
+      ((transfer = .negated ∧ lend = .negated) ∧ otherAllow = .negated) := by
+  change ((transfer.or lend).or otherAllow) = .negated ↔ _
+  cases transfer <;> cases lend <;> cases otherAllow <;> cases serious <;> decide
+theorem article66Penalty_fourthTrigger_undetermined_iff (transfer : FactStatus) (lend : FactStatus) (otherAllow : FactStatus) (serious : FactStatus) :
+    (article66Penalty.expected transfer lend otherAllow serious).fourthTrigger = .undetermined ↔
+      ¬((transfer = .established ∨ lend = .established) ∨ otherAllow = .established) ∧ ¬((transfer = .negated ∧ lend = .negated) ∧ otherAllow = .negated) := by
+  change ((transfer.or lend).or otherAllow) = .undetermined ↔ _
+  cases transfer <;> cases lend <;> cases otherAllow <;> cases serious <;> decide
+theorem article66Penalty_fifthTrigger_negated_iff (transfer : FactStatus) (lend : FactStatus) (otherAllow : FactStatus) (serious : FactStatus) :
+    (article66Penalty.expected transfer lend otherAllow serious).fifthTrigger = .negated ↔
+      (((transfer = .negated ∧ lend = .negated) ∧ otherAllow = .negated) ∨ serious = .negated) := by
+  change (((transfer.or lend).or otherAllow).and serious) = .negated ↔ _
+  cases transfer <;> cases lend <;> cases otherAllow <;> cases serious <;> decide
+theorem article66Penalty_fifthTrigger_undetermined_iff (transfer : FactStatus) (lend : FactStatus) (otherAllow : FactStatus) (serious : FactStatus) :
+    (article66Penalty.expected transfer lend otherAllow serious).fifthTrigger = .undetermined ↔
+      ¬(((transfer = .established ∨ lend = .established) ∨ otherAllow = .established) ∧ serious = .established) ∧ ¬(((transfer = .negated ∧ lend = .negated) ∧ otherAllow = .negated) ∨ serious = .negated) := by
+  change (((transfer.or lend).or otherAllow).and serious) = .undetermined ↔ _
+  cases transfer <;> cases lend <;> cases otherAllow <;> cases serious <;> decide
+theorem article66Joint_negated_iff (transfer : FactStatus) (lend : FactStatus) (otherAllow : FactStatus) (loss : FactStatus) :
+    article66Joint.expected transfer lend otherAllow loss = .negated ↔
+      (((transfer = .negated ∧ lend = .negated) ∧ otherAllow = .negated) ∨ loss = .negated) := by
+  change (((transfer.or lend).or otherAllow).and loss) = .negated ↔ _
+  cases transfer <;> cases lend <;> cases otherAllow <;> cases loss <;> decide
+theorem article66Joint_undetermined_iff (transfer : FactStatus) (lend : FactStatus) (otherAllow : FactStatus) (loss : FactStatus) :
+    article66Joint.expected transfer lend otherAllow loss = .undetermined ↔
+      ¬(((transfer = .established ∨ lend = .established) ∨ otherAllow = .established) ∧ loss = .established) ∧ ¬(((transfer = .negated ∧ lend = .negated) ∧ otherAllow = .negated) ∨ loss = .negated) := by
+  change (((transfer.or lend).or otherAllow).and loss) = .undetermined ↔ _
+  cases transfer <;> cases lend <;> cases otherAllow <;> cases loss <;> decide
+theorem article67Paragraph1_firstTrigger_negated_iff (transferContract : FactStatus) (illegalSubcontract : FactStatus) (serious : FactStatus) :
+    (article67Paragraph1.expected transferContract illegalSubcontract serious).firstTrigger = .negated ↔
+      (transferContract = .negated ∧ illegalSubcontract = .negated) := by
+  change (transferContract.or illegalSubcontract) = .negated ↔ _
+  cases transferContract <;> cases illegalSubcontract <;> cases serious <;> decide
+theorem article67Paragraph1_firstTrigger_undetermined_iff (transferContract : FactStatus) (illegalSubcontract : FactStatus) (serious : FactStatus) :
+    (article67Paragraph1.expected transferContract illegalSubcontract serious).firstTrigger = .undetermined ↔
+      ¬(transferContract = .established ∨ illegalSubcontract = .established) ∧ ¬(transferContract = .negated ∧ illegalSubcontract = .negated) := by
+  change (transferContract.or illegalSubcontract) = .undetermined ↔ _
+  cases transferContract <;> cases illegalSubcontract <;> cases serious <;> decide
+theorem article67Paragraph1_secondTrigger_negated_iff (transferContract : FactStatus) (illegalSubcontract : FactStatus) (serious : FactStatus) :
+    (article67Paragraph1.expected transferContract illegalSubcontract serious).secondTrigger = .negated ↔
+      (transferContract = .negated ∧ illegalSubcontract = .negated) := by
+  change (transferContract.or illegalSubcontract) = .negated ↔ _
+  cases transferContract <;> cases illegalSubcontract <;> cases serious <;> decide
+theorem article67Paragraph1_secondTrigger_undetermined_iff (transferContract : FactStatus) (illegalSubcontract : FactStatus) (serious : FactStatus) :
+    (article67Paragraph1.expected transferContract illegalSubcontract serious).secondTrigger = .undetermined ↔
+      ¬(transferContract = .established ∨ illegalSubcontract = .established) ∧ ¬(transferContract = .negated ∧ illegalSubcontract = .negated) := by
+  change (transferContract.or illegalSubcontract) = .undetermined ↔ _
+  cases transferContract <;> cases illegalSubcontract <;> cases serious <;> decide
+theorem article67Paragraph1_thirdTrigger_negated_iff (transferContract : FactStatus) (illegalSubcontract : FactStatus) (serious : FactStatus) :
+    (article67Paragraph1.expected transferContract illegalSubcontract serious).thirdTrigger = .negated ↔
+      (transferContract = .negated ∧ illegalSubcontract = .negated) := by
+  change (transferContract.or illegalSubcontract) = .negated ↔ _
+  cases transferContract <;> cases illegalSubcontract <;> cases serious <;> decide
+theorem article67Paragraph1_thirdTrigger_undetermined_iff (transferContract : FactStatus) (illegalSubcontract : FactStatus) (serious : FactStatus) :
+    (article67Paragraph1.expected transferContract illegalSubcontract serious).thirdTrigger = .undetermined ↔
+      ¬(transferContract = .established ∨ illegalSubcontract = .established) ∧ ¬(transferContract = .negated ∧ illegalSubcontract = .negated) := by
+  change (transferContract.or illegalSubcontract) = .undetermined ↔ _
+  cases transferContract <;> cases illegalSubcontract <;> cases serious <;> decide
+theorem article67Paragraph1_fourthTrigger_negated_iff (transferContract : FactStatus) (illegalSubcontract : FactStatus) (serious : FactStatus) :
+    (article67Paragraph1.expected transferContract illegalSubcontract serious).fourthTrigger = .negated ↔
+      (transferContract = .negated ∧ illegalSubcontract = .negated) := by
+  change (transferContract.or illegalSubcontract) = .negated ↔ _
+  cases transferContract <;> cases illegalSubcontract <;> cases serious <;> decide
+theorem article67Paragraph1_fourthTrigger_undetermined_iff (transferContract : FactStatus) (illegalSubcontract : FactStatus) (serious : FactStatus) :
+    (article67Paragraph1.expected transferContract illegalSubcontract serious).fourthTrigger = .undetermined ↔
+      ¬(transferContract = .established ∨ illegalSubcontract = .established) ∧ ¬(transferContract = .negated ∧ illegalSubcontract = .negated) := by
+  change (transferContract.or illegalSubcontract) = .undetermined ↔ _
+  cases transferContract <;> cases illegalSubcontract <;> cases serious <;> decide
+theorem article67Paragraph1_fifthTrigger_negated_iff (transferContract : FactStatus) (illegalSubcontract : FactStatus) (serious : FactStatus) :
+    (article67Paragraph1.expected transferContract illegalSubcontract serious).fifthTrigger = .negated ↔
+      ((transferContract = .negated ∧ illegalSubcontract = .negated) ∨ serious = .negated) := by
+  change ((transferContract.or illegalSubcontract).and serious) = .negated ↔ _
+  cases transferContract <;> cases illegalSubcontract <;> cases serious <;> decide
+theorem article67Paragraph1_fifthTrigger_undetermined_iff (transferContract : FactStatus) (illegalSubcontract : FactStatus) (serious : FactStatus) :
+    (article67Paragraph1.expected transferContract illegalSubcontract serious).fifthTrigger = .undetermined ↔
+      ¬((transferContract = .established ∨ illegalSubcontract = .established) ∧ serious = .established) ∧ ¬((transferContract = .negated ∧ illegalSubcontract = .negated) ∨ serious = .negated) := by
+  change ((transferContract.or illegalSubcontract).and serious) = .undetermined ↔ _
+  cases transferContract <;> cases illegalSubcontract <;> cases serious <;> decide
+theorem article67Paragraph2_negated_iff (transferContract : FactStatus) (illegalSubcontract : FactStatus) (loss : FactStatus) :
+    article67Paragraph2.expected transferContract illegalSubcontract loss = .negated ↔
+      ((transferContract = .negated ∧ illegalSubcontract = .negated) ∨ loss = .negated) := by
+  change ((transferContract.or illegalSubcontract).and loss) = .negated ↔ _
+  cases transferContract <;> cases illegalSubcontract <;> cases loss <;> decide
+theorem article67Paragraph2_undetermined_iff (transferContract : FactStatus) (illegalSubcontract : FactStatus) (loss : FactStatus) :
+    article67Paragraph2.expected transferContract illegalSubcontract loss = .undetermined ↔
+      ¬((transferContract = .established ∨ illegalSubcontract = .established) ∧ loss = .established) ∧ ¬((transferContract = .negated ∧ illegalSubcontract = .negated) ∨ loss = .negated) := by
+  change ((transferContract.or illegalSubcontract).and loss) = .undetermined ↔ _
+  cases transferContract <;> cases illegalSubcontract <;> cases loss <;> decide
+theorem article68Paragraph1_firstTrigger_negated_iff (solicit : FactStatus) (accept : FactStatus) (give : FactStatus) (crime : FactStatus) (notCrime : FactStatus) :
+    (article68Paragraph1.expected solicit accept give crime notCrime).firstTrigger = .negated ↔
+      (((solicit = .negated ∧ accept = .negated) ∧ give = .negated) ∨ crime = .negated) := by
+  change (((solicit.or accept).or give).and crime) = .negated ↔ _
+  cases solicit <;> cases accept <;> cases give <;> cases crime <;> cases notCrime <;> decide
+theorem article68Paragraph1_firstTrigger_undetermined_iff (solicit : FactStatus) (accept : FactStatus) (give : FactStatus) (crime : FactStatus) (notCrime : FactStatus) :
+    (article68Paragraph1.expected solicit accept give crime notCrime).firstTrigger = .undetermined ↔
+      ¬(((solicit = .established ∨ accept = .established) ∨ give = .established) ∧ crime = .established) ∧ ¬(((solicit = .negated ∧ accept = .negated) ∧ give = .negated) ∨ crime = .negated) := by
+  change (((solicit.or accept).or give).and crime) = .undetermined ↔ _
+  cases solicit <;> cases accept <;> cases give <;> cases crime <;> cases notCrime <;> decide
+theorem article68Paragraph1_secondTrigger_negated_iff (solicit : FactStatus) (accept : FactStatus) (give : FactStatus) (crime : FactStatus) (notCrime : FactStatus) :
+    (article68Paragraph1.expected solicit accept give crime notCrime).secondTrigger = .negated ↔
+      (((solicit = .negated ∧ accept = .negated) ∧ give = .negated) ∨ notCrime = .negated) := by
+  change (((solicit.or accept).or give).and notCrime) = .negated ↔ _
+  cases solicit <;> cases accept <;> cases give <;> cases crime <;> cases notCrime <;> decide
+theorem article68Paragraph1_secondTrigger_undetermined_iff (solicit : FactStatus) (accept : FactStatus) (give : FactStatus) (crime : FactStatus) (notCrime : FactStatus) :
+    (article68Paragraph1.expected solicit accept give crime notCrime).secondTrigger = .undetermined ↔
+      ¬(((solicit = .established ∨ accept = .established) ∨ give = .established) ∧ notCrime = .established) ∧ ¬(((solicit = .negated ∧ accept = .negated) ∧ give = .negated) ∨ notCrime = .negated) := by
+  change (((solicit.or accept).or give).and notCrime) = .undetermined ↔ _
+  cases solicit <;> cases accept <;> cases give <;> cases crime <;> cases notCrime <;> decide
+theorem article68Paragraph1_thirdTrigger_negated_iff (solicit : FactStatus) (accept : FactStatus) (give : FactStatus) (crime : FactStatus) (notCrime : FactStatus) :
+    (article68Paragraph1.expected solicit accept give crime notCrime).thirdTrigger = .negated ↔
+      (((solicit = .negated ∧ accept = .negated) ∧ give = .negated) ∨ notCrime = .negated) := by
+  change (((solicit.or accept).or give).and notCrime) = .negated ↔ _
+  cases solicit <;> cases accept <;> cases give <;> cases crime <;> cases notCrime <;> decide
+theorem article68Paragraph1_thirdTrigger_undetermined_iff (solicit : FactStatus) (accept : FactStatus) (give : FactStatus) (crime : FactStatus) (notCrime : FactStatus) :
+    (article68Paragraph1.expected solicit accept give crime notCrime).thirdTrigger = .undetermined ↔
+      ¬(((solicit = .established ∨ accept = .established) ∨ give = .established) ∧ notCrime = .established) ∧ ¬(((solicit = .negated ∧ accept = .negated) ∧ give = .negated) ∨ notCrime = .negated) := by
+  change (((solicit.or accept).or give).and notCrime) = .undetermined ↔ _
+  cases solicit <;> cases accept <;> cases give <;> cases crime <;> cases notCrime <;> decide
+theorem article68Paragraph1_fourthTrigger_negated_iff (solicit : FactStatus) (accept : FactStatus) (give : FactStatus) (crime : FactStatus) (notCrime : FactStatus) :
+    (article68Paragraph1.expected solicit accept give crime notCrime).fourthTrigger = .negated ↔
+      (((solicit = .negated ∧ accept = .negated) ∧ give = .negated) ∨ notCrime = .negated) := by
+  change (((solicit.or accept).or give).and notCrime) = .negated ↔ _
+  cases solicit <;> cases accept <;> cases give <;> cases crime <;> cases notCrime <;> decide
+theorem article68Paragraph1_fourthTrigger_undetermined_iff (solicit : FactStatus) (accept : FactStatus) (give : FactStatus) (crime : FactStatus) (notCrime : FactStatus) :
+    (article68Paragraph1.expected solicit accept give crime notCrime).fourthTrigger = .undetermined ↔
+      ¬(((solicit = .established ∨ accept = .established) ∨ give = .established) ∧ notCrime = .established) ∧ ¬(((solicit = .negated ∧ accept = .negated) ∧ give = .negated) ∨ notCrime = .negated) := by
+  change (((solicit.or accept).or give).and notCrime) = .undetermined ↔ _
+  cases solicit <;> cases accept <;> cases give <;> cases crime <;> cases notCrime <;> decide
+theorem article68Paragraph2_negated_iff (contractorBribe : FactStatus) :
+    article68Paragraph2.expected contractorBribe = .negated ↔
+      contractorBribe = .negated := by
+  change contractorBribe = .negated ↔ _
+  cases contractorBribe <;> decide
+theorem article68Paragraph2_undetermined_iff (contractorBribe : FactStatus) :
+    article68Paragraph2.expected contractorBribe = .undetermined ↔
+      ¬(contractorBribe = .established) ∧ ¬(contractorBribe = .negated) := by
+  change contractorBribe = .undetermined ↔ _
+  cases contractorBribe <;> decide
+theorem article69Paragraph1Penalty_firstTrigger_negated_iff (colludeOwner : FactStatus) (colludeBuilder : FactStatus) (falsify : FactStatus) (lowerQuality : FactStatus) (illegalGain : FactStatus) :
+    (article69Paragraph1Penalty.expected colludeOwner colludeBuilder falsify lowerQuality illegalGain).firstTrigger = .negated ↔
+      ((colludeOwner = .negated ∧ colludeBuilder = .negated) ∨ (falsify = .negated ∧ lowerQuality = .negated)) := by
+  change ((colludeOwner.or colludeBuilder).and (falsify.or lowerQuality)) = .negated ↔ _
+  cases colludeOwner <;> cases colludeBuilder <;> cases falsify <;> cases lowerQuality <;> cases illegalGain <;> decide
+theorem article69Paragraph1Penalty_firstTrigger_undetermined_iff (colludeOwner : FactStatus) (colludeBuilder : FactStatus) (falsify : FactStatus) (lowerQuality : FactStatus) (illegalGain : FactStatus) :
+    (article69Paragraph1Penalty.expected colludeOwner colludeBuilder falsify lowerQuality illegalGain).firstTrigger = .undetermined ↔
+      ¬((colludeOwner = .established ∨ colludeBuilder = .established) ∧ (falsify = .established ∨ lowerQuality = .established)) ∧ ¬((colludeOwner = .negated ∧ colludeBuilder = .negated) ∨ (falsify = .negated ∧ lowerQuality = .negated)) := by
+  change ((colludeOwner.or colludeBuilder).and (falsify.or lowerQuality)) = .undetermined ↔ _
+  cases colludeOwner <;> cases colludeBuilder <;> cases falsify <;> cases lowerQuality <;> cases illegalGain <;> decide
+theorem article69Paragraph1Penalty_secondTrigger_negated_iff (colludeOwner : FactStatus) (colludeBuilder : FactStatus) (falsify : FactStatus) (lowerQuality : FactStatus) (illegalGain : FactStatus) :
+    (article69Paragraph1Penalty.expected colludeOwner colludeBuilder falsify lowerQuality illegalGain).secondTrigger = .negated ↔
+      ((colludeOwner = .negated ∧ colludeBuilder = .negated) ∨ (falsify = .negated ∧ lowerQuality = .negated)) := by
+  change ((colludeOwner.or colludeBuilder).and (falsify.or lowerQuality)) = .negated ↔ _
+  cases colludeOwner <;> cases colludeBuilder <;> cases falsify <;> cases lowerQuality <;> cases illegalGain <;> decide
+theorem article69Paragraph1Penalty_secondTrigger_undetermined_iff (colludeOwner : FactStatus) (colludeBuilder : FactStatus) (falsify : FactStatus) (lowerQuality : FactStatus) (illegalGain : FactStatus) :
+    (article69Paragraph1Penalty.expected colludeOwner colludeBuilder falsify lowerQuality illegalGain).secondTrigger = .undetermined ↔
+      ¬((colludeOwner = .established ∨ colludeBuilder = .established) ∧ (falsify = .established ∨ lowerQuality = .established)) ∧ ¬((colludeOwner = .negated ∧ colludeBuilder = .negated) ∨ (falsify = .negated ∧ lowerQuality = .negated)) := by
+  change ((colludeOwner.or colludeBuilder).and (falsify.or lowerQuality)) = .undetermined ↔ _
+  cases colludeOwner <;> cases colludeBuilder <;> cases falsify <;> cases lowerQuality <;> cases illegalGain <;> decide
+theorem article69Paragraph1Penalty_thirdTrigger_negated_iff (colludeOwner : FactStatus) (colludeBuilder : FactStatus) (falsify : FactStatus) (lowerQuality : FactStatus) (illegalGain : FactStatus) :
+    (article69Paragraph1Penalty.expected colludeOwner colludeBuilder falsify lowerQuality illegalGain).thirdTrigger = .negated ↔
+      ((colludeOwner = .negated ∧ colludeBuilder = .negated) ∨ (falsify = .negated ∧ lowerQuality = .negated)) := by
+  change ((colludeOwner.or colludeBuilder).and (falsify.or lowerQuality)) = .negated ↔ _
+  cases colludeOwner <;> cases colludeBuilder <;> cases falsify <;> cases lowerQuality <;> cases illegalGain <;> decide
+theorem article69Paragraph1Penalty_thirdTrigger_undetermined_iff (colludeOwner : FactStatus) (colludeBuilder : FactStatus) (falsify : FactStatus) (lowerQuality : FactStatus) (illegalGain : FactStatus) :
+    (article69Paragraph1Penalty.expected colludeOwner colludeBuilder falsify lowerQuality illegalGain).thirdTrigger = .undetermined ↔
+      ¬((colludeOwner = .established ∨ colludeBuilder = .established) ∧ (falsify = .established ∨ lowerQuality = .established)) ∧ ¬((colludeOwner = .negated ∧ colludeBuilder = .negated) ∨ (falsify = .negated ∧ lowerQuality = .negated)) := by
+  change ((colludeOwner.or colludeBuilder).and (falsify.or lowerQuality)) = .undetermined ↔ _
+  cases colludeOwner <;> cases colludeBuilder <;> cases falsify <;> cases lowerQuality <;> cases illegalGain <;> decide
+theorem article69Paragraph1Penalty_fourthTrigger_negated_iff (colludeOwner : FactStatus) (colludeBuilder : FactStatus) (falsify : FactStatus) (lowerQuality : FactStatus) (illegalGain : FactStatus) :
+    (article69Paragraph1Penalty.expected colludeOwner colludeBuilder falsify lowerQuality illegalGain).fourthTrigger = .negated ↔
+      (((colludeOwner = .negated ∧ colludeBuilder = .negated) ∨ (falsify = .negated ∧ lowerQuality = .negated)) ∨ illegalGain = .negated) := by
+  change (((colludeOwner.or colludeBuilder).and (falsify.or lowerQuality)).and illegalGain) = .negated ↔ _
+  cases colludeOwner <;> cases colludeBuilder <;> cases falsify <;> cases lowerQuality <;> cases illegalGain <;> decide
+theorem article69Paragraph1Penalty_fourthTrigger_undetermined_iff (colludeOwner : FactStatus) (colludeBuilder : FactStatus) (falsify : FactStatus) (lowerQuality : FactStatus) (illegalGain : FactStatus) :
+    (article69Paragraph1Penalty.expected colludeOwner colludeBuilder falsify lowerQuality illegalGain).fourthTrigger = .undetermined ↔
+      ¬(((colludeOwner = .established ∨ colludeBuilder = .established) ∧ (falsify = .established ∨ lowerQuality = .established)) ∧ illegalGain = .established) ∧ ¬(((colludeOwner = .negated ∧ colludeBuilder = .negated) ∨ (falsify = .negated ∧ lowerQuality = .negated)) ∨ illegalGain = .negated) := by
+  change (((colludeOwner.or colludeBuilder).and (falsify.or lowerQuality)).and illegalGain) = .undetermined ↔ _
+  cases colludeOwner <;> cases colludeBuilder <;> cases falsify <;> cases lowerQuality <;> cases illegalGain <;> decide
+theorem article69Paragraph1Liability_firstTrigger_negated_iff (colludeOwner : FactStatus) (colludeBuilder : FactStatus) (falsify : FactStatus) (lowerQuality : FactStatus) (loss : FactStatus) (crime : FactStatus) :
+    (article69Paragraph1Liability.expected colludeOwner colludeBuilder falsify lowerQuality loss crime).firstTrigger = .negated ↔
+      (((colludeOwner = .negated ∧ colludeBuilder = .negated) ∨ (falsify = .negated ∧ lowerQuality = .negated)) ∨ loss = .negated) := by
+  change (((colludeOwner.or colludeBuilder).and (falsify.or lowerQuality)).and loss) = .negated ↔ _
+  cases colludeOwner <;> cases colludeBuilder <;> cases falsify <;> cases lowerQuality <;> cases loss <;> cases crime <;> decide
+theorem article69Paragraph1Liability_firstTrigger_undetermined_iff (colludeOwner : FactStatus) (colludeBuilder : FactStatus) (falsify : FactStatus) (lowerQuality : FactStatus) (loss : FactStatus) (crime : FactStatus) :
+    (article69Paragraph1Liability.expected colludeOwner colludeBuilder falsify lowerQuality loss crime).firstTrigger = .undetermined ↔
+      ¬(((colludeOwner = .established ∨ colludeBuilder = .established) ∧ (falsify = .established ∨ lowerQuality = .established)) ∧ loss = .established) ∧ ¬(((colludeOwner = .negated ∧ colludeBuilder = .negated) ∨ (falsify = .negated ∧ lowerQuality = .negated)) ∨ loss = .negated) := by
+  change (((colludeOwner.or colludeBuilder).and (falsify.or lowerQuality)).and loss) = .undetermined ↔ _
+  cases colludeOwner <;> cases colludeBuilder <;> cases falsify <;> cases lowerQuality <;> cases loss <;> cases crime <;> decide
+theorem article69Paragraph1Liability_secondTrigger_negated_iff (colludeOwner : FactStatus) (colludeBuilder : FactStatus) (falsify : FactStatus) (lowerQuality : FactStatus) (loss : FactStatus) (crime : FactStatus) :
+    (article69Paragraph1Liability.expected colludeOwner colludeBuilder falsify lowerQuality loss crime).secondTrigger = .negated ↔
+      (((colludeOwner = .negated ∧ colludeBuilder = .negated) ∨ (falsify = .negated ∧ lowerQuality = .negated)) ∨ crime = .negated) := by
+  change (((colludeOwner.or colludeBuilder).and (falsify.or lowerQuality)).and crime) = .negated ↔ _
+  cases colludeOwner <;> cases colludeBuilder <;> cases falsify <;> cases lowerQuality <;> cases loss <;> cases crime <;> decide
+theorem article69Paragraph1Liability_secondTrigger_undetermined_iff (colludeOwner : FactStatus) (colludeBuilder : FactStatus) (falsify : FactStatus) (lowerQuality : FactStatus) (loss : FactStatus) (crime : FactStatus) :
+    (article69Paragraph1Liability.expected colludeOwner colludeBuilder falsify lowerQuality loss crime).secondTrigger = .undetermined ↔
+      ¬(((colludeOwner = .established ∨ colludeBuilder = .established) ∧ (falsify = .established ∨ lowerQuality = .established)) ∧ crime = .established) ∧ ¬(((colludeOwner = .negated ∧ colludeBuilder = .negated) ∨ (falsify = .negated ∧ lowerQuality = .negated)) ∨ crime = .negated) := by
+  change (((colludeOwner.or colludeBuilder).and (falsify.or lowerQuality)).and crime) = .undetermined ↔ _
+  cases colludeOwner <;> cases colludeBuilder <;> cases falsify <;> cases lowerQuality <;> cases loss <;> cases crime <;> decide
+theorem article69Paragraph2_firstTrigger_negated_iff (transferSupervision : FactStatus) (serious : FactStatus) :
+    (article69Paragraph2.expected transferSupervision serious).firstTrigger = .negated ↔
+      transferSupervision = .negated := by
+  change transferSupervision = .negated ↔ _
+  cases transferSupervision <;> cases serious <;> decide
+theorem article69Paragraph2_firstTrigger_undetermined_iff (transferSupervision : FactStatus) (serious : FactStatus) :
+    (article69Paragraph2.expected transferSupervision serious).firstTrigger = .undetermined ↔
+      ¬(transferSupervision = .established) ∧ ¬(transferSupervision = .negated) := by
+  change transferSupervision = .undetermined ↔ _
+  cases transferSupervision <;> cases serious <;> decide
+theorem article69Paragraph2_secondTrigger_negated_iff (transferSupervision : FactStatus) (serious : FactStatus) :
+    (article69Paragraph2.expected transferSupervision serious).secondTrigger = .negated ↔
+      transferSupervision = .negated := by
+  change transferSupervision = .negated ↔ _
+  cases transferSupervision <;> cases serious <;> decide
+theorem article69Paragraph2_secondTrigger_undetermined_iff (transferSupervision : FactStatus) (serious : FactStatus) :
+    (article69Paragraph2.expected transferSupervision serious).secondTrigger = .undetermined ↔
+      ¬(transferSupervision = .established) ∧ ¬(transferSupervision = .negated) := by
+  change transferSupervision = .undetermined ↔ _
+  cases transferSupervision <;> cases serious <;> decide
+theorem article69Paragraph2_thirdTrigger_negated_iff (transferSupervision : FactStatus) (serious : FactStatus) :
+    (article69Paragraph2.expected transferSupervision serious).thirdTrigger = .negated ↔
+      transferSupervision = .negated := by
+  change transferSupervision = .negated ↔ _
+  cases transferSupervision <;> cases serious <;> decide
+theorem article69Paragraph2_thirdTrigger_undetermined_iff (transferSupervision : FactStatus) (serious : FactStatus) :
+    (article69Paragraph2.expected transferSupervision serious).thirdTrigger = .undetermined ↔
+      ¬(transferSupervision = .established) ∧ ¬(transferSupervision = .negated) := by
+  change transferSupervision = .undetermined ↔ _
+  cases transferSupervision <;> cases serious <;> decide
+theorem article69Paragraph2_fourthTrigger_negated_iff (transferSupervision : FactStatus) (serious : FactStatus) :
+    (article69Paragraph2.expected transferSupervision serious).fourthTrigger = .negated ↔
+      (transferSupervision = .negated ∨ serious = .negated) := by
+  change (transferSupervision.and serious) = .negated ↔ _
+  cases transferSupervision <;> cases serious <;> decide
+theorem article69Paragraph2_fourthTrigger_undetermined_iff (transferSupervision : FactStatus) (serious : FactStatus) :
+    (article69Paragraph2.expected transferSupervision serious).fourthTrigger = .undetermined ↔
+      ¬(transferSupervision = .established ∧ serious = .established) ∧ ¬(transferSupervision = .negated ∨ serious = .negated) := by
+  change (transferSupervision.and serious) = .undetermined ↔ _
+  cases transferSupervision <;> cases serious <;> decide
+theorem article70_firstTrigger_negated_iff (mainStructure : FactStatus) (loadBearing : FactStatus) (unauthorized : FactStatus) (loss : FactStatus) (crime : FactStatus) :
+    (article70.expected mainStructure loadBearing unauthorized loss crime).firstTrigger = .negated ↔
+      ((mainStructure = .negated ∧ loadBearing = .negated) ∨ unauthorized = .negated) := by
+  change ((mainStructure.or loadBearing).and unauthorized) = .negated ↔ _
+  cases mainStructure <;> cases loadBearing <;> cases unauthorized <;> cases loss <;> cases crime <;> decide
+theorem article70_firstTrigger_undetermined_iff (mainStructure : FactStatus) (loadBearing : FactStatus) (unauthorized : FactStatus) (loss : FactStatus) (crime : FactStatus) :
+    (article70.expected mainStructure loadBearing unauthorized loss crime).firstTrigger = .undetermined ↔
+      ¬((mainStructure = .established ∨ loadBearing = .established) ∧ unauthorized = .established) ∧ ¬((mainStructure = .negated ∧ loadBearing = .negated) ∨ unauthorized = .negated) := by
+  change ((mainStructure.or loadBearing).and unauthorized) = .undetermined ↔ _
+  cases mainStructure <;> cases loadBearing <;> cases unauthorized <;> cases loss <;> cases crime <;> decide
+theorem article70_secondTrigger_negated_iff (mainStructure : FactStatus) (loadBearing : FactStatus) (unauthorized : FactStatus) (loss : FactStatus) (crime : FactStatus) :
+    (article70.expected mainStructure loadBearing unauthorized loss crime).secondTrigger = .negated ↔
+      ((mainStructure = .negated ∧ loadBearing = .negated) ∨ unauthorized = .negated) := by
+  change ((mainStructure.or loadBearing).and unauthorized) = .negated ↔ _
+  cases mainStructure <;> cases loadBearing <;> cases unauthorized <;> cases loss <;> cases crime <;> decide
+theorem article70_secondTrigger_undetermined_iff (mainStructure : FactStatus) (loadBearing : FactStatus) (unauthorized : FactStatus) (loss : FactStatus) (crime : FactStatus) :
+    (article70.expected mainStructure loadBearing unauthorized loss crime).secondTrigger = .undetermined ↔
+      ¬((mainStructure = .established ∨ loadBearing = .established) ∧ unauthorized = .established) ∧ ¬((mainStructure = .negated ∧ loadBearing = .negated) ∨ unauthorized = .negated) := by
+  change ((mainStructure.or loadBearing).and unauthorized) = .undetermined ↔ _
+  cases mainStructure <;> cases loadBearing <;> cases unauthorized <;> cases loss <;> cases crime <;> decide
+theorem article70_thirdTrigger_negated_iff (mainStructure : FactStatus) (loadBearing : FactStatus) (unauthorized : FactStatus) (loss : FactStatus) (crime : FactStatus) :
+    (article70.expected mainStructure loadBearing unauthorized loss crime).thirdTrigger = .negated ↔
+      (((mainStructure = .negated ∧ loadBearing = .negated) ∨ unauthorized = .negated) ∨ loss = .negated) := by
+  change (((mainStructure.or loadBearing).and unauthorized).and loss) = .negated ↔ _
+  cases mainStructure <;> cases loadBearing <;> cases unauthorized <;> cases loss <;> cases crime <;> decide
+theorem article70_thirdTrigger_undetermined_iff (mainStructure : FactStatus) (loadBearing : FactStatus) (unauthorized : FactStatus) (loss : FactStatus) (crime : FactStatus) :
+    (article70.expected mainStructure loadBearing unauthorized loss crime).thirdTrigger = .undetermined ↔
+      ¬(((mainStructure = .established ∨ loadBearing = .established) ∧ unauthorized = .established) ∧ loss = .established) ∧ ¬(((mainStructure = .negated ∧ loadBearing = .negated) ∨ unauthorized = .negated) ∨ loss = .negated) := by
+  change (((mainStructure.or loadBearing).and unauthorized).and loss) = .undetermined ↔ _
+  cases mainStructure <;> cases loadBearing <;> cases unauthorized <;> cases loss <;> cases crime <;> decide
+theorem article70_fourthTrigger_negated_iff (mainStructure : FactStatus) (loadBearing : FactStatus) (unauthorized : FactStatus) (loss : FactStatus) (crime : FactStatus) :
+    (article70.expected mainStructure loadBearing unauthorized loss crime).fourthTrigger = .negated ↔
+      (((mainStructure = .negated ∧ loadBearing = .negated) ∨ unauthorized = .negated) ∨ crime = .negated) := by
+  change (((mainStructure.or loadBearing).and unauthorized).and crime) = .negated ↔ _
+  cases mainStructure <;> cases loadBearing <;> cases unauthorized <;> cases loss <;> cases crime <;> decide
+theorem article70_fourthTrigger_undetermined_iff (mainStructure : FactStatus) (loadBearing : FactStatus) (unauthorized : FactStatus) (loss : FactStatus) (crime : FactStatus) :
+    (article70.expected mainStructure loadBearing unauthorized loss crime).fourthTrigger = .undetermined ↔
+      ¬(((mainStructure = .established ∨ loadBearing = .established) ∧ unauthorized = .established) ∧ crime = .established) ∧ ¬(((mainStructure = .negated ∧ loadBearing = .negated) ∨ unauthorized = .negated) ∨ crime = .negated) := by
+  change (((mainStructure.or loadBearing).and unauthorized).and crime) = .undetermined ↔ _
+  cases mainStructure <;> cases loadBearing <;> cases unauthorized <;> cases loss <;> cases crime <;> decide
+theorem article71Paragraph1_firstTrigger_negated_iff (hazard : FactStatus) (noMeasures : FactStatus) (serious : FactStatus) (crime : FactStatus) :
+    (article71Paragraph1.expected hazard noMeasures serious crime).firstTrigger = .negated ↔
+      (hazard = .negated ∨ noMeasures = .negated) := by
+  change (hazard.and noMeasures) = .negated ↔ _
+  cases hazard <;> cases noMeasures <;> cases serious <;> cases crime <;> decide
+theorem article71Paragraph1_firstTrigger_undetermined_iff (hazard : FactStatus) (noMeasures : FactStatus) (serious : FactStatus) (crime : FactStatus) :
+    (article71Paragraph1.expected hazard noMeasures serious crime).firstTrigger = .undetermined ↔
+      ¬(hazard = .established ∧ noMeasures = .established) ∧ ¬(hazard = .negated ∨ noMeasures = .negated) := by
+  change (hazard.and noMeasures) = .undetermined ↔ _
+  cases hazard <;> cases noMeasures <;> cases serious <;> cases crime <;> decide
+theorem article71Paragraph1_secondTrigger_negated_iff (hazard : FactStatus) (noMeasures : FactStatus) (serious : FactStatus) (crime : FactStatus) :
+    (article71Paragraph1.expected hazard noMeasures serious crime).secondTrigger = .negated ↔
+      (hazard = .negated ∨ noMeasures = .negated) := by
+  change (hazard.and noMeasures) = .negated ↔ _
+  cases hazard <;> cases noMeasures <;> cases serious <;> cases crime <;> decide
+theorem article71Paragraph1_secondTrigger_undetermined_iff (hazard : FactStatus) (noMeasures : FactStatus) (serious : FactStatus) (crime : FactStatus) :
+    (article71Paragraph1.expected hazard noMeasures serious crime).secondTrigger = .undetermined ↔
+      ¬(hazard = .established ∧ noMeasures = .established) ∧ ¬(hazard = .negated ∨ noMeasures = .negated) := by
+  change (hazard.and noMeasures) = .undetermined ↔ _
+  cases hazard <;> cases noMeasures <;> cases serious <;> cases crime <;> decide
+theorem article71Paragraph1_thirdTrigger_negated_iff (hazard : FactStatus) (noMeasures : FactStatus) (serious : FactStatus) (crime : FactStatus) :
+    (article71Paragraph1.expected hazard noMeasures serious crime).thirdTrigger = .negated ↔
+      ((hazard = .negated ∨ noMeasures = .negated) ∨ serious = .negated) := by
+  change ((hazard.and noMeasures).and serious) = .negated ↔ _
+  cases hazard <;> cases noMeasures <;> cases serious <;> cases crime <;> decide
+theorem article71Paragraph1_thirdTrigger_undetermined_iff (hazard : FactStatus) (noMeasures : FactStatus) (serious : FactStatus) (crime : FactStatus) :
+    (article71Paragraph1.expected hazard noMeasures serious crime).thirdTrigger = .undetermined ↔
+      ¬((hazard = .established ∧ noMeasures = .established) ∧ serious = .established) ∧ ¬((hazard = .negated ∨ noMeasures = .negated) ∨ serious = .negated) := by
+  change ((hazard.and noMeasures).and serious) = .undetermined ↔ _
+  cases hazard <;> cases noMeasures <;> cases serious <;> cases crime <;> decide
+theorem article71Paragraph1_fourthTrigger_negated_iff (hazard : FactStatus) (noMeasures : FactStatus) (serious : FactStatus) (crime : FactStatus) :
+    (article71Paragraph1.expected hazard noMeasures serious crime).fourthTrigger = .negated ↔
+      ((hazard = .negated ∨ noMeasures = .negated) ∨ crime = .negated) := by
+  change ((hazard.and noMeasures).and crime) = .negated ↔ _
+  cases hazard <;> cases noMeasures <;> cases serious <;> cases crime <;> decide
+theorem article71Paragraph1_fourthTrigger_undetermined_iff (hazard : FactStatus) (noMeasures : FactStatus) (serious : FactStatus) (crime : FactStatus) :
+    (article71Paragraph1.expected hazard noMeasures serious crime).fourthTrigger = .undetermined ↔
+      ¬((hazard = .established ∧ noMeasures = .established) ∧ crime = .established) ∧ ¬((hazard = .negated ∨ noMeasures = .negated) ∨ crime = .negated) := by
+  change ((hazard.and noMeasures).and crime) = .undetermined ↔ _
+  cases hazard <;> cases noMeasures <;> cases serious <;> cases crime <;> decide
+theorem article71Paragraph2_negated_iff (illegalCommand : FactStatus) (forceRisky : FactStatus) (majorCasualty : FactStatus) (otherSerious : FactStatus) :
+    article71Paragraph2.expected illegalCommand forceRisky majorCasualty otherSerious = .negated ↔
+      ((illegalCommand = .negated ∧ forceRisky = .negated) ∨ (majorCasualty = .negated ∧ otherSerious = .negated)) := by
+  change ((illegalCommand.or forceRisky).and (majorCasualty.or otherSerious)) = .negated ↔ _
+  cases illegalCommand <;> cases forceRisky <;> cases majorCasualty <;> cases otherSerious <;> decide
+theorem article71Paragraph2_undetermined_iff (illegalCommand : FactStatus) (forceRisky : FactStatus) (majorCasualty : FactStatus) (otherSerious : FactStatus) :
+    article71Paragraph2.expected illegalCommand forceRisky majorCasualty otherSerious = .undetermined ↔
+      ¬((illegalCommand = .established ∨ forceRisky = .established) ∧ (majorCasualty = .established ∨ otherSerious = .established)) ∧ ¬((illegalCommand = .negated ∧ forceRisky = .negated) ∨ (majorCasualty = .negated ∧ otherSerious = .negated)) := by
+  change ((illegalCommand.or forceRisky).and (majorCasualty.or otherSerious)) = .undetermined ↔ _
+  cases illegalCommand <;> cases forceRisky <;> cases majorCasualty <;> cases otherSerious <;> decide
+theorem article72_firstTrigger_negated_iff (requireDesigner : FactStatus) (requireBuilder : FactStatus) (violateStandard : FactStatus) (lowerQuality : FactStatus) (crime : FactStatus) :
+    (article72.expected requireDesigner requireBuilder violateStandard lowerQuality crime).firstTrigger = .negated ↔
+      (((requireDesigner = .negated ∧ requireBuilder = .negated) ∨ violateStandard = .negated) ∨ lowerQuality = .negated) := by
+  change (((requireDesigner.or requireBuilder).and violateStandard).and lowerQuality) = .negated ↔ _
+  cases requireDesigner <;> cases requireBuilder <;> cases violateStandard <;> cases lowerQuality <;> cases crime <;> decide
+theorem article72_firstTrigger_undetermined_iff (requireDesigner : FactStatus) (requireBuilder : FactStatus) (violateStandard : FactStatus) (lowerQuality : FactStatus) (crime : FactStatus) :
+    (article72.expected requireDesigner requireBuilder violateStandard lowerQuality crime).firstTrigger = .undetermined ↔
+      ¬(((requireDesigner = .established ∨ requireBuilder = .established) ∧ violateStandard = .established) ∧ lowerQuality = .established) ∧ ¬(((requireDesigner = .negated ∧ requireBuilder = .negated) ∨ violateStandard = .negated) ∨ lowerQuality = .negated) := by
+  change (((requireDesigner.or requireBuilder).and violateStandard).and lowerQuality) = .undetermined ↔ _
+  cases requireDesigner <;> cases requireBuilder <;> cases violateStandard <;> cases lowerQuality <;> cases crime <;> decide
+theorem article72_secondTrigger_negated_iff (requireDesigner : FactStatus) (requireBuilder : FactStatus) (violateStandard : FactStatus) (lowerQuality : FactStatus) (crime : FactStatus) :
+    (article72.expected requireDesigner requireBuilder violateStandard lowerQuality crime).secondTrigger = .negated ↔
+      (((requireDesigner = .negated ∧ requireBuilder = .negated) ∨ violateStandard = .negated) ∨ lowerQuality = .negated) := by
+  change (((requireDesigner.or requireBuilder).and violateStandard).and lowerQuality) = .negated ↔ _
+  cases requireDesigner <;> cases requireBuilder <;> cases violateStandard <;> cases lowerQuality <;> cases crime <;> decide
+theorem article72_secondTrigger_undetermined_iff (requireDesigner : FactStatus) (requireBuilder : FactStatus) (violateStandard : FactStatus) (lowerQuality : FactStatus) (crime : FactStatus) :
+    (article72.expected requireDesigner requireBuilder violateStandard lowerQuality crime).secondTrigger = .undetermined ↔
+      ¬(((requireDesigner = .established ∨ requireBuilder = .established) ∧ violateStandard = .established) ∧ lowerQuality = .established) ∧ ¬(((requireDesigner = .negated ∧ requireBuilder = .negated) ∨ violateStandard = .negated) ∨ lowerQuality = .negated) := by
+  change (((requireDesigner.or requireBuilder).and violateStandard).and lowerQuality) = .undetermined ↔ _
+  cases requireDesigner <;> cases requireBuilder <;> cases violateStandard <;> cases lowerQuality <;> cases crime <;> decide
+theorem article72_thirdTrigger_negated_iff (requireDesigner : FactStatus) (requireBuilder : FactStatus) (violateStandard : FactStatus) (lowerQuality : FactStatus) (crime : FactStatus) :
+    (article72.expected requireDesigner requireBuilder violateStandard lowerQuality crime).thirdTrigger = .negated ↔
+      ((((requireDesigner = .negated ∧ requireBuilder = .negated) ∨ violateStandard = .negated) ∨ lowerQuality = .negated) ∨ crime = .negated) := by
+  change ((((requireDesigner.or requireBuilder).and violateStandard).and lowerQuality).and crime) = .negated ↔ _
+  cases requireDesigner <;> cases requireBuilder <;> cases violateStandard <;> cases lowerQuality <;> cases crime <;> decide
+theorem article72_thirdTrigger_undetermined_iff (requireDesigner : FactStatus) (requireBuilder : FactStatus) (violateStandard : FactStatus) (lowerQuality : FactStatus) (crime : FactStatus) :
+    (article72.expected requireDesigner requireBuilder violateStandard lowerQuality crime).thirdTrigger = .undetermined ↔
+      ¬((((requireDesigner = .established ∨ requireBuilder = .established) ∧ violateStandard = .established) ∧ lowerQuality = .established) ∧ crime = .established) ∧ ¬((((requireDesigner = .negated ∧ requireBuilder = .negated) ∨ violateStandard = .negated) ∨ lowerQuality = .negated) ∨ crime = .negated) := by
+  change ((((requireDesigner.or requireBuilder).and violateStandard).and lowerQuality).and crime) = .undetermined ↔ _
+  cases requireDesigner <;> cases requireBuilder <;> cases violateStandard <;> cases lowerQuality <;> cases crime <;> decide
+theorem article73_firstTrigger_negated_iff (designNonstandard : FactStatus) (accident : FactStatus) (loss : FactStatus) (crime : FactStatus) :
+    (article73.expected designNonstandard accident loss crime).firstTrigger = .negated ↔
+      designNonstandard = .negated := by
+  change designNonstandard = .negated ↔ _
+  cases designNonstandard <;> cases accident <;> cases loss <;> cases crime <;> decide
+theorem article73_firstTrigger_undetermined_iff (designNonstandard : FactStatus) (accident : FactStatus) (loss : FactStatus) (crime : FactStatus) :
+    (article73.expected designNonstandard accident loss crime).firstTrigger = .undetermined ↔
+      ¬(designNonstandard = .established) ∧ ¬(designNonstandard = .negated) := by
+  change designNonstandard = .undetermined ↔ _
+  cases designNonstandard <;> cases accident <;> cases loss <;> cases crime <;> decide
+theorem article73_secondTrigger_negated_iff (designNonstandard : FactStatus) (accident : FactStatus) (loss : FactStatus) (crime : FactStatus) :
+    (article73.expected designNonstandard accident loss crime).secondTrigger = .negated ↔
+      designNonstandard = .negated := by
+  change designNonstandard = .negated ↔ _
+  cases designNonstandard <;> cases accident <;> cases loss <;> cases crime <;> decide
+theorem article73_secondTrigger_undetermined_iff (designNonstandard : FactStatus) (accident : FactStatus) (loss : FactStatus) (crime : FactStatus) :
+    (article73.expected designNonstandard accident loss crime).secondTrigger = .undetermined ↔
+      ¬(designNonstandard = .established) ∧ ¬(designNonstandard = .negated) := by
+  change designNonstandard = .undetermined ↔ _
+  cases designNonstandard <;> cases accident <;> cases loss <;> cases crime <;> decide
+theorem article73_thirdTrigger_negated_iff (designNonstandard : FactStatus) (accident : FactStatus) (loss : FactStatus) (crime : FactStatus) :
+    (article73.expected designNonstandard accident loss crime).thirdTrigger = .negated ↔
+      (designNonstandard = .negated ∨ accident = .negated) := by
+  change (designNonstandard.and accident) = .negated ↔ _
+  cases designNonstandard <;> cases accident <;> cases loss <;> cases crime <;> decide
+theorem article73_thirdTrigger_undetermined_iff (designNonstandard : FactStatus) (accident : FactStatus) (loss : FactStatus) (crime : FactStatus) :
+    (article73.expected designNonstandard accident loss crime).thirdTrigger = .undetermined ↔
+      ¬(designNonstandard = .established ∧ accident = .established) ∧ ¬(designNonstandard = .negated ∨ accident = .negated) := by
+  change (designNonstandard.and accident) = .undetermined ↔ _
+  cases designNonstandard <;> cases accident <;> cases loss <;> cases crime <;> decide
+theorem article73_fourthTrigger_negated_iff (designNonstandard : FactStatus) (accident : FactStatus) (loss : FactStatus) (crime : FactStatus) :
+    (article73.expected designNonstandard accident loss crime).fourthTrigger = .negated ↔
+      (designNonstandard = .negated ∨ loss = .negated) := by
+  change (designNonstandard.and loss) = .negated ↔ _
+  cases designNonstandard <;> cases accident <;> cases loss <;> cases crime <;> decide
+theorem article73_fourthTrigger_undetermined_iff (designNonstandard : FactStatus) (accident : FactStatus) (loss : FactStatus) (crime : FactStatus) :
+    (article73.expected designNonstandard accident loss crime).fourthTrigger = .undetermined ↔
+      ¬(designNonstandard = .established ∧ loss = .established) ∧ ¬(designNonstandard = .negated ∨ loss = .negated) := by
+  change (designNonstandard.and loss) = .undetermined ↔ _
+  cases designNonstandard <;> cases accident <;> cases loss <;> cases crime <;> decide
+theorem article73_fifthTrigger_negated_iff (designNonstandard : FactStatus) (accident : FactStatus) (loss : FactStatus) (crime : FactStatus) :
+    (article73.expected designNonstandard accident loss crime).fifthTrigger = .negated ↔
+      (designNonstandard = .negated ∨ crime = .negated) := by
+  change (designNonstandard.and crime) = .negated ↔ _
+  cases designNonstandard <;> cases accident <;> cases loss <;> cases crime <;> decide
+theorem article73_fifthTrigger_undetermined_iff (designNonstandard : FactStatus) (accident : FactStatus) (loss : FactStatus) (crime : FactStatus) :
+    (article73.expected designNonstandard accident loss crime).fifthTrigger = .undetermined ↔
+      ¬(designNonstandard = .established ∧ crime = .established) ∧ ¬(designNonstandard = .negated ∨ crime = .negated) := by
+  change (designNonstandard.and crime) = .undetermined ↔ _
+  cases designNonstandard <;> cases accident <;> cases loss <;> cases crime <;> decide
+theorem article74Penalty_firstTrigger_negated_iff (cutCorners : FactStatus) (badMaterials : FactStatus) (badComponents : FactStatus) (badEquipment : FactStatus) (otherNoncompliant : FactStatus) (serious : FactStatus) :
+    (article74Penalty.expected cutCorners badMaterials badComponents badEquipment otherNoncompliant serious).firstTrigger = .negated ↔
+      ((((cutCorners = .negated ∧ badMaterials = .negated) ∧ badComponents = .negated) ∧ badEquipment = .negated) ∧ otherNoncompliant = .negated) := by
+  change ((((cutCorners.or badMaterials).or badComponents).or badEquipment).or otherNoncompliant) = .negated ↔ _
+  cases cutCorners <;> cases badMaterials <;> cases badComponents <;> cases badEquipment <;> cases otherNoncompliant <;> cases serious <;> decide
+theorem article74Penalty_firstTrigger_undetermined_iff (cutCorners : FactStatus) (badMaterials : FactStatus) (badComponents : FactStatus) (badEquipment : FactStatus) (otherNoncompliant : FactStatus) (serious : FactStatus) :
+    (article74Penalty.expected cutCorners badMaterials badComponents badEquipment otherNoncompliant serious).firstTrigger = .undetermined ↔
+      ¬((((cutCorners = .established ∨ badMaterials = .established) ∨ badComponents = .established) ∨ badEquipment = .established) ∨ otherNoncompliant = .established) ∧ ¬((((cutCorners = .negated ∧ badMaterials = .negated) ∧ badComponents = .negated) ∧ badEquipment = .negated) ∧ otherNoncompliant = .negated) := by
+  change ((((cutCorners.or badMaterials).or badComponents).or badEquipment).or otherNoncompliant) = .undetermined ↔ _
+  cases cutCorners <;> cases badMaterials <;> cases badComponents <;> cases badEquipment <;> cases otherNoncompliant <;> cases serious <;> decide
+theorem article74Penalty_secondTrigger_negated_iff (cutCorners : FactStatus) (badMaterials : FactStatus) (badComponents : FactStatus) (badEquipment : FactStatus) (otherNoncompliant : FactStatus) (serious : FactStatus) :
+    (article74Penalty.expected cutCorners badMaterials badComponents badEquipment otherNoncompliant serious).secondTrigger = .negated ↔
+      ((((cutCorners = .negated ∧ badMaterials = .negated) ∧ badComponents = .negated) ∧ badEquipment = .negated) ∧ otherNoncompliant = .negated) := by
+  change ((((cutCorners.or badMaterials).or badComponents).or badEquipment).or otherNoncompliant) = .negated ↔ _
+  cases cutCorners <;> cases badMaterials <;> cases badComponents <;> cases badEquipment <;> cases otherNoncompliant <;> cases serious <;> decide
+theorem article74Penalty_secondTrigger_undetermined_iff (cutCorners : FactStatus) (badMaterials : FactStatus) (badComponents : FactStatus) (badEquipment : FactStatus) (otherNoncompliant : FactStatus) (serious : FactStatus) :
+    (article74Penalty.expected cutCorners badMaterials badComponents badEquipment otherNoncompliant serious).secondTrigger = .undetermined ↔
+      ¬((((cutCorners = .established ∨ badMaterials = .established) ∨ badComponents = .established) ∨ badEquipment = .established) ∨ otherNoncompliant = .established) ∧ ¬((((cutCorners = .negated ∧ badMaterials = .negated) ∧ badComponents = .negated) ∧ badEquipment = .negated) ∧ otherNoncompliant = .negated) := by
+  change ((((cutCorners.or badMaterials).or badComponents).or badEquipment).or otherNoncompliant) = .undetermined ↔ _
+  cases cutCorners <;> cases badMaterials <;> cases badComponents <;> cases badEquipment <;> cases otherNoncompliant <;> cases serious <;> decide
+theorem article74Penalty_thirdTrigger_negated_iff (cutCorners : FactStatus) (badMaterials : FactStatus) (badComponents : FactStatus) (badEquipment : FactStatus) (otherNoncompliant : FactStatus) (serious : FactStatus) :
+    (article74Penalty.expected cutCorners badMaterials badComponents badEquipment otherNoncompliant serious).thirdTrigger = .negated ↔
+      (((((cutCorners = .negated ∧ badMaterials = .negated) ∧ badComponents = .negated) ∧ badEquipment = .negated) ∧ otherNoncompliant = .negated) ∨ serious = .negated) := by
+  change (((((cutCorners.or badMaterials).or badComponents).or badEquipment).or otherNoncompliant).and serious) = .negated ↔ _
+  cases cutCorners <;> cases badMaterials <;> cases badComponents <;> cases badEquipment <;> cases otherNoncompliant <;> cases serious <;> decide
+theorem article74Penalty_thirdTrigger_undetermined_iff (cutCorners : FactStatus) (badMaterials : FactStatus) (badComponents : FactStatus) (badEquipment : FactStatus) (otherNoncompliant : FactStatus) (serious : FactStatus) :
+    (article74Penalty.expected cutCorners badMaterials badComponents badEquipment otherNoncompliant serious).thirdTrigger = .undetermined ↔
+      ¬(((((cutCorners = .established ∨ badMaterials = .established) ∨ badComponents = .established) ∨ badEquipment = .established) ∨ otherNoncompliant = .established) ∧ serious = .established) ∧ ¬(((((cutCorners = .negated ∧ badMaterials = .negated) ∧ badComponents = .negated) ∧ badEquipment = .negated) ∧ otherNoncompliant = .negated) ∨ serious = .negated) := by
+  change (((((cutCorners.or badMaterials).or badComponents).or badEquipment).or otherNoncompliant).and serious) = .undetermined ↔ _
+  cases cutCorners <;> cases badMaterials <;> cases badComponents <;> cases badEquipment <;> cases otherNoncompliant <;> cases serious <;> decide
+theorem article74Repair_negated_iff (cutCorners : FactStatus) (badMaterials : FactStatus) (badComponents : FactStatus) (badEquipment : FactStatus) (otherNoncompliant : FactStatus) (qualityNonconforming : FactStatus) :
+    article74Repair.expected cutCorners badMaterials badComponents badEquipment otherNoncompliant qualityNonconforming = .negated ↔
+      (((((cutCorners = .negated ∧ badMaterials = .negated) ∧ badComponents = .negated) ∧ badEquipment = .negated) ∧ otherNoncompliant = .negated) ∨ qualityNonconforming = .negated) := by
+  change (((((cutCorners.or badMaterials).or badComponents).or badEquipment).or otherNoncompliant).and qualityNonconforming) = .negated ↔ _
+  cases cutCorners <;> cases badMaterials <;> cases badComponents <;> cases badEquipment <;> cases otherNoncompliant <;> cases qualityNonconforming <;> decide
+theorem article74Repair_undetermined_iff (cutCorners : FactStatus) (badMaterials : FactStatus) (badComponents : FactStatus) (badEquipment : FactStatus) (otherNoncompliant : FactStatus) (qualityNonconforming : FactStatus) :
+    article74Repair.expected cutCorners badMaterials badComponents badEquipment otherNoncompliant qualityNonconforming = .undetermined ↔
+      ¬(((((cutCorners = .established ∨ badMaterials = .established) ∨ badComponents = .established) ∨ badEquipment = .established) ∨ otherNoncompliant = .established) ∧ qualityNonconforming = .established) ∧ ¬(((((cutCorners = .negated ∧ badMaterials = .negated) ∧ badComponents = .negated) ∧ badEquipment = .negated) ∧ otherNoncompliant = .negated) ∨ qualityNonconforming = .negated) := by
+  change (((((cutCorners.or badMaterials).or badComponents).or badEquipment).or otherNoncompliant).and qualityNonconforming) = .undetermined ↔ _
+  cases cutCorners <;> cases badMaterials <;> cases badComponents <;> cases badEquipment <;> cases otherNoncompliant <;> cases qualityNonconforming <;> decide
+theorem article74Criminal_negated_iff (cutCorners : FactStatus) (badMaterials : FactStatus) (badComponents : FactStatus) (badEquipment : FactStatus) (otherNoncompliant : FactStatus) (crime : FactStatus) :
+    article74Criminal.expected cutCorners badMaterials badComponents badEquipment otherNoncompliant crime = .negated ↔
+      (((((cutCorners = .negated ∧ badMaterials = .negated) ∧ badComponents = .negated) ∧ badEquipment = .negated) ∧ otherNoncompliant = .negated) ∨ crime = .negated) := by
+  change (((((cutCorners.or badMaterials).or badComponents).or badEquipment).or otherNoncompliant).and crime) = .negated ↔ _
+  cases cutCorners <;> cases badMaterials <;> cases badComponents <;> cases badEquipment <;> cases otherNoncompliant <;> cases crime <;> decide
+theorem article74Criminal_undetermined_iff (cutCorners : FactStatus) (badMaterials : FactStatus) (badComponents : FactStatus) (badEquipment : FactStatus) (otherNoncompliant : FactStatus) (crime : FactStatus) :
+    article74Criminal.expected cutCorners badMaterials badComponents badEquipment otherNoncompliant crime = .undetermined ↔
+      ¬(((((cutCorners = .established ∨ badMaterials = .established) ∨ badComponents = .established) ∨ badEquipment = .established) ∨ otherNoncompliant = .established) ∧ crime = .established) ∧ ¬(((((cutCorners = .negated ∧ badMaterials = .negated) ∧ badComponents = .negated) ∧ badEquipment = .negated) ∧ otherNoncompliant = .negated) ∨ crime = .negated) := by
+  change (((((cutCorners.or badMaterials).or badComponents).or badEquipment).or otherNoncompliant).and crime) = .undetermined ↔ _
+  cases cutCorners <;> cases badMaterials <;> cases badComponents <;> cases badEquipment <;> cases otherNoncompliant <;> cases crime <;> decide
+theorem article76Paragraph1_negated_iff (otherPenalty : FactStatus) (constructionAuthority : FactStatus) (otherDepartment : FactStatus) (withinScope : FactStatus) :
+    article76Paragraph1.expected otherPenalty constructionAuthority otherDepartment withinScope = .negated ↔
+      ((otherPenalty = .negated ∨ (constructionAuthority = .negated ∧ otherDepartment = .negated)) ∨ withinScope = .negated) := by
+  change ((otherPenalty.and (constructionAuthority.or otherDepartment)).and withinScope) = .negated ↔ _
+  cases otherPenalty <;> cases constructionAuthority <;> cases otherDepartment <;> cases withinScope <;> decide
+theorem article76Paragraph1_undetermined_iff (otherPenalty : FactStatus) (constructionAuthority : FactStatus) (otherDepartment : FactStatus) (withinScope : FactStatus) :
+    article76Paragraph1.expected otherPenalty constructionAuthority otherDepartment withinScope = .undetermined ↔
+      ¬((otherPenalty = .established ∧ (constructionAuthority = .established ∨ otherDepartment = .established)) ∧ withinScope = .established) ∧ ¬((otherPenalty = .negated ∨ (constructionAuthority = .negated ∧ otherDepartment = .negated)) ∨ withinScope = .negated) := by
+  change ((otherPenalty.and (constructionAuthority.or otherDepartment)).and withinScope) = .undetermined ↔ _
+  cases otherPenalty <;> cases constructionAuthority <;> cases otherDepartment <;> cases withinScope <;> decide
+theorem article76Paragraph2_negated_iff (revoked : FactStatus) :
+    article76Paragraph2.expected revoked = .negated ↔
+      revoked = .negated := by
+  change revoked = .negated ↔ _
+  cases revoked <;> decide
+theorem article76Paragraph2_undetermined_iff (revoked : FactStatus) :
+    article76Paragraph2.expected revoked = .undetermined ↔
+      ¬(revoked = .established) ∧ ¬(revoked = .negated) := by
+  change revoked = .undetermined ↔ _
+  cases revoked <;> decide
+theorem article77_firstTrigger_negated_iff (issueUnqualified : FactStatus) (crime : FactStatus) :
+    (article77.expected issueUnqualified crime).firstTrigger = .negated ↔
+      issueUnqualified = .negated := by
+  change issueUnqualified = .negated ↔ _
+  cases issueUnqualified <;> cases crime <;> decide
+theorem article77_firstTrigger_undetermined_iff (issueUnqualified : FactStatus) (crime : FactStatus) :
+    (article77.expected issueUnqualified crime).firstTrigger = .undetermined ↔
+      ¬(issueUnqualified = .established) ∧ ¬(issueUnqualified = .negated) := by
+  change issueUnqualified = .undetermined ↔ _
+  cases issueUnqualified <;> cases crime <;> decide
+theorem article77_secondTrigger_negated_iff (issueUnqualified : FactStatus) (crime : FactStatus) :
+    (article77.expected issueUnqualified crime).secondTrigger = .negated ↔
+      issueUnqualified = .negated := by
+  change issueUnqualified = .negated ↔ _
+  cases issueUnqualified <;> cases crime <;> decide
+theorem article77_secondTrigger_undetermined_iff (issueUnqualified : FactStatus) (crime : FactStatus) :
+    (article77.expected issueUnqualified crime).secondTrigger = .undetermined ↔
+      ¬(issueUnqualified = .established) ∧ ¬(issueUnqualified = .negated) := by
+  change issueUnqualified = .undetermined ↔ _
+  cases issueUnqualified <;> cases crime <;> decide
+theorem article77_thirdTrigger_negated_iff (issueUnqualified : FactStatus) (crime : FactStatus) :
+    (article77.expected issueUnqualified crime).thirdTrigger = .negated ↔
+      (issueUnqualified = .negated ∨ crime = .negated) := by
+  change (issueUnqualified.and crime) = .negated ↔ _
+  cases issueUnqualified <;> cases crime <;> decide
+theorem article77_thirdTrigger_undetermined_iff (issueUnqualified : FactStatus) (crime : FactStatus) :
+    (article77.expected issueUnqualified crime).thirdTrigger = .undetermined ↔
+      ¬(issueUnqualified = .established ∧ crime = .established) ∧ ¬(issueUnqualified = .negated ∨ crime = .negated) := by
+  change (issueUnqualified.and crime) = .undetermined ↔ _
+  cases issueUnqualified <;> cases crime <;> decide
+theorem article78_firstTrigger_negated_iff (govStaff : FactStatus) (limitDesignated : FactStatus) (crime : FactStatus) :
+    (article78.expected govStaff limitDesignated crime).firstTrigger = .negated ↔
+      (govStaff = .negated ∨ limitDesignated = .negated) := by
+  change (govStaff.and limitDesignated) = .negated ↔ _
+  cases govStaff <;> cases limitDesignated <;> cases crime <;> decide
+theorem article78_firstTrigger_undetermined_iff (govStaff : FactStatus) (limitDesignated : FactStatus) (crime : FactStatus) :
+    (article78.expected govStaff limitDesignated crime).firstTrigger = .undetermined ↔
+      ¬(govStaff = .established ∧ limitDesignated = .established) ∧ ¬(govStaff = .negated ∨ limitDesignated = .negated) := by
+  change (govStaff.and limitDesignated) = .undetermined ↔ _
+  cases govStaff <;> cases limitDesignated <;> cases crime <;> decide
+theorem article78_secondTrigger_negated_iff (govStaff : FactStatus) (limitDesignated : FactStatus) (crime : FactStatus) :
+    (article78.expected govStaff limitDesignated crime).secondTrigger = .negated ↔
+      ((govStaff = .negated ∨ limitDesignated = .negated) ∨ crime = .negated) := by
+  change ((govStaff.and limitDesignated).and crime) = .negated ↔ _
+  cases govStaff <;> cases limitDesignated <;> cases crime <;> decide
+theorem article78_secondTrigger_undetermined_iff (govStaff : FactStatus) (limitDesignated : FactStatus) (crime : FactStatus) :
+    (article78.expected govStaff limitDesignated crime).secondTrigger = .undetermined ↔
+      ¬((govStaff = .established ∧ limitDesignated = .established) ∧ crime = .established) ∧ ¬((govStaff = .negated ∨ limitDesignated = .negated) ∨ crime = .negated) := by
+  change ((govStaff.and limitDesignated).and crime) = .undetermined ↔ _
+  cases govStaff <;> cases limitDesignated <;> cases crime <;> decide
+theorem article79_firstTrigger_negated_iff (issuePermitBad : FactStatus) (issueQualityBad : FactStatus) (acceptBad : FactStatus) (loss : FactStatus) (crime : FactStatus) :
+    (article79.expected issuePermitBad issueQualityBad acceptBad loss crime).firstTrigger = .negated ↔
+      ((issuePermitBad = .negated ∧ issueQualityBad = .negated) ∧ acceptBad = .negated) := by
+  change ((issuePermitBad.or issueQualityBad).or acceptBad) = .negated ↔ _
+  cases issuePermitBad <;> cases issueQualityBad <;> cases acceptBad <;> cases loss <;> cases crime <;> decide
+theorem article79_firstTrigger_undetermined_iff (issuePermitBad : FactStatus) (issueQualityBad : FactStatus) (acceptBad : FactStatus) (loss : FactStatus) (crime : FactStatus) :
+    (article79.expected issuePermitBad issueQualityBad acceptBad loss crime).firstTrigger = .undetermined ↔
+      ¬((issuePermitBad = .established ∨ issueQualityBad = .established) ∨ acceptBad = .established) ∧ ¬((issuePermitBad = .negated ∧ issueQualityBad = .negated) ∧ acceptBad = .negated) := by
+  change ((issuePermitBad.or issueQualityBad).or acceptBad) = .undetermined ↔ _
+  cases issuePermitBad <;> cases issueQualityBad <;> cases acceptBad <;> cases loss <;> cases crime <;> decide
+theorem article79_secondTrigger_negated_iff (issuePermitBad : FactStatus) (issueQualityBad : FactStatus) (acceptBad : FactStatus) (loss : FactStatus) (crime : FactStatus) :
+    (article79.expected issuePermitBad issueQualityBad acceptBad loss crime).secondTrigger = .negated ↔
+      ((issuePermitBad = .negated ∧ issueQualityBad = .negated) ∧ acceptBad = .negated) := by
+  change ((issuePermitBad.or issueQualityBad).or acceptBad) = .negated ↔ _
+  cases issuePermitBad <;> cases issueQualityBad <;> cases acceptBad <;> cases loss <;> cases crime <;> decide
+theorem article79_secondTrigger_undetermined_iff (issuePermitBad : FactStatus) (issueQualityBad : FactStatus) (acceptBad : FactStatus) (loss : FactStatus) (crime : FactStatus) :
+    (article79.expected issuePermitBad issueQualityBad acceptBad loss crime).secondTrigger = .undetermined ↔
+      ¬((issuePermitBad = .established ∨ issueQualityBad = .established) ∨ acceptBad = .established) ∧ ¬((issuePermitBad = .negated ∧ issueQualityBad = .negated) ∧ acceptBad = .negated) := by
+  change ((issuePermitBad.or issueQualityBad).or acceptBad) = .undetermined ↔ _
+  cases issuePermitBad <;> cases issueQualityBad <;> cases acceptBad <;> cases loss <;> cases crime <;> decide
+theorem article79_thirdTrigger_negated_iff (issuePermitBad : FactStatus) (issueQualityBad : FactStatus) (acceptBad : FactStatus) (loss : FactStatus) (crime : FactStatus) :
+    (article79.expected issuePermitBad issueQualityBad acceptBad loss crime).thirdTrigger = .negated ↔
+      (((issuePermitBad = .negated ∧ issueQualityBad = .negated) ∧ acceptBad = .negated) ∨ crime = .negated) := by
+  change (((issuePermitBad.or issueQualityBad).or acceptBad).and crime) = .negated ↔ _
+  cases issuePermitBad <;> cases issueQualityBad <;> cases acceptBad <;> cases loss <;> cases crime <;> decide
+theorem article79_thirdTrigger_undetermined_iff (issuePermitBad : FactStatus) (issueQualityBad : FactStatus) (acceptBad : FactStatus) (loss : FactStatus) (crime : FactStatus) :
+    (article79.expected issuePermitBad issueQualityBad acceptBad loss crime).thirdTrigger = .undetermined ↔
+      ¬(((issuePermitBad = .established ∨ issueQualityBad = .established) ∨ acceptBad = .established) ∧ crime = .established) ∧ ¬(((issuePermitBad = .negated ∧ issueQualityBad = .negated) ∧ acceptBad = .negated) ∨ crime = .negated) := by
+  change (((issuePermitBad.or issueQualityBad).or acceptBad).and crime) = .undetermined ↔ _
+  cases issuePermitBad <;> cases issueQualityBad <;> cases acceptBad <;> cases loss <;> cases crime <;> decide
+theorem article79_fourthTrigger_negated_iff (issuePermitBad : FactStatus) (issueQualityBad : FactStatus) (acceptBad : FactStatus) (loss : FactStatus) (crime : FactStatus) :
+    (article79.expected issuePermitBad issueQualityBad acceptBad loss crime).fourthTrigger = .negated ↔
+      (((issuePermitBad = .negated ∧ issueQualityBad = .negated) ∧ acceptBad = .negated) ∨ loss = .negated) := by
+  change (((issuePermitBad.or issueQualityBad).or acceptBad).and loss) = .negated ↔ _
+  cases issuePermitBad <;> cases issueQualityBad <;> cases acceptBad <;> cases loss <;> cases crime <;> decide
+theorem article79_fourthTrigger_undetermined_iff (issuePermitBad : FactStatus) (issueQualityBad : FactStatus) (acceptBad : FactStatus) (loss : FactStatus) (crime : FactStatus) :
+    (article79.expected issuePermitBad issueQualityBad acceptBad loss crime).fourthTrigger = .undetermined ↔
+      ¬(((issuePermitBad = .established ∨ issueQualityBad = .established) ∨ acceptBad = .established) ∧ loss = .established) ∧ ¬(((issuePermitBad = .negated ∧ issueQualityBad = .negated) ∧ acceptBad = .negated) ∨ loss = .negated) := by
+  change (((issuePermitBad.or issueQualityBad).or acceptBad).and loss) = .undetermined ↔ _
+  cases issuePermitBad <;> cases issueQualityBad <;> cases acceptBad <;> cases loss <;> cases crime <;> decide
+theorem article80_negated_iff (withinLife : FactStatus) (damage : FactStatus) :
+    article80.expected withinLife damage = .negated ↔
+      (withinLife = .negated ∨ damage = .negated) := by
+  change (withinLife.and damage) = .negated ↔ _
+  cases withinLife <;> cases damage <;> decide
+theorem article80_undetermined_iff (withinLife : FactStatus) (damage : FactStatus) :
+    article80.expected withinLife damage = .undetermined ↔
+      ¬(withinLife = .established ∧ damage = .established) ∧ ¬(withinLife = .negated ∨ damage = .negated) := by
+  change (withinLife.and damage) = .undetermined ↔ _
+  cases withinLife <;> cases damage <;> decide
 
 end CnLaw.Semantics.Economic.Construction.PenaltyTriggers
