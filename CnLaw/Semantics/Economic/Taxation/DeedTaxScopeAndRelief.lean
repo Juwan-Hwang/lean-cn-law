@@ -348,6 +348,207 @@ theorem clawback_undetermined_propagates (relieved : Nat) :
         (.undetermined, none) := by
   exact ⟨rfl, rfl⟩
 
+
+/-! ## 否定与未定全称刻画（复审补充）
+
+每个分量除肯定充要外，再给出否定与未定的全称充要；第8条补缴
+按两事实九格完整约束结果对（五格成立、三格未定、一格否定），
+预期不引用被测函数。 -/
+
+theorem taxpayer_negated_iff (a b c : FactStatus) :
+    taxpayerStatus.expected a b c = .negated ↔
+      a = .negated ∨ b = .negated ∨ c = .negated := by
+  cases a <;> cases b <;> cases c <;> decide
+
+theorem taxpayer_undetermined_iff (a b c : FactStatus) :
+    taxpayerStatus.expected a b c = .undetermined ↔
+      a ≠ .negated ∧ b ≠ .negated ∧ c ≠ .negated ∧
+        (a = .undetermined ∨ b = .undetermined ∨
+          c = .undetermined) := by
+  cases a <;> cases b <;> cases c <;> decide
+
+theorem taxableTransfer_negated_iff
+    (listed otherMode excluded : FactStatus) :
+    taxableTransfer.expected listed otherMode excluded = .negated ↔
+      (listed = .negated ∧ otherMode = .negated) ∨
+        excluded = .established := by
+  cases listed <;> cases otherMode <;> cases excluded <;> decide
+
+theorem taxableTransfer_undetermined_iff
+    (listed otherMode excluded : FactStatus) :
+    taxableTransfer.expected listed otherMode excluded =
+        .undetermined ↔
+      (listed ≠ .negated ∨ otherMode ≠ .negated) ∧
+        excluded ≠ .established ∧
+        ¬((listed = .established ∨ otherMode = .established) ∧
+          excluded = .negated) := by
+  cases listed <;> cases otherMode <;> cases excluded <;> decide
+
+theorem rateProcedure_decided_negated_iff
+    (proposed decided filedN filedS : FactStatus) :
+    (rateProcedure.expected proposed decided filedN
+        filedS).rateDecided = .negated ↔
+      proposed = .negated ∨ decided = .negated := by
+  cases proposed <;> cases decided <;> cases filedN <;>
+    cases filedS <;> decide
+
+theorem rateProcedure_decided_undetermined_iff
+    (proposed decided filedN filedS : FactStatus) :
+    (rateProcedure.expected proposed decided filedN
+        filedS).rateDecided = .undetermined ↔
+      proposed ≠ .negated ∧ decided ≠ .negated ∧
+        (proposed = .undetermined ∨ decided = .undetermined) := by
+  cases proposed <;> cases decided <;> cases filedN <;>
+    cases filedS <;> decide
+
+theorem rateProcedure_filingGap_negated_iff
+    (proposed decided filedN filedS : FactStatus) :
+    (rateProcedure.expected proposed decided filedN
+        filedS).filingGap = .negated ↔
+      decided = .negated ∨
+        (filedN = .established ∧ filedS = .established) := by
+  cases proposed <;> cases decided <;> cases filedN <;>
+    cases filedS <;> decide
+
+theorem rateProcedure_filingGap_undetermined_iff
+    (proposed decided filedN filedS : FactStatus) :
+    (rateProcedure.expected proposed decided filedN
+        filedS).filingGap = .undetermined ↔
+      decided ≠ .negated ∧
+        ¬(filedN = .established ∧ filedS = .established) ∧
+        ¬(decided = .established ∧
+          (filedN = .negated ∨ filedS = .negated)) := by
+  cases proposed <;> cases decided <;> cases filedN <;>
+    cases filedS <;> decide
+
+theorem differentialRate_negated_iff
+    (procedureFollowed dimension : FactStatus) :
+    differentialRate.expected procedureFollowed dimension =
+        .negated ↔
+      procedureFollowed = .negated ∨ dimension = .negated := by
+  cases procedureFollowed <;> cases dimension <;> decide
+
+theorem differentialRate_undetermined_iff
+    (procedureFollowed dimension : FactStatus) :
+    differentialRate.expected procedureFollowed dimension =
+        .undetermined ↔
+      procedureFollowed ≠ .negated ∧ dimension ≠ .negated ∧
+        (procedureFollowed = .undetermined ∨
+          dimension = .undetermined) := by
+  cases procedureFollowed <;> cases dimension <;> decide
+
+theorem councilRelief_mayPrescribe_negated_iff
+    (need issued reported : FactStatus) :
+    (councilRelief.expected need issued reported).mayPrescribe =
+        .negated ↔ need = .negated := by
+  cases need <;> cases issued <;> cases reported <;> decide
+
+theorem councilRelief_mayPrescribe_undetermined_iff
+    (need issued reported : FactStatus) :
+    (councilRelief.expected need issued reported).mayPrescribe =
+        .undetermined ↔ need = .undetermined := by
+  cases need <;> cases issued <;> cases reported <;> decide
+
+theorem councilRelief_reportingGap_negated_iff
+    (need issued reported : FactStatus) :
+    (councilRelief.expected need issued reported).reportingGap =
+        .negated ↔
+      issued = .negated ∨ reported = .established := by
+  cases need <;> cases issued <;> cases reported <;> decide
+
+theorem councilRelief_reportingGap_undetermined_iff
+    (need issued reported : FactStatus) :
+    (councilRelief.expected need issued reported).reportingGap =
+        .undetermined ↔
+      issued ≠ .negated ∧ reported ≠ .established ∧
+        ¬(issued = .established ∧ reported = .negated) := by
+  cases need <;> cases issued <;> cases reported <;> decide
+
+theorem provincialRelief_negated_iff (a b decision : FactStatus) :
+    provincialRelief.expected a b decision = .negated ↔
+      (a = .negated ∧ b = .negated) ∨ decision = .negated := by
+  cases a <;> cases b <;> cases decision <;> decide
+
+theorem provincialRelief_undetermined_iff
+    (a b decision : FactStatus) :
+    provincialRelief.expected a b decision = .undetermined ↔
+      (a ≠ .negated ∨ b ≠ .negated) ∧ decision ≠ .negated ∧
+        ¬((a = .established ∨ b = .established) ∧
+          decision = .established) := by
+  cases a <;> cases b <;> cases decision <;> decide
+
+theorem provincialProcedure_decided_negated_iff
+    (proposed decided filedN filedS : FactStatus) :
+    (provincialProcedure.expected proposed decided filedN
+        filedS).methodDecided = .negated ↔
+      proposed = .negated ∨ decided = .negated := by
+  cases proposed <;> cases decided <;> cases filedN <;>
+    cases filedS <;> decide
+
+theorem provincialProcedure_decided_undetermined_iff
+    (proposed decided filedN filedS : FactStatus) :
+    (provincialProcedure.expected proposed decided filedN
+        filedS).methodDecided = .undetermined ↔
+      proposed ≠ .negated ∧ decided ≠ .negated ∧
+        (proposed = .undetermined ∨ decided = .undetermined) := by
+  cases proposed <;> cases decided <;> cases filedN <;>
+    cases filedS <;> decide
+
+theorem provincialProcedure_filingGap_negated_iff
+    (proposed decided filedN filedS : FactStatus) :
+    (provincialProcedure.expected proposed decided filedN
+        filedS).filingGap = .negated ↔
+      decided = .negated ∨
+        (filedN = .established ∧ filedS = .established) := by
+  cases proposed <;> cases decided <;> cases filedN <;>
+    cases filedS <;> decide
+
+theorem provincialProcedure_filingGap_undetermined_iff
+    (proposed decided filedN filedS : FactStatus) :
+    (provincialProcedure.expected proposed decided filedN
+        filedS).filingGap = .undetermined ↔
+      decided ≠ .negated ∧
+        ¬(filedN = .established ∧ filedS = .established) ∧
+        ¬(decided = .established ∧
+          (filedN = .negated ∨ filedS = .negated)) := by
+  cases proposed <;> cases decided <;> cases filedN <;>
+    cases filedS <;> decide
+
+/-- 第8条九格完整结果对：任一事由成立（含另一事由未定）即补缴
+已免减金额；两事由均被否定才不补缴；无成立而有未定（三种组合）
+地位未定且不给出金额。 -/
+theorem clawback_established_pair_iff
+    (changedUse noLongerArticle6Exempt : FactStatus)
+    (relieved : Nat) :
+    clawback.expected changedUse noLongerArticle6Exempt relieved =
+        (.established, some relieved) ↔
+      changedUse = .established ∨
+        noLongerArticle6Exempt = .established := by
+  cases changedUse <;> cases noLongerArticle6Exempt <;> constructor <;>
+    intro h <;> first | rfl | (cases h <;> simp_all) | simp_all
+
+theorem clawback_negated_pair_iff
+    (changedUse noLongerArticle6Exempt : FactStatus)
+    (relieved : Nat) :
+    clawback.expected changedUse noLongerArticle6Exempt relieved =
+        (.negated, none) ↔
+      changedUse = .negated ∧
+        noLongerArticle6Exempt = .negated := by
+  cases changedUse <;> cases noLongerArticle6Exempt <;> constructor <;>
+    intro h <;> first | rfl | (cases h <;> simp_all) | simp_all
+
+theorem clawback_undetermined_pair_iff
+    (changedUse noLongerArticle6Exempt : FactStatus)
+    (relieved : Nat) :
+    clawback.expected changedUse noLongerArticle6Exempt relieved =
+        (.undetermined, none) ↔
+      changedUse ≠ .established ∧
+        noLongerArticle6Exempt ≠ .established ∧
+        (changedUse = .undetermined ∨
+          noLongerArticle6Exempt = .undetermined) := by
+  cases changedUse <;> cases noLongerArticle6Exempt <;> constructor <;>
+    intro h <;> first | rfl | (cases h <;> simp_all) | simp_all
+
 /-! ## 回归断言 -/
 
 example : taxpayerStatus.expected .established .established .established =
@@ -360,5 +561,9 @@ example : provincialRelief.expected .established .negated .established =
     .established := rfl
 example : clawback.expected .established .undetermined 12345 =
     (.established, some 12345) := rfl
+example : clawback.expected .undetermined .established 800 =
+    (.established, some 800) := rfl
+example : clawback.expected .undetermined .undetermined 800 =
+    (.undetermined, none) := rfl
 
 end CnLaw.Semantics.Economic.Taxation.DeedTaxScopeAndRelief
