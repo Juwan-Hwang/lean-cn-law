@@ -231,6 +231,16 @@ theorem clawback_unestablished_none (status : FactStatus)
     reliefClawback.expected status price years = ⟨status, none⟩ := by
   simp [reliefClawback, h]
 
+theorem clawback_negative_price_none (status : FactStatus)
+    (price : Rat) (years : Nat) (hp : price < 0) :
+    reliefClawback.expected status price years = ⟨status, none⟩ := by
+  simp [reliefClawback, show ¬ 0 ≤ price by grind]
+
+theorem clawback_zero_price_some_zero (years : Nat) (hy : years ≤ 10) :
+    reliefClawback.expected .established 0 years =
+      ⟨.established, some 0⟩ := by
+  simp [reliefClawback, hy]
+
 theorem clawback_taxablePrice_antitone (price : Rat) (a b : Nat)
     (hp : 0 ≤ price) (hab : a ≤ b) (hb : b ≤ 10) :
     ∃ x y, (reliefClawback.expected .established price a).taxablePrice =
@@ -315,6 +325,16 @@ theorem refund_unestablished_none (status : FactStatus)
     (paid : Rat) (years : Nat) (h : status ≠ .established) :
     returnRefund.expected status paid years = ⟨status, none⟩ := by
   simp [returnRefund, h]
+
+theorem refund_negative_paid_none (status : FactStatus)
+    (paid : Rat) (years : Nat) (hp : paid < 0) :
+    returnRefund.expected status paid years = ⟨status, none⟩ := by
+  simp [returnRefund, show ¬ 0 ≤ paid by grind]
+
+theorem refund_zero_paid_some_zero (years : Nat) (hy : years ≤ 10) :
+    returnRefund.expected .established 0 years =
+      ⟨.established, some 0⟩ := by
+  simp [returnRefund, hy]
 
 theorem refund_refundAmount_antitone (paid : Rat) (a b : Nat)
     (hp : 0 ≤ paid) (hab : a ≤ b) (hb : b ≤ 10) :

@@ -99,6 +99,18 @@
     "law_id": "cn_05_054",
     "article": "14",
     "module": "CnLaw.Semantics.Economic.Taxation.VehiclePurchaseTaxAmountAndRefund",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.VehiclePurchaseTaxAmountAndRefund.clawback_negative_price_none"
+  },
+  {
+    "law_id": "cn_05_054",
+    "article": "14",
+    "module": "CnLaw.Semantics.Economic.Taxation.VehiclePurchaseTaxAmountAndRefund",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.VehiclePurchaseTaxAmountAndRefund.clawback_zero_price_some_zero"
+  },
+  {
+    "law_id": "cn_05_054",
+    "article": "14",
+    "module": "CnLaw.Semantics.Economic.Taxation.VehiclePurchaseTaxAmountAndRefund",
     "theorem": "CnLaw.Semantics.Economic.Taxation.VehiclePurchaseTaxAmountAndRefund.clawback_taxablePrice_antitone"
   },
   {
@@ -136,6 +148,18 @@
     "article": "15",
     "module": "CnLaw.Semantics.Economic.Taxation.VehiclePurchaseTaxAmountAndRefund",
     "theorem": "CnLaw.Semantics.Economic.Taxation.VehiclePurchaseTaxAmountAndRefund.refund_unestablished_none"
+  },
+  {
+    "law_id": "cn_05_054",
+    "article": "15",
+    "module": "CnLaw.Semantics.Economic.Taxation.VehiclePurchaseTaxAmountAndRefund",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.VehiclePurchaseTaxAmountAndRefund.refund_negative_paid_none"
+  },
+  {
+    "law_id": "cn_05_054",
+    "article": "15",
+    "module": "CnLaw.Semantics.Economic.Taxation.VehiclePurchaseTaxAmountAndRefund",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.VehiclePurchaseTaxAmountAndRefund.refund_zero_paid_some_zero"
   },
   {
     "law_id": "cn_05_054",
