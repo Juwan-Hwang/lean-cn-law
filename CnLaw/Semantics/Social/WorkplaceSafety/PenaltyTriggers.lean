@@ -221,7 +221,7 @@ theorem factStatus_and_established_iff (a b : FactStatus) :
         "承担安全评价、认证、检测、检验职责的机构出具失实报告的，责令停业整顿，并处三万元以上十万元以下的罚款；给他人造成损害的，依法承担赔偿责任。"
      methods := [.literal]
      conclusion := "承担安全评价、认证、检测、检验职责的机构出具失实报告时，触发责令停业整顿，并处三万元以上十万元以下的罚款；给他人造成损害时触发依法承担赔偿责任。"
-     scopeNote := "只核第92条第1款停业整顿、赔偿触发与罚款区间；损害事实未定不污染停业整顿触发与罚款区间。"
+     scopeNote := "只核第92条第1款停业整顿、赔偿触发与罚款区间；损害只增加赔偿责任，损害被否定或者未定时停业整顿触发与罚款区间均不随之消失，赔偿触发分别为否定、未定。"
      externalFacts := ["承担安全评价、认证、检测、检验职责的机构是否出具失实报告",
        "是否给他人造成损害"] },
    fun conduct damage =>
@@ -489,32 +489,37 @@ theorem factStatus_and_established_iff (a b : FactStatus) :
        gate⟩⟩
 
 theorem article92Paragraph1_established :
-    (article92Paragraph1.expected .established
-        .established).fine = some ⟨3000000, 10000000⟩ ∧
-      (article92Paragraph1.expected .established
-        .established).secondTrigger = .established := by
+    article92Paragraph1.expected .established .established =
+      ⟨some ⟨3000000, 10000000⟩, .established, .established⟩ := by
   decide
 theorem article92Paragraph1_gates :
-    (article92Paragraph1.expected .established
-        .undetermined).fine = some ⟨3000000, 10000000⟩ ∧
-      (article92Paragraph1.expected .established
-        .undetermined).secondTrigger = .undetermined ∧
-      (article92Paragraph1.expected .negated
-        .established).fine = none ∧
-      (article92Paragraph1.expected .undetermined
-        .established).firstTrigger = .undetermined := by
+    article92Paragraph1.expected .established .negated =
+        ⟨some ⟨3000000, 10000000⟩, .established, .negated⟩ ∧
+      article92Paragraph1.expected .established .undetermined =
+        ⟨some ⟨3000000, 10000000⟩, .established, .undetermined⟩ ∧
+      article92Paragraph1.expected .negated .established =
+        ⟨none, .negated, .negated⟩ ∧
+      article92Paragraph1.expected .undetermined .established =
+        ⟨none, .undetermined, .undetermined⟩ ∧
+      article92Paragraph1.expected .undetermined .negated =
+        ⟨none, .undetermined, .negated⟩ := by
   decide
-theorem article92Paragraph1_characterization (conduct damage :
+theorem article92Paragraph1_suspension_eq (conduct damage :
+    FactStatus) :
+    (article92Paragraph1.expected conduct damage).firstTrigger =
+      conduct :=
+  rfl
+theorem article92Paragraph1_fine_characterization (conduct damage :
     FactStatus) (range : FineRange) :
-    (article92Paragraph1.expected conduct damage).fine = some range ∧
-      (article92Paragraph1.expected conduct damage).secondTrigger =
-        .established ↔
-      conduct = .established ∧ damage = .established ∧
-        range = ⟨3000000, 10000000⟩ := by
-  change (gatedFine conduct 3000000 10000000 = some range ∧
-      conduct.and damage = .established) ↔ _
-  simp [gatedFine_eq_some_iff, factStatus_and_established_iff,
-    and_assoc, and_left_comm, and_comm]
+    (article92Paragraph1.expected conduct damage).fine = some range ↔
+      conduct = .established ∧ range = ⟨3000000, 10000000⟩ := by
+  change gatedFine conduct 3000000 10000000 = some range ↔ _
+  exact gatedFine_eq_some_iff
+theorem article92Paragraph1_compensation_eq (conduct damage :
+    FactStatus) :
+    (article92Paragraph1.expected conduct damage).secondTrigger =
+      conduct.and damage :=
+  rfl
 
 theorem article92Paragraph2_established :
     (article92Paragraph2.expected .established .negated .negated

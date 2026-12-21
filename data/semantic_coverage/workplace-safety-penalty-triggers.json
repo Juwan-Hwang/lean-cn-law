@@ -15,7 +15,19 @@
     "law_id": "cn_06_016",
     "article": "92",
     "module": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers",
-    "theorem": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers.article92Paragraph1_characterization"
+    "theorem": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers.article92Paragraph1_suspension_eq"
+  },
+  {
+    "law_id": "cn_06_016",
+    "article": "92",
+    "module": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers.article92Paragraph1_fine_characterization"
+  },
+  {
+    "law_id": "cn_06_016",
+    "article": "92",
+    "module": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers.article92Paragraph1_compensation_eq"
   },
   {
     "law_id": "cn_06_016",
