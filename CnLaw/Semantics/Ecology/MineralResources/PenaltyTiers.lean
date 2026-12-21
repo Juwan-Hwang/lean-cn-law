@@ -10,7 +10,8 @@ import CnLaw.Kernel.Organization
 （CnLawNational.N.Ecology.S005）。
 
 本专题只核十三条：第62条监督管理工作中的处分
-触发；第63条未取得探矿权勘查与超出勘查区域的
+触发；第63条未取得探矿权勘查（合读第28条免取探矿权
+情形，依法免权者不入第1款处罚）与超出勘查区域的
 罚款、停业整顿与吊销勘查许可证触发；第65条
 建设项目未经批准压覆战略性矿产资源的罚款；
 第66条探矿权人未取得勘查许可证作业拒不改正的
@@ -132,33 +133,56 @@ theorem article62_negated_iff (context abuse neglect favoritism : FactStatus) :
     simp [article62, FactStatus.or, FactStatus.and]
 
 @[legal_model] def article63Paragraph1 :
-    LegalModel (FactStatus → FactStatus → FineTriggerResult) :=
+    LegalModel (FactStatus → FactStatus → FactStatus → FineTriggerResult) :=
   ⟨{ source := .inEdition ⟨"cn_07_005", "2025-07-01"⟩ 63 "1"
         "违反本法规定，未取得探矿权勘查矿产资源的，由县级以上人民政府自然资源主管部门责令停止违法行为，没收违法所得以及直接用于违法勘查的工具、设备，并处十万元以上一百万元以下罚款；拒不停止违法行为的，可以责令停业整顿。"
-     methods := [.literal]
-     conclusion := "未取得探矿权勘查矿产资源的，并处十万元以上一百万元以下罚款；拒不停止违法行为的，触发可以责令停业整顿。"
-     scopeNote := "只核第63条第1款罚款区间与停业整顿资格触发；责令停止违法行为、没收违法所得以及直接用于违法勘查的工具、设备不在本结论内。"
+     supporting := [
+       ⟨.inEdition ⟨"cn_07_005", "2025-07-01"⟩ 28 "1"
+         "有下列情形之一的，无需取得探矿权：", .relatedProvision,
+         "第63条第1款须合读第28条：依法无需取得探矿权者不因未取得探矿权受本款处罚。"⟩,
+       ⟨.inEdition ⟨"cn_07_005", "2025-07-01"⟩ 28 "1.1"
+         "（一）国家出资勘查矿产资源；", .relatedProvision,
+         "国家出资勘查为免取探矿权情形之一。"⟩,
+       ⟨.inEdition ⟨"cn_07_005", "2025-07-01"⟩ 28 "1.2"
+         "（二）采矿权人在登记的开采区域内为开采活动需要进行勘查；", .relatedProvision,
+         "采矿权人在登记开采区域内为开采需要勘查为免取探矿权情形之一。"⟩,
+       ⟨.inEdition ⟨"cn_07_005", "2025-07-01"⟩ 28 "1.3"
+         "（三）国务院和国务院自然资源主管部门规定的其他情形。", .relatedProvision,
+         "国务院和国务院自然资源主管部门规定的其他情形为免取探矿权情形之一。"⟩]
+     methods := [.literal, .systematic]
+     conclusion := "未取得探矿权勘查矿产资源，且不属于第28条无需取得探矿权情形的，并处十万元以上一百万元以下罚款；拒不停止违法行为的，触发可以责令停业整顿。属于第28条免取探矿权情形（如国家出资勘查）的，无本款罚款区间且不触发停业整顿；是否免权未定的，区间无结果、停业整顿资格保留未定。"
+     scopeNote := "只核第63条第1款罚款区间与停业整顿资格触发，并合读第28条免取探矿权例外：免权事实独立入参并门控罚款区间与停业整顿资格，依法免权者与普通无权勘查不得同罚；免权未定时区间无结果、资格保留未定。责令停止违法行为、没收违法所得以及直接用于违法勘查的工具、设备不在本结论内。"
      externalFacts := ["是否未取得探矿权勘查矿产资源",
+       "是否属于第28条无需取得探矿权的情形（国家出资勘查、采矿权人在登记的开采区域内为开采活动需要进行勘查、国务院和国务院自然资源主管部门规定的其他情形）",
        "是否拒不停止违法行为"] },
-   fun violation refusal => ⟨match violation with | .established => some ⟨10000000, 100000000⟩ | _ => none, violation.and refusal⟩⟩
+   fun violation exempt refusal => ⟨match violation.and exempt.not with | .established => some ⟨10000000, 100000000⟩ | _ => none, (violation.and exempt.not).and refusal⟩⟩
 theorem article63Paragraph1_established :
-    (article63Paragraph1.expected .established .negated).fine = some ⟨10000000, 100000000⟩ ∧
-      (article63Paragraph1.expected .established .established).trigger = .established := by
+    (article63Paragraph1.expected .established .negated .negated).fine = some ⟨10000000, 100000000⟩ ∧
+      (article63Paragraph1.expected .established .negated .established).trigger = .established ∧
+      (article63Paragraph1.expected .established .established .established).fine = none ∧
+      (article63Paragraph1.expected .established .established .established).trigger = .negated ∧
+      (article63Paragraph1.expected .established .undetermined .established).fine = none ∧
+      (article63Paragraph1.expected .established .undetermined .established).trigger = .undetermined := by
   decide
 theorem article63Paragraph1_gates :
-    (article63Paragraph1.expected .negated .established).fine = none ∧
-      (article63Paragraph1.expected .undetermined .established).fine = none ∧
-      (article63Paragraph1.expected .established .undetermined).fine = some ⟨10000000, 100000000⟩ ∧
-      (article63Paragraph1.expected .established .undetermined).trigger = .undetermined := by
+    (article63Paragraph1.expected .negated .negated .established).fine = none ∧
+      (article63Paragraph1.expected .undetermined .negated .established).fine = none ∧
+      (article63Paragraph1.expected .undetermined .negated .established).trigger = .undetermined ∧
+      (article63Paragraph1.expected .established .negated .undetermined).fine = some ⟨10000000, 100000000⟩ ∧
+      (article63Paragraph1.expected .established .negated .undetermined).trigger = .undetermined := by
   decide
-theorem article63Paragraph1_fine_characterization (violation refusal : FactStatus) (range : FineRange) :
-    (article63Paragraph1.expected violation refusal).fine = some range ↔
-      violation = .established ∧ range = ⟨10000000, 100000000⟩ := by
-  cases violation <;> cases refusal <;> simp [article63Paragraph1, FactStatus.and, eq_comm]
-theorem article63Paragraph1_trigger_iff (violation refusal : FactStatus) :
-    (article63Paragraph1.expected violation refusal).trigger = .established ↔
-      violation = .established ∧ refusal = .established := by
-  cases violation <;> cases refusal <;> simp [article63Paragraph1, FactStatus.and]
+theorem article63Paragraph1_fine_characterization (violation exempt refusal : FactStatus) (range : FineRange) :
+    (article63Paragraph1.expected violation exempt refusal).fine = some range ↔
+      violation = .established ∧ exempt = .negated ∧ range = ⟨10000000, 100000000⟩ := by
+  cases violation <;> cases exempt <;> cases refusal <;> simp [article63Paragraph1, FactStatus.and, FactStatus.not, eq_comm]
+theorem article63Paragraph1_trigger_iff (violation exempt refusal : FactStatus) :
+    (article63Paragraph1.expected violation exempt refusal).trigger = .established ↔
+      violation = .established ∧ exempt = .negated ∧ refusal = .established := by
+  cases violation <;> cases exempt <;> cases refusal <;> simp [article63Paragraph1, FactStatus.and, FactStatus.not]
+theorem article63Paragraph1_trigger_negated_iff (violation exempt refusal : FactStatus) :
+    (article63Paragraph1.expected violation exempt refusal).trigger = .negated ↔
+      violation = .negated ∨ exempt = .established ∨ refusal = .negated := by
+  cases violation <;> cases exempt <;> cases refusal <;> simp [article63Paragraph1, FactStatus.and, FactStatus.not]
 
 @[legal_model] def article63Paragraph2 :
     LegalModel (FactStatus → FactStatus → FactStatus → FineTriggerResult) :=
@@ -175,13 +199,14 @@ theorem article63Paragraph2_established :
     (article63Paragraph2.expected .established .negated .negated).fine = some ⟨10000000, 100000000⟩ ∧
       (article63Paragraph2.expected .established .established .established).trigger = .established ∧
       (article63Paragraph2.expected .established .negated .negated).fine =
-        (article63Paragraph1.expected .established .negated).fine := by
+        (article63Paragraph1.expected .established .negated .negated).fine := by
   decide
 theorem article63Paragraph2_gates :
     (article63Paragraph2.expected .negated .established .established).fine = none ∧
       (article63Paragraph2.expected .established .undetermined .established).fine = some ⟨10000000, 100000000⟩ ∧
       (article63Paragraph2.expected .established .established .undetermined).trigger = .undetermined ∧
-      (article63Paragraph2.expected .established .negated .established).trigger = .negated := by
+      (article63Paragraph2.expected .established .negated .established).trigger = .negated ∧
+      (article63Paragraph2.expected .established .undetermined .established).trigger = .undetermined := by
   decide
 theorem article63Paragraph2_fine_characterization (beyond refusal serious : FactStatus) (range : FineRange) :
     (article63Paragraph2.expected beyond refusal serious).fine = some range ↔
@@ -190,6 +215,10 @@ theorem article63Paragraph2_fine_characterization (beyond refusal serious : Fact
 theorem article63Paragraph2_trigger_iff (beyond refusal serious : FactStatus) :
     (article63Paragraph2.expected beyond refusal serious).trigger = .established ↔
       beyond = .established ∧ refusal = .established ∧ serious = .established := by
+  cases beyond <;> cases refusal <;> cases serious <;> simp [article63Paragraph2, FactStatus.and]
+theorem article63Paragraph2_trigger_negated_iff (beyond refusal serious : FactStatus) :
+    (article63Paragraph2.expected beyond refusal serious).trigger = .negated ↔
+      beyond = .negated ∨ refusal = .negated ∨ serious = .negated := by
   cases beyond <;> cases refusal <;> cases serious <;> simp [article63Paragraph2, FactStatus.and]
 
 @[legal_model] def article65 :
@@ -208,7 +237,8 @@ theorem article65_established :
 theorem article65_gates :
     (article65.expected .negated).fine = none ∧
       (article65.expected .undetermined).fine = none ∧
-      (article65.expected .undetermined).trigger = .undetermined := by
+      (article65.expected .undetermined).trigger = .undetermined ∧
+      (article65.expected .negated).trigger = .negated := by
   decide
 theorem article65_fine_characterization (violation : FactStatus) (range : FineRange) :
     (article65.expected violation).fine = some range ↔
@@ -216,6 +246,9 @@ theorem article65_fine_characterization (violation : FactStatus) (range : FineRa
   cases violation <;> simp [article65, eq_comm]
 theorem article65_trigger_iff (violation : FactStatus) :
     (article65.expected violation).trigger = .established ↔ violation = .established := by
+  cases violation <;> simp [article65]
+theorem article65_trigger_negated_iff (violation : FactStatus) :
+    (article65.expected violation).trigger = .negated ↔ violation = .negated := by
   cases violation <;> simp [article65]
 
 @[legal_model] def article66 :
@@ -236,7 +269,8 @@ theorem article66_gates :
     (article66.expected .established .negated).fine = none ∧
       (article66.expected .established .undetermined).fine = none ∧
       (article66.expected .negated .established).fine = none ∧
-      (article66.expected .undetermined .established).trigger = .undetermined := by
+      (article66.expected .undetermined .established).trigger = .undetermined ∧
+      (article66.expected .established .undetermined).trigger = .undetermined := by
   decide
 theorem article66_fine_characterization (violation refusal : FactStatus) (range : FineRange) :
     (article66.expected violation refusal).fine = some range ↔
@@ -245,6 +279,10 @@ theorem article66_fine_characterization (violation refusal : FactStatus) (range 
 theorem article66_trigger_iff (violation refusal : FactStatus) :
     (article66.expected violation refusal).trigger = .established ↔
       violation = .established ∧ refusal = .established := by
+  cases violation <;> cases refusal <;> simp [article66, FactStatus.and]
+theorem article66_trigger_negated_iff (violation refusal : FactStatus) :
+    (article66.expected violation refusal).trigger = .negated ↔
+      violation = .negated ∨ refusal = .negated := by
   cases violation <;> cases refusal <;> simp [article66, FactStatus.and]
 
 @[legal_model] def article67Paragraph1 :
@@ -270,7 +308,8 @@ theorem article67Paragraph1_gates :
       (article67Paragraph1.expected .established .undetermined .established 10000000).fine = none ∧
       (article67Paragraph1.expected .established .established .undetermined 10000000).fine = none ∧
       (article67Paragraph1.expected .established .established .established (-1)).fine = none ∧
-      (article67Paragraph1.expected .established .established .established (-1)).trigger = .established := by
+      (article67Paragraph1.expected .established .established .established (-1)).trigger = .established ∧
+      (article67Paragraph1.expected .established .undetermined .established 10000000).trigger = .undetermined := by
   decide
 theorem article67Paragraph1_fine_characterization (violation refusal hasProduct : FactStatus) (value : Int) (range : FineRange) :
     (article67Paragraph1.expected violation refusal hasProduct value).fine = some range ↔
@@ -288,6 +327,10 @@ theorem article67Paragraph1_fine_characterization (violation refusal hasProduct 
 theorem article67Paragraph1_trigger_iff (violation refusal hasProduct : FactStatus) (value : Int) :
     (article67Paragraph1.expected violation refusal hasProduct value).trigger = .established ↔
       violation = .established ∧ refusal = .established := by
+  cases violation <;> cases refusal <;> cases hasProduct <;> simp [article67Paragraph1, FactStatus.and]
+theorem article67Paragraph1_trigger_negated_iff (violation refusal hasProduct : FactStatus) (value : Int) :
+    (article67Paragraph1.expected violation refusal hasProduct value).trigger = .negated ↔
+      violation = .negated ∨ refusal = .negated := by
   cases violation <;> cases refusal <;> cases hasProduct <;> simp [article67Paragraph1, FactStatus.and]
 
 @[legal_model] def article67Paragraph2 :
@@ -313,7 +356,8 @@ theorem article67Paragraph2_gates :
       (article67Paragraph2.expected .established .undetermined .established 10000000).fine = none ∧
       (article67Paragraph2.expected .established .established .undetermined 10000000).fine = none ∧
       (article67Paragraph2.expected .established .established .established (-1)).fine = none ∧
-      (article67Paragraph2.expected .established .established .established (-1)).trigger = .established := by
+      (article67Paragraph2.expected .established .established .established (-1)).trigger = .established ∧
+      (article67Paragraph2.expected .established .undetermined .established 10000000).trigger = .undetermined := by
   decide
 theorem article67Paragraph2_fine_characterization (violation refusal hasProduct : FactStatus) (value : Int) (range : FineRange) :
     (article67Paragraph2.expected violation refusal hasProduct value).fine = some range ↔
@@ -331,6 +375,10 @@ theorem article67Paragraph2_fine_characterization (violation refusal hasProduct 
 theorem article67Paragraph2_trigger_iff (violation refusal hasProduct : FactStatus) (value : Int) :
     (article67Paragraph2.expected violation refusal hasProduct value).trigger = .established ↔
       violation = .established ∧ refusal = .established := by
+  cases violation <;> cases refusal <;> cases hasProduct <;> simp [article67Paragraph2, FactStatus.and]
+theorem article67Paragraph2_trigger_negated_iff (violation refusal hasProduct : FactStatus) (value : Int) :
+    (article67Paragraph2.expected violation refusal hasProduct value).trigger = .negated ↔
+      violation = .negated ∨ refusal = .negated := by
   cases violation <;> cases refusal <;> cases hasProduct <;> simp [article67Paragraph2, FactStatus.and]
 
 @[legal_model] def article68Paragraph1 :
@@ -350,13 +398,20 @@ theorem article67Paragraph2_trigger_iff (violation refusal hasProduct : FactStat
 theorem article68Paragraph1_established :
     (article68Paragraph1.expected .established .negated .negated .established .negated .negated).fine = some ⟨10000000, 50000000⟩ ∧
       (article68Paragraph1.expected .negated .negated .established .established .established .negated).firstTrigger = .established ∧
-      (article68Paragraph1.expected .negated .established .negated .established .negated .established).secondTrigger = .established := by
+      (article68Paragraph1.expected .negated .established .negated .established .negated .established).secondTrigger = .established ∧
+      (article68Paragraph1.expected .established .negated .negated .established .established .negated).firstTrigger = .established ∧
+      (article68Paragraph1.expected .established .negated .negated .established .established .negated).secondTrigger = .negated ∧
+      (article68Paragraph1.expected .established .negated .negated .established .negated .established).firstTrigger = .negated ∧
+      (article68Paragraph1.expected .established .negated .negated .established .negated .established).secondTrigger = .established := by
   decide
 theorem article68Paragraph1_gates :
     (article68Paragraph1.expected .established .negated .negated .negated .established .established).fine = none ∧
       (article68Paragraph1.expected .undetermined .negated .negated .established .established .established).fine = none ∧
       (article68Paragraph1.expected .established .negated .negated .established .undetermined .undetermined).fine = some ⟨10000000, 50000000⟩ ∧
-      (article68Paragraph1.expected .established .negated .negated .established .undetermined .negated).firstTrigger = .undetermined := by
+      (article68Paragraph1.expected .established .negated .negated .established .undetermined .negated).firstTrigger = .undetermined ∧
+      (article68Paragraph1.expected .established .negated .negated .established .undetermined .negated).secondTrigger = .negated ∧
+      (article68Paragraph1.expected .established .negated .negated .established .negated .undetermined).firstTrigger = .negated ∧
+      (article68Paragraph1.expected .established .negated .negated .established .negated .undetermined).secondTrigger = .undetermined := by
   decide
 theorem article68Paragraph1_fine_characterization (act1 act2 act3 destruction refusal serious : FactStatus) (range : FineRange) :
     (article68Paragraph1.expected act1 act2 act3 destruction refusal serious).fine = some range ↔
@@ -401,17 +456,16 @@ theorem article68Paragraph1_fine_characterization (act1 act2 act3 destruction re
         cases hr
       · intro h
         exact absurd ⟨h.1, h.2.1⟩ hNot
-theorem article68Paragraph1_triggers_iff (act1 act2 act3 destruction refusal serious : FactStatus) :
-    (article68Paragraph1.expected act1 act2 act3 destruction refusal serious).firstTrigger = .established ∧
-        (article68Paragraph1.expected act1 act2 act3 destruction refusal serious).secondTrigger = .established ↔
+theorem article68Paragraph1_firstTrigger_iff (act1 act2 act3 destruction refusal serious : FactStatus) :
+    (article68Paragraph1.expected act1 act2 act3 destruction refusal serious).firstTrigger = .established ↔
       (act1 = .established ∨ act2 = .established ∨ act3 = .established) ∧
-        destruction = .established ∧ refusal = .established ∧ serious = .established := by
+        destruction = .established ∧ refusal = .established := by
   simp only [article68Paragraph1, factStatus_and_established_iff,
     factStatus_or_established_iff]
   constructor
   · intro h
-    refine ⟨?_, h.1.1.2, h.1.2, h.2.2⟩
-    rcases h.1.1.1 with (h | h) | h
+    refine ⟨?_, h.1.2, h.2⟩
+    rcases h.1.1 with (h | h) | h
     · exact Or.inl h
     · exact Or.inr (Or.inl h)
     · exact Or.inr (Or.inr h)
@@ -422,7 +476,64 @@ theorem article68Paragraph1_triggers_iff (act1 act2 act3 destruction refusal ser
       · exact Or.inl (Or.inl h)
       · exact Or.inl (Or.inr h)
       · exact Or.inr h
-    exact ⟨⟨⟨hActs, h.2.1⟩, h.2.2.1⟩, ⟨⟨hActs, h.2.1⟩, h.2.2.2⟩⟩
+    exact ⟨⟨hActs, h.2.1⟩, h.2.2⟩
+theorem article68Paragraph1_secondTrigger_iff (act1 act2 act3 destruction refusal serious : FactStatus) :
+    (article68Paragraph1.expected act1 act2 act3 destruction refusal serious).secondTrigger = .established ↔
+      (act1 = .established ∨ act2 = .established ∨ act3 = .established) ∧
+        destruction = .established ∧ serious = .established := by
+  simp only [article68Paragraph1, factStatus_and_established_iff,
+    factStatus_or_established_iff]
+  constructor
+  · intro h
+    refine ⟨?_, h.1.2, h.2⟩
+    rcases h.1.1 with (h | h) | h
+    · exact Or.inl h
+    · exact Or.inr (Or.inl h)
+    · exact Or.inr (Or.inr h)
+  · intro h
+    have hActs : (act1 = .established ∨ act2 = .established) ∨
+        act3 = .established := by
+      rcases h.1 with h | h | h
+      · exact Or.inl (Or.inl h)
+      · exact Or.inl (Or.inr h)
+      · exact Or.inr h
+    exact ⟨⟨hActs, h.2.1⟩, h.2.2⟩
+theorem article68Paragraph1_firstTrigger_negated_iff (act1 act2 act3 destruction refusal serious : FactStatus) :
+    (article68Paragraph1.expected act1 act2 act3 destruction refusal serious).firstTrigger = .negated ↔
+      (act1 = .negated ∧ act2 = .negated ∧ act3 = .negated) ∨
+        destruction = .negated ∨ refusal = .negated := by
+  simp only [article68Paragraph1, factStatus_and_negated_iff,
+    factStatus_or_negated_iff]
+  constructor
+  · intro h
+    rcases h with (h | h) | h
+    · rcases h with ⟨⟨h1, h2⟩, h3⟩
+      exact Or.inl ⟨h1, h2, h3⟩
+    · exact Or.inr (Or.inl h)
+    · exact Or.inr (Or.inr h)
+  · intro h
+    rcases h with ⟨h1, h2, h3⟩ | h | h
+    · exact Or.inl (Or.inl ⟨⟨h1, h2⟩, h3⟩)
+    · exact Or.inl (Or.inr h)
+    · exact Or.inr h
+theorem article68Paragraph1_secondTrigger_negated_iff (act1 act2 act3 destruction refusal serious : FactStatus) :
+    (article68Paragraph1.expected act1 act2 act3 destruction refusal serious).secondTrigger = .negated ↔
+      (act1 = .negated ∧ act2 = .negated ∧ act3 = .negated) ∨
+        destruction = .negated ∨ serious = .negated := by
+  simp only [article68Paragraph1, factStatus_and_negated_iff,
+    factStatus_or_negated_iff]
+  constructor
+  · intro h
+    rcases h with (h | h) | h
+    · rcases h with ⟨⟨h1, h2⟩, h3⟩
+      exact Or.inl ⟨h1, h2, h3⟩
+    · exact Or.inr (Or.inl h)
+    · exact Or.inr (Or.inr h)
+  · intro h
+    rcases h with ⟨h1, h2, h3⟩ | h | h
+    · exact Or.inl (Or.inl ⟨⟨h1, h2⟩, h3⟩)
+    · exact Or.inl (Or.inr h)
+    · exact Or.inr h
 
 @[legal_model] def article68Paragraph2 :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FineTwoTriggerResult) :=
@@ -439,23 +550,43 @@ theorem article68Paragraph1_triggers_iff (act1 act2 act3 destruction refusal ser
 theorem article68Paragraph2_established :
     (article68Paragraph2.expected .established .negated .negated .negated).fine = some ⟨10000000, 50000000⟩ ∧
       (article68Paragraph2.expected .established .negated .established .established).firstTrigger = .established ∧
-      (article68Paragraph2.expected .established .negated .established .established).secondTrigger = .established := by
+      (article68Paragraph2.expected .established .negated .established .established).secondTrigger = .established ∧
+      (article68Paragraph2.expected .established .negated .negated .established).firstTrigger = .negated ∧
+      (article68Paragraph2.expected .established .negated .negated .established).secondTrigger = .established ∧
+      (article68Paragraph2.expected .established .negated .established .negated).firstTrigger = .established ∧
+      (article68Paragraph2.expected .established .negated .established .negated).secondTrigger = .negated := by
   decide
 theorem article68Paragraph2_gates :
     (article68Paragraph2.expected .established .established .established .established).fine = none ∧
       (article68Paragraph2.expected .established .undetermined .established .established).fine = none ∧
       (article68Paragraph2.expected .established .negated .undetermined .negated).fine = some ⟨10000000, 50000000⟩ ∧
-      (article68Paragraph2.expected .negated .negated .established .established).firstTrigger = .negated := by
+      (article68Paragraph2.expected .negated .negated .established .established).firstTrigger = .negated ∧
+      (article68Paragraph2.expected .established .negated .undetermined .negated).firstTrigger = .undetermined ∧
+      (article68Paragraph2.expected .established .negated .undetermined .negated).secondTrigger = .negated ∧
+      (article68Paragraph2.expected .established .negated .negated .undetermined).firstTrigger = .negated ∧
+      (article68Paragraph2.expected .established .negated .negated .undetermined).secondTrigger = .undetermined ∧
+      (article68Paragraph2.expected .established .undetermined .negated .established).firstTrigger = .negated ∧
+      (article68Paragraph2.expected .established .undetermined .negated .established).secondTrigger = .undetermined := by
   decide
 theorem article68Paragraph2_fine_characterization (violation otherLaw refusal serious : FactStatus) (range : FineRange) :
     (article68Paragraph2.expected violation otherLaw refusal serious).fine = some range ↔
       violation = .established ∧ otherLaw = .negated ∧ range = ⟨10000000, 50000000⟩ := by
   cases violation <;> cases otherLaw <;> cases refusal <;> cases serious <;> simp [article68Paragraph2, FactStatus.and, FactStatus.not, eq_comm]
-theorem article68Paragraph2_triggers_iff (violation otherLaw refusal serious : FactStatus) :
-    (article68Paragraph2.expected violation otherLaw refusal serious).firstTrigger = .established ∧
-        (article68Paragraph2.expected violation otherLaw refusal serious).secondTrigger = .established ↔
-      violation = .established ∧ otherLaw = .negated ∧
-        refusal = .established ∧ serious = .established := by
+theorem article68Paragraph2_firstTrigger_iff (violation otherLaw refusal serious : FactStatus) :
+    (article68Paragraph2.expected violation otherLaw refusal serious).firstTrigger = .established ↔
+      violation = .established ∧ otherLaw = .negated ∧ refusal = .established := by
+  cases violation <;> cases otherLaw <;> cases refusal <;> cases serious <;> simp [article68Paragraph2, FactStatus.and, FactStatus.not]
+theorem article68Paragraph2_secondTrigger_iff (violation otherLaw refusal serious : FactStatus) :
+    (article68Paragraph2.expected violation otherLaw refusal serious).secondTrigger = .established ↔
+      violation = .established ∧ otherLaw = .negated ∧ serious = .established := by
+  cases violation <;> cases otherLaw <;> cases refusal <;> cases serious <;> simp [article68Paragraph2, FactStatus.and, FactStatus.not]
+theorem article68Paragraph2_firstTrigger_negated_iff (violation otherLaw refusal serious : FactStatus) :
+    (article68Paragraph2.expected violation otherLaw refusal serious).firstTrigger = .negated ↔
+      violation = .negated ∨ otherLaw = .established ∨ refusal = .negated := by
+  cases violation <;> cases otherLaw <;> cases refusal <;> cases serious <;> simp [article68Paragraph2, FactStatus.and, FactStatus.not]
+theorem article68Paragraph2_secondTrigger_negated_iff (violation otherLaw refusal serious : FactStatus) :
+    (article68Paragraph2.expected violation otherLaw refusal serious).secondTrigger = .negated ↔
+      violation = .negated ∨ otherLaw = .established ∨ serious = .negated := by
   cases violation <;> cases otherLaw <;> cases refusal <;> cases serious <;> simp [article68Paragraph2, FactStatus.and, FactStatus.not]
 
 @[legal_model] def article69 :
@@ -478,7 +609,8 @@ theorem article69_gates :
     (article69.expected .negated .negated .established).fine = none ∧
       (article69.expected .established .negated .undetermined).fine = none ∧
       (article69.expected .undetermined .negated .established).fine = none ∧
-      (article69.expected .established .negated .undetermined).trigger = .undetermined := by
+      (article69.expected .established .negated .undetermined).trigger = .undetermined ∧
+      (article69.expected .negated .established .undetermined).trigger = .undetermined := by
   decide
 theorem article69_fine_characterization (notClean notRestore refusal : FactStatus) (range : FineRange) :
     (article69.expected notClean notRestore refusal).fine = some range ↔
@@ -489,6 +621,10 @@ theorem article69_fine_characterization (notClean notRestore refusal : FactStatu
 theorem article69_trigger_iff (notClean notRestore refusal : FactStatus) :
     (article69.expected notClean notRestore refusal).trigger = .established ↔
       (notClean = .established ∨ notRestore = .established) ∧ refusal = .established := by
+  cases notClean <;> cases notRestore <;> cases refusal <;> simp [article69, FactStatus.or, FactStatus.and]
+theorem article69_trigger_negated_iff (notClean notRestore refusal : FactStatus) :
+    (article69.expected notClean notRestore refusal).trigger = .negated ↔
+      (notClean = .negated ∧ notRestore = .negated) ∨ refusal = .negated := by
   cases notClean <;> cases notRestore <;> cases refusal <;> simp [article69, FactStatus.or, FactStatus.and]
 
 @[legal_model] def article70Paragraph1 :
@@ -511,7 +647,8 @@ theorem article70Paragraph1_gates :
     (article70Paragraph1.expected .negated .negated .established).fine = none ∧
       (article70Paragraph1.expected .established .negated .undetermined).fine = none ∧
       (article70Paragraph1.expected .undetermined .negated .negated).fine = none ∧
-      (article70Paragraph1.expected .undetermined .negated .negated).trigger = .undetermined := by
+      (article70Paragraph1.expected .undetermined .negated .negated).trigger = .undetermined ∧
+      (article70Paragraph1.expected .negated .undetermined .established).trigger = .undetermined := by
   decide
 theorem article70Paragraph1_fine_characterization (act1 act2 serious : FactStatus) (range : FineRange) :
     (article70Paragraph1.expected act1 act2 serious).fine = some range ↔
@@ -523,15 +660,19 @@ theorem article70Paragraph1_trigger_iff (act1 act2 serious : FactStatus) :
     (article70Paragraph1.expected act1 act2 serious).trigger = .established ↔
       act1 = .established ∨ act2 = .established := by
   cases act1 <;> cases act2 <;> cases serious <;> simp [article70Paragraph1, FactStatus.or]
+theorem article70Paragraph1_trigger_negated_iff (act1 act2 serious : FactStatus) :
+    (article70Paragraph1.expected act1 act2 serious).trigger = .negated ↔
+      act1 = .negated ∧ act2 = .negated := by
+  cases act1 <;> cases act2 <;> cases serious <;> simp [article70Paragraph1, FactStatus.or]
 
 @[legal_model] def article70Paragraph2 :
     LegalModel (FactStatus → FactStatus → FactStatus → FineTriggerResult) :=
   ⟨{ source := .inEdition ⟨"cn_07_005", "2025-07-01"⟩ 70 "2"
         "矿业权人故意报送虚假的矿产资源储量报告的，由县级以上人民政府自然资源主管部门没收违法所得，并处二十万元以上一百万元以下罚款；情节严重的，由原矿业权出让部门收回矿业权。"
      methods := [.literal]
-     conclusion := "矿业权人故意报送虚假的矿产资源储量报告的，并处二十万元以上一百万元以下罚款；情节严重的，触发由原矿业权出让部门收回矿业权。"
-     scopeNote := "只核第70条第2款罚款区间与收回矿业权资格触发；没收违法所得不在本结论内，故意与虚假逐项独立入参，情节严重未定不污染罚款区间。"
-     externalFacts := ["矿业权人是否故意报送矿产资源储量报告",
+     conclusion := "矿业权人故意报送虚假的矿产资源储量报告（故意针对报告虚假，即故意虚报，非仅主动报送而不知有误）的，并处二十万元以上一百万元以下罚款；情节严重的，触发由原矿业权出让部门收回矿业权。"
+     scopeNote := "只核第70条第2款罚款区间与收回矿业权资格触发；没收违法所得不在本结论内。故意须针对报告虚假（故意虚报），与报告虚假逐项独立入参，主动报送但不知有误不构成故意虚报；情节严重未定不污染罚款区间。"
+     externalFacts := ["矿业权人是否故意虚报矿产资源储量报告（故意针对报告虚假）",
        "报送的矿产资源储量报告是否虚假",
        "是否情节严重"] },
    fun intentional falseReport serious => ⟨match intentional.and falseReport with | .established => some ⟨20000000, 100000000⟩ | _ => none, (intentional.and falseReport).and serious⟩⟩
@@ -543,7 +684,8 @@ theorem article70Paragraph2_gates :
     (article70Paragraph2.expected .established .negated .established).fine = none ∧
       (article70Paragraph2.expected .undetermined .established .established).fine = none ∧
       (article70Paragraph2.expected .established .established .undetermined).fine = some ⟨20000000, 100000000⟩ ∧
-      (article70Paragraph2.expected .established .established .undetermined).trigger = .undetermined := by
+      (article70Paragraph2.expected .established .established .undetermined).trigger = .undetermined ∧
+      (article70Paragraph2.expected .undetermined .established .established).trigger = .undetermined := by
   decide
 theorem article70Paragraph2_fine_characterization (intentional falseReport serious : FactStatus) (range : FineRange) :
     (article70Paragraph2.expected intentional falseReport serious).fine = some range ↔
@@ -552,6 +694,10 @@ theorem article70Paragraph2_fine_characterization (intentional falseReport serio
 theorem article70Paragraph2_trigger_iff (intentional falseReport serious : FactStatus) :
     (article70Paragraph2.expected intentional falseReport serious).trigger = .established ↔
       intentional = .established ∧ falseReport = .established ∧ serious = .established := by
+  cases intentional <;> cases falseReport <;> cases serious <;> simp [article70Paragraph2, FactStatus.and]
+theorem article70Paragraph2_trigger_negated_iff (intentional falseReport serious : FactStatus) :
+    (article70Paragraph2.expected intentional falseReport serious).trigger = .negated ↔
+      intentional = .negated ∨ falseReport = .negated ∨ serious = .negated := by
   cases intentional <;> cases falseReport <;> cases serious <;> simp [article70Paragraph2, FactStatus.and]
 
 @[legal_model] def article71 :
@@ -576,7 +722,8 @@ theorem article71_gates :
     (article71.expected .negated .negated .established 100).fine = none ∧
       (article71.expected .established .negated .undetermined 100).fine = none ∧
       (article71.expected .established .negated .established (-1)).fine = none ∧
-      (article71.expected .established .negated .established (-1)).trigger = .established := by
+      (article71.expected .established .negated .established (-1)).trigger = .established ∧
+      (article71.expected .established .negated .undetermined 1).trigger = .undetermined := by
   decide
 theorem article71_fine_characterization (notPerform notPerPlan refusal : FactStatus) (cost : Int) (range : FineRange) :
     (article71.expected notPerform notPerPlan refusal cost).fine = some range ↔
@@ -592,6 +739,10 @@ theorem article71_fine_characterization (notPerform notPerPlan refusal : FactSta
 theorem article71_trigger_iff (notPerform notPerPlan refusal : FactStatus) (cost : Int) :
     (article71.expected notPerform notPerPlan refusal cost).trigger = .established ↔
       (notPerform = .established ∨ notPerPlan = .established) ∧ refusal = .established := by
+  cases notPerform <;> cases notPerPlan <;> cases refusal <;> simp [article71, FactStatus.or, FactStatus.and]
+theorem article71_trigger_negated_iff (notPerform notPerPlan refusal : FactStatus) (cost : Int) :
+    (article71.expected notPerform notPerPlan refusal cost).trigger = .negated ↔
+      (notPerform = .negated ∧ notPerPlan = .negated) ∨ refusal = .negated := by
   cases notPerform <;> cases notPerPlan <;> cases refusal <;> simp [article71, FactStatus.or, FactStatus.and]
 
 @[legal_model] def article72 :
@@ -618,7 +769,8 @@ theorem article72_gates :
     (article72.expected .negated .established .negated .negated .established .established).fine = none ∧
       (article72.expected .established .established .negated .negated .negated .established).fine = none ∧
       (article72.expected .established .established .negated .negated .established .undetermined).fine = none ∧
-      (article72.expected .established .undetermined .negated .negated .established .established).fine = none := by
+      (article72.expected .established .undetermined .negated .negated .established .established).fine = none ∧
+      (article72.expected .established .negated .established .negated .established .undetermined).trigger = .undetermined := by
   decide
 theorem article72_fine_characterization (emergency disobey1 disobey2 disobey3 refusal isUnit : FactStatus) (range : FineRange) :
     (article72.expected emergency disobey1 disobey2 disobey3 refusal isUnit).fine = some range ↔
@@ -708,6 +860,30 @@ theorem article72_trigger_iff (emergency disobey1 disobey2 disobey3 refusal isUn
       · exact Or.inr h
     exact ⟨⟨⟨h.1, hActs⟩, h.2.2.1⟩, h.2.2.2⟩
 
+theorem article72_trigger_negated_iff (emergency disobey1 disobey2 disobey3 refusal isUnit : FactStatus) :
+    (article72.expected emergency disobey1 disobey2 disobey3 refusal isUnit).trigger = .negated ↔
+      emergency = .negated ∨
+        (disobey1 = .negated ∧ disobey2 = .negated ∧ disobey3 = .negated) ∨
+        refusal = .negated ∨ isUnit = .negated := by
+  show (((emergency.and ((disobey1.or disobey2).or disobey3)).and refusal).and
+      isUnit) = .negated ↔ _
+  rw [factStatus_and_negated_iff, factStatus_and_negated_iff,
+    factStatus_and_negated_iff, factStatus_or_negated_iff,
+    factStatus_or_negated_iff]
+  constructor
+  · intro h
+    rcases h with ((hE | ⟨⟨h1, h2⟩, h3⟩) | hR) | hU
+    · exact Or.inl hE
+    · exact Or.inr (Or.inl ⟨h1, h2, h3⟩)
+    · exact Or.inr (Or.inr (Or.inl hR))
+    · exact Or.inr (Or.inr (Or.inr hU))
+  · intro h
+    rcases h with hE | ⟨h1, h2, h3⟩ | hR | hU
+    · exact Or.inl (Or.inl (Or.inl hE))
+    · exact Or.inl (Or.inl (Or.inr ⟨⟨h1, h2⟩, h3⟩))
+    · exact Or.inl (Or.inr hR)
+    · exact Or.inr hU
+
 @[legal_model] def article73 :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FineTriggerResult) :=
   ⟨{ source := .inEdition ⟨"cn_07_005", "2025-07-01"⟩ 73 "1"
@@ -728,7 +904,8 @@ theorem article73_gates :
     (article73.expected .established .negated .negated .negated).fine = none ∧
       (article73.expected .established .negated .negated .undetermined).fine = none ∧
       (article73.expected .negated .negated .negated .established).fine = none ∧
-      (article73.expected .established .negated .negated .undetermined).trigger = .established := by
+      (article73.expected .established .negated .negated .undetermined).trigger = .established ∧
+      (article73.expected .negated .undetermined .negated .negated).trigger = .undetermined := by
   decide
 theorem article73_fine_characterization (refuseInspect obstruct falsify refusal : FactStatus) (range : FineRange) :
     (article73.expected refuseInspect obstruct falsify refusal).fine = some range ↔
@@ -738,6 +915,10 @@ theorem article73_fine_characterization (refuseInspect obstruct falsify refusal 
 theorem article73_trigger_iff (refuseInspect obstruct falsify refusal : FactStatus) :
     (article73.expected refuseInspect obstruct falsify refusal).trigger = .established ↔
       refuseInspect = .established ∨ obstruct = .established ∨ falsify = .established := by
+  cases refuseInspect <;> cases obstruct <;> cases falsify <;> cases refusal <;> simp [article73, FactStatus.or, FactStatus.and]
+theorem article73_trigger_negated_iff (refuseInspect obstruct falsify refusal : FactStatus) :
+    (article73.expected refuseInspect obstruct falsify refusal).trigger = .negated ↔
+      refuseInspect = .negated ∧ obstruct = .negated ∧ falsify = .negated := by
   cases refuseInspect <;> cases obstruct <;> cases falsify <;> cases refusal <;> simp [article73, FactStatus.or, FactStatus.and]
 
 @[legal_model] def article74 :
@@ -835,13 +1016,22 @@ theorem article74_negated_iff
 theorem article75_established :
     (article75.expected .established .established .negated .negated .negated).firstTrigger = .established ∧
       (article75.expected .established .negated .established .established .established).secondTrigger = .established ∧
-      (article75.expected .established .negated .established .established .established).thirdTrigger = .established := by
+      (article75.expected .established .negated .established .established .established).thirdTrigger = .established ∧
+      (article75.expected .established .established .negated .established .negated).firstTrigger = .established ∧
+      (article75.expected .established .established .negated .established .negated).secondTrigger = .established ∧
+      (article75.expected .established .established .negated .established .negated).thirdTrigger = .negated ∧
+      (article75.expected .established .established .negated .negated .established).firstTrigger = .established ∧
+      (article75.expected .established .established .negated .negated .established).secondTrigger = .negated ∧
+      (article75.expected .established .established .negated .negated .established).thirdTrigger = .established := by
   decide
 theorem article75_gates :
     (article75.expected .negated .established .established .negated .negated).firstTrigger = .negated ∧
       (article75.expected .established .undetermined .negated .undetermined .undetermined).firstTrigger = .undetermined ∧
       (article75.expected .established .established .negated .undetermined .negated).firstTrigger = .established ∧
-      (article75.expected .established .established .negated .undetermined .negated).secondTrigger = .undetermined := by
+      (article75.expected .established .established .negated .undetermined .negated).secondTrigger = .undetermined ∧
+      (article75.expected .established .negated .undetermined .negated .negated).firstTrigger = .undetermined ∧
+      (article75.expected .established .established .negated .negated .undetermined).secondTrigger = .negated ∧
+      (article75.expected .established .established .negated .negated .undetermined).thirdTrigger = .undetermined := by
   decide
 theorem article75_firstTrigger_iff
     (violation personalProperty ecoDamage publicSecurity crime : FactStatus) :
@@ -850,10 +1040,34 @@ theorem article75_firstTrigger_iff
         (personalProperty = .established ∨ ecoDamage = .established) := by
   cases violation <;> cases personalProperty <;> cases ecoDamage <;>
     cases publicSecurity <;> cases crime <;> simp [article75, FactStatus.or, FactStatus.and]
-theorem article75_referral_triggers_iff
+theorem article75_firstTrigger_negated_iff
     (violation personalProperty ecoDamage publicSecurity crime : FactStatus) :
-    (article75.expected violation personalProperty ecoDamage publicSecurity crime).secondTrigger = .established ∧
-        (article75.expected violation personalProperty ecoDamage publicSecurity crime).thirdTrigger = .established ↔
-      publicSecurity = .established ∧ crime = .established := by
+    (article75.expected violation personalProperty ecoDamage publicSecurity crime).firstTrigger = .negated ↔
+      violation = .negated ∨
+        (personalProperty = .negated ∧ ecoDamage = .negated) := by
+  cases violation <;> cases personalProperty <;> cases ecoDamage <;>
+    cases publicSecurity <;> cases crime <;> simp [article75, FactStatus.or, FactStatus.and]
+theorem article75_secondTrigger_iff
+    (violation personalProperty ecoDamage publicSecurity crime : FactStatus) :
+    (article75.expected violation personalProperty ecoDamage publicSecurity crime).secondTrigger = .established ↔
+      publicSecurity = .established := by
+  cases violation <;> cases personalProperty <;> cases ecoDamage <;>
+    cases publicSecurity <;> cases crime <;> simp [article75, FactStatus.or, FactStatus.and]
+theorem article75_secondTrigger_negated_iff
+    (violation personalProperty ecoDamage publicSecurity crime : FactStatus) :
+    (article75.expected violation personalProperty ecoDamage publicSecurity crime).secondTrigger = .negated ↔
+      publicSecurity = .negated := by
+  cases violation <;> cases personalProperty <;> cases ecoDamage <;>
+    cases publicSecurity <;> cases crime <;> simp [article75, FactStatus.or, FactStatus.and]
+theorem article75_thirdTrigger_iff
+    (violation personalProperty ecoDamage publicSecurity crime : FactStatus) :
+    (article75.expected violation personalProperty ecoDamage publicSecurity crime).thirdTrigger = .established ↔
+      crime = .established := by
+  cases violation <;> cases personalProperty <;> cases ecoDamage <;>
+    cases publicSecurity <;> cases crime <;> simp [article75, FactStatus.or, FactStatus.and]
+theorem article75_thirdTrigger_negated_iff
+    (violation personalProperty ecoDamage publicSecurity crime : FactStatus) :
+    (article75.expected violation personalProperty ecoDamage publicSecurity crime).thirdTrigger = .negated ↔
+      crime = .negated := by
   cases violation <;> cases personalProperty <;> cases ecoDamage <;>
     cases publicSecurity <;> cases crime <;> simp [article75, FactStatus.or, FactStatus.and]

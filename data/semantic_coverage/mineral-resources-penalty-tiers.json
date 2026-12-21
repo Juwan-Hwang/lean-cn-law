@@ -51,6 +51,12 @@
     "law_id": "cn_07_005",
     "article": "63",
     "module": "CnLaw.Semantics.Ecology.MineralResources.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.MineralResources.PenaltyTiers.article63Paragraph1_trigger_negated_iff"
+  },
+  {
+    "law_id": "cn_07_005",
+    "article": "63",
+    "module": "CnLaw.Semantics.Ecology.MineralResources.PenaltyTiers",
     "theorem": "CnLaw.Semantics.Ecology.MineralResources.PenaltyTiers.article63Paragraph2_established"
   },
   {
@@ -70,6 +76,12 @@
     "article": "63",
     "module": "CnLaw.Semantics.Ecology.MineralResources.PenaltyTiers",
     "theorem": "CnLaw.Semantics.Ecology.MineralResources.PenaltyTiers.article63Paragraph2_trigger_iff"
+  },
+  {
+    "law_id": "cn_07_005",
+    "article": "63",
+    "module": "CnLaw.Semantics.Ecology.MineralResources.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.MineralResources.PenaltyTiers.article63Paragraph2_trigger_negated_iff"
   },
   {
     "law_id": "cn_07_005",
@@ -97,6 +109,12 @@
   },
   {
     "law_id": "cn_07_005",
+    "article": "65",
+    "module": "CnLaw.Semantics.Ecology.MineralResources.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.MineralResources.PenaltyTiers.article65_trigger_negated_iff"
+  },
+  {
+    "law_id": "cn_07_005",
     "article": "66",
     "module": "CnLaw.Semantics.Ecology.MineralResources.PenaltyTiers",
     "theorem": "CnLaw.Semantics.Ecology.MineralResources.PenaltyTiers.article66_established"
@@ -118,6 +136,12 @@
     "article": "66",
     "module": "CnLaw.Semantics.Ecology.MineralResources.PenaltyTiers",
     "theorem": "CnLaw.Semantics.Ecology.MineralResources.PenaltyTiers.article66_trigger_iff"
+  },
+  {
+    "law_id": "cn_07_005",
+    "article": "66",
+    "module": "CnLaw.Semantics.Ecology.MineralResources.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.MineralResources.PenaltyTiers.article66_trigger_negated_iff"
   },
   {
     "law_id": "cn_07_005",
@@ -147,6 +171,12 @@
     "law_id": "cn_07_005",
     "article": "67",
     "module": "CnLaw.Semantics.Ecology.MineralResources.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.MineralResources.PenaltyTiers.article67Paragraph1_trigger_negated_iff"
+  },
+  {
+    "law_id": "cn_07_005",
+    "article": "67",
+    "module": "CnLaw.Semantics.Ecology.MineralResources.PenaltyTiers",
     "theorem": "CnLaw.Semantics.Ecology.MineralResources.PenaltyTiers.article67Paragraph2_established"
   },
   {
@@ -166,6 +196,12 @@
     "article": "67",
     "module": "CnLaw.Semantics.Ecology.MineralResources.PenaltyTiers",
     "theorem": "CnLaw.Semantics.Ecology.MineralResources.PenaltyTiers.article67Paragraph2_trigger_iff"
+  },
+  {
+    "law_id": "cn_07_005",
+    "article": "67",
+    "module": "CnLaw.Semantics.Ecology.MineralResources.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.MineralResources.PenaltyTiers.article67Paragraph2_trigger_negated_iff"
   },
   {
     "law_id": "cn_07_005",
@@ -189,7 +225,25 @@
     "law_id": "cn_07_005",
     "article": "68",
     "module": "CnLaw.Semantics.Ecology.MineralResources.PenaltyTiers",
-    "theorem": "CnLaw.Semantics.Ecology.MineralResources.PenaltyTiers.article68Paragraph1_triggers_iff"
+    "theorem": "CnLaw.Semantics.Ecology.MineralResources.PenaltyTiers.article68Paragraph1_firstTrigger_iff"
+  },
+  {
+    "law_id": "cn_07_005",
+    "article": "68",
+    "module": "CnLaw.Semantics.Ecology.MineralResources.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.MineralResources.PenaltyTiers.article68Paragraph1_secondTrigger_iff"
+  },
+  {
+    "law_id": "cn_07_005",
+    "article": "68",
+    "module": "CnLaw.Semantics.Ecology.MineralResources.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.MineralResources.PenaltyTiers.article68Paragraph1_firstTrigger_negated_iff"
+  },
+  {
+    "law_id": "cn_07_005",
+    "article": "68",
+    "module": "CnLaw.Semantics.Ecology.MineralResources.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.MineralResources.PenaltyTiers.article68Paragraph1_secondTrigger_negated_iff"
   },
   {
     "law_id": "cn_07_005",
@@ -213,7 +267,25 @@
     "law_id": "cn_07_005",
     "article": "68",
     "module": "CnLaw.Semantics.Ecology.MineralResources.PenaltyTiers",
-    "theorem": "CnLaw.Semantics.Ecology.MineralResources.PenaltyTiers.article68Paragraph2_triggers_iff"
+    "theorem": "CnLaw.Semantics.Ecology.MineralResources.PenaltyTiers.article68Paragraph2_firstTrigger_iff"
+  },
+  {
+    "law_id": "cn_07_005",
+    "article": "68",
+    "module": "CnLaw.Semantics.Ecology.MineralResources.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.MineralResources.PenaltyTiers.article68Paragraph2_secondTrigger_iff"
+  },
+  {
+    "law_id": "cn_07_005",
+    "article": "68",
+    "module": "CnLaw.Semantics.Ecology.MineralResources.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.MineralResources.PenaltyTiers.article68Paragraph2_firstTrigger_negated_iff"
+  },
+  {
+    "law_id": "cn_07_005",
+    "article": "68",
+    "module": "CnLaw.Semantics.Ecology.MineralResources.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.MineralResources.PenaltyTiers.article68Paragraph2_secondTrigger_negated_iff"
   },
   {
     "law_id": "cn_07_005",
@@ -238,6 +310,12 @@
     "article": "69",
     "module": "CnLaw.Semantics.Ecology.MineralResources.PenaltyTiers",
     "theorem": "CnLaw.Semantics.Ecology.MineralResources.PenaltyTiers.article69_trigger_iff"
+  },
+  {
+    "law_id": "cn_07_005",
+    "article": "69",
+    "module": "CnLaw.Semantics.Ecology.MineralResources.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.MineralResources.PenaltyTiers.article69_trigger_negated_iff"
   },
   {
     "law_id": "cn_07_005",
@@ -267,6 +345,12 @@
     "law_id": "cn_07_005",
     "article": "70",
     "module": "CnLaw.Semantics.Ecology.MineralResources.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.MineralResources.PenaltyTiers.article70Paragraph1_trigger_negated_iff"
+  },
+  {
+    "law_id": "cn_07_005",
+    "article": "70",
+    "module": "CnLaw.Semantics.Ecology.MineralResources.PenaltyTiers",
     "theorem": "CnLaw.Semantics.Ecology.MineralResources.PenaltyTiers.article70Paragraph2_established"
   },
   {
@@ -286,6 +370,12 @@
     "article": "70",
     "module": "CnLaw.Semantics.Ecology.MineralResources.PenaltyTiers",
     "theorem": "CnLaw.Semantics.Ecology.MineralResources.PenaltyTiers.article70Paragraph2_trigger_iff"
+  },
+  {
+    "law_id": "cn_07_005",
+    "article": "70",
+    "module": "CnLaw.Semantics.Ecology.MineralResources.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.MineralResources.PenaltyTiers.article70Paragraph2_trigger_negated_iff"
   },
   {
     "law_id": "cn_07_005",
@@ -313,6 +403,12 @@
   },
   {
     "law_id": "cn_07_005",
+    "article": "71",
+    "module": "CnLaw.Semantics.Ecology.MineralResources.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.MineralResources.PenaltyTiers.article71_trigger_negated_iff"
+  },
+  {
+    "law_id": "cn_07_005",
     "article": "72",
     "module": "CnLaw.Semantics.Ecology.MineralResources.PenaltyTiers",
     "theorem": "CnLaw.Semantics.Ecology.MineralResources.PenaltyTiers.article72_established"
@@ -337,6 +433,12 @@
   },
   {
     "law_id": "cn_07_005",
+    "article": "72",
+    "module": "CnLaw.Semantics.Ecology.MineralResources.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.MineralResources.PenaltyTiers.article72_trigger_negated_iff"
+  },
+  {
+    "law_id": "cn_07_005",
     "article": "73",
     "module": "CnLaw.Semantics.Ecology.MineralResources.PenaltyTiers",
     "theorem": "CnLaw.Semantics.Ecology.MineralResources.PenaltyTiers.article73_established"
@@ -358,6 +460,12 @@
     "article": "73",
     "module": "CnLaw.Semantics.Ecology.MineralResources.PenaltyTiers",
     "theorem": "CnLaw.Semantics.Ecology.MineralResources.PenaltyTiers.article73_trigger_iff"
+  },
+  {
+    "law_id": "cn_07_005",
+    "article": "73",
+    "module": "CnLaw.Semantics.Ecology.MineralResources.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.MineralResources.PenaltyTiers.article73_trigger_negated_iff"
   },
   {
     "law_id": "cn_07_005",
@@ -405,6 +513,30 @@
     "law_id": "cn_07_005",
     "article": "75",
     "module": "CnLaw.Semantics.Ecology.MineralResources.PenaltyTiers",
-    "theorem": "CnLaw.Semantics.Ecology.MineralResources.PenaltyTiers.article75_referral_triggers_iff"
+    "theorem": "CnLaw.Semantics.Ecology.MineralResources.PenaltyTiers.article75_firstTrigger_negated_iff"
+  },
+  {
+    "law_id": "cn_07_005",
+    "article": "75",
+    "module": "CnLaw.Semantics.Ecology.MineralResources.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.MineralResources.PenaltyTiers.article75_secondTrigger_iff"
+  },
+  {
+    "law_id": "cn_07_005",
+    "article": "75",
+    "module": "CnLaw.Semantics.Ecology.MineralResources.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.MineralResources.PenaltyTiers.article75_secondTrigger_negated_iff"
+  },
+  {
+    "law_id": "cn_07_005",
+    "article": "75",
+    "module": "CnLaw.Semantics.Ecology.MineralResources.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.MineralResources.PenaltyTiers.article75_thirdTrigger_iff"
+  },
+  {
+    "law_id": "cn_07_005",
+    "article": "75",
+    "module": "CnLaw.Semantics.Ecology.MineralResources.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.MineralResources.PenaltyTiers.article75_thirdTrigger_negated_iff"
   }
 ]
