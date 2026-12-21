@@ -52,7 +52,15 @@ import CnLaw.Kernel.Organization
 事实的三态取反门控行政处罚：刑事事实未定时行政
 罚款与责令触发保留未定，不编码为否定。并列行为、
 并列批准类型逐项独立入参；附加事实未定时只影响
-依赖该事实的区间或者触发。
+依赖该事实的区间或者触发。第63条首项指无权批准的
+单位或者个人实际非法批准，仅无权限而从未批准不触发。
+第66、68条没收非法财物与没收违法所得分列输入输出：
+非法财物存在与否独立入参，零所得或负所得不污染财物
+没收分量。第65条并处罚款本模型按接整个行政处理
+（退还与拆除恢复共同的行政处理）建模，就近接违规
+改建拆除恢复的另一读法保留待法学复核。没有违法所得
+固定上限档零下限只是数值包络，不推出可作出零元罚款
+或可不罚。
 -/
 
 namespace CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers
@@ -71,12 +79,13 @@ open CnLaw CnLaw.Organization
   secondTrigger : FactStatus
   deriving DecidableEq, Repr
 
-/-- 罚款区间与三项触发结论。 -/
-@[legal_model] structure FineThreeTriggerResult where
+/-- 罚款区间与四项触发结论（停止恢复、没收非法财物、没收违法所得、赔偿）。 -/
+@[legal_model] structure FineFourTriggerResult where
   fine : Option FineRange
   firstTrigger : FactStatus
   secondTrigger : FactStatus
   thirdTrigger : FactStatus
+  fourthTrigger : FactStatus
   deriving DecidableEq, Repr
 
 /-- 两项触发结论。 -/
@@ -173,9 +182,9 @@ theorem factStatus_not_established_iff (a : FactStatus) :
   ⟨{ source := .inEdition ⟨"cn_07_003", "2021-04-29"⟩ 63 "1"
         "无权批准征收、征用、使用草原的单位或者个人非法批准征收、征用、使用草原的，超越批准权限非法批准征收、征用、使用草原的，或者违反法律规定的程序批准征收、征用、使用草原，构成犯罪的，依法追究刑事责任；尚不够刑事处罚的，依法给予行政处分。"
      methods := [.literal]
-     conclusion := "无权批准、超越批准权限或者违反法律规定的程序批准征收、征用、使用草原任一确立且构成犯罪时触发依法追究刑事责任；尚不够刑事处罚时触发依法给予行政处分。"
-     scopeNote := "只核第63条第1款第一句刑事责任与行政处分触发；三种非法批准类型逐项独立入参，文件无效与第2款赔偿不在本结论内。"
-     externalFacts := ["是否无权批准征收、征用、使用草原",
+     conclusion := "无权批准征收、征用、使用草原的单位或者个人实际非法批准、超越批准权限非法批准或者违反法律规定的程序批准征收、征用、使用草原任一确立且构成犯罪时触发依法追究刑事责任；尚不够刑事处罚时触发依法给予行政处分。仅无权限而从未实际批准不触发。"
+     scopeNote := "只核第63条第1款第一句刑事责任与行政处分触发；三种非法批准类型逐项独立入参，首项为无权单位或者个人实际实施的非法批准（非仅欠缺权限），文件无效与第2款赔偿不在本结论内。"
+     externalFacts := ["无权批准征收、征用、使用草原的单位或者个人是否实际非法批准征收、征用、使用草原",
        "是否超越批准权限非法批准征收、征用、使用草原",
        "是否违反法律规定的程序批准征收、征用、使用草原",
        "是否构成犯罪"] },
@@ -215,7 +224,7 @@ theorem factStatus_not_established_iff (a : FactStatus) :
         "未经批准或者采取欺骗手段骗取批准，非法使用草原，构成犯罪的，依法追究刑事责任；尚不够刑事处罚的，由县级以上人民政府草原行政主管部门依据职权责令退还非法使用的草原，对违反草原保护、建设、利用规划擅自将草原改为建设用地的，限期拆除在非法使用的草原上新建的建筑物和其他设施，恢复草原植被，并处草原被非法使用前三年平均产值六倍以上十二倍以下的罚款。"
      methods := [.literal]
      conclusion := "未经批准或者采取欺骗手段骗取批准非法使用草原任一确立且尚不够刑事处罚时，触发责令退还非法使用的草原，并处草原被非法使用前三年平均产值六倍以上十二倍以下的罚款；擅自将草原改为建设用地的，另触发限期拆除新建建筑物和其他设施、恢复草原植被。"
-     scopeNote := "只核第65条责令退还、限期拆除恢复植被触发与倍数罚款区间；三年平均产值以整数分计、负值为非法输入，改为建设用地事实未定不污染退还触发与罚款区间。"
+     scopeNote := "只核第65条责令退还、限期拆除恢复植被触发与倍数罚款区间；并处罚款按接整个行政处理建模（未违规改建时亦有区间），就近接违反规划擅自改为建设用地后拆除恢复的另一读法保留待法学复核；三年平均产值以整数分计、负值为非法输入，改为建设用地事实未定不污染退还触发与罚款区间。"
      externalFacts := ["是否未经批准非法使用草原",
        "是否采取欺骗手段骗取批准非法使用草原",
        "是否构成犯罪",
@@ -226,36 +235,40 @@ theorem factStatus_not_established_iff (a : FactStatus) :
      ⟨multipleFine gate 6 12 avgOutput, gate, gate.and changedToConstruction⟩⟩
 
 @[legal_model] def article66 :
-    LegalModel (FactStatus → FactStatus → Int → FactStatus → FineThreeTriggerResult) :=
+    LegalModel (FactStatus → FactStatus → Int → FactStatus → FactStatus → FineFourTriggerResult) :=
   ⟨{ source := .inEdition ⟨"cn_07_003", "2021-04-29"⟩ 66 "1"
         "非法开垦草原，构成犯罪的，依法追究刑事责任；尚不够刑事处罚的，由县级以上人民政府草原行政主管部门依据职权责令停止违法行为，限期恢复植被，没收非法财物和违法所得，并处违法所得一倍以上五倍以下的罚款；没有违法所得的，并处五万元以下的罚款；给草原所有者或者使用者造成损失的，依法承担赔偿责任。"
      methods := [.literal]
-     conclusion := "非法开垦草原且尚不够刑事处罚时，触发责令停止违法行为、限期恢复植被与没收非法财物和违法所得，并处违法所得一倍以上五倍以下的罚款；没有违法所得的，并处五万元以下的罚款；给草原所有者或者使用者造成损失的，触发依法承担赔偿责任。"
-     scopeNote := "只核第66条停止恢复、没收、赔偿触发与罚款区间；违法所得以整数分计、负值为非法输入，没有违法所得档下限为零分，赔偿触发不以尚不够刑事处罚为前提的口径待法学复核。"
+     conclusion := "非法开垦草原且尚不够刑事处罚时，触发责令停止违法行为、限期恢复植被，存在已依法认定应没收的非法财物时触发没收非法财物，有违法所得时触发没收违法所得（两类没收对象分列，零所得不排除财物没收），并处违法所得一倍以上五倍以下的罚款；没有违法所得的，并处五万元以下的罚款（零下限仅为数值包络，不推出零元罚款或可不罚）；给草原所有者或者使用者造成损失的，触发依法承担赔偿责任。"
+     scopeNote := "只核第66条停止恢复、没收非法财物、没收违法所得、赔偿触发与罚款区间；非法财物存在独立入参，违法所得以整数分计、负值为非法输入且不污染财物没收，没有违法所得档零下限仅为数值包络，赔偿触发不以尚不够刑事处罚为前提的口径待法学复核。"
      externalFacts := ["是否非法开垦草原",
        "是否构成犯罪",
        "违法所得（整数分）",
+       "是否存在已依法认定应没收的非法财物",
        "是否给草原所有者或者使用者造成损失"] },
-   fun reclamation criminal gains loss =>
+   fun reclamation criminal gains illegalProperty loss =>
      let gate := reclamation.and criminal.not
      ⟨gainsFine gate 1 5 5000000 gains, gate,
-       gate.and (positiveStatus gains), reclamation.and loss⟩⟩
+       gate.and illegalProperty, gate.and (positiveStatus gains),
+       reclamation.and loss⟩⟩
 
 @[legal_model] def article68 :
-    LegalModel (FactStatus → FactStatus → Int → FactStatus → FineThreeTriggerResult) :=
+    LegalModel (FactStatus → FactStatus → Int → FactStatus → FactStatus → FineFourTriggerResult) :=
   ⟨{ source := .inEdition ⟨"cn_07_003", "2021-04-29"⟩ 68 "1"
         "未经批准或者未按照规定的时间、区域和采挖方式在草原上进行采土、采砂、采石等活动的，由县级人民政府草原行政主管部门责令停止违法行为，限期恢复植被，没收非法财物和违法所得，可以并处违法所得一倍以上二倍以下的罚款；没有违法所得的，可以并处二万元以下的罚款；给草原所有者或者使用者造成损失的，依法承担赔偿责任。"
      methods := [.literal]
-     conclusion := "未经批准或者未按照规定的时间、区域和采挖方式在草原上进行采土、采砂、采石等活动任一确立时，触发责令停止违法行为、限期恢复植被与没收非法财物和违法所得，可以并处违法所得一倍以上二倍以下的罚款；没有违法所得的，可以并处二万元以下的罚款；给草原所有者或者使用者造成损失的，触发依法承担赔偿责任。"
-     scopeNote := "只核第68条停止恢复、没收、赔偿触发与裁量罚款区间；违法所得以整数分计、负值为非法输入，没有违法所得档下限为零分，区间为裁量可处范围。"
+     conclusion := "未经批准或者未按照规定的时间、区域和采挖方式在草原上进行采土、采砂、采石等活动任一确立时，触发责令停止违法行为、限期恢复植被，存在已依法认定应没收的非法财物时触发没收非法财物，有违法所得时触发没收违法所得（两类没收对象分列，零所得不排除财物没收），可以并处违法所得一倍以上二倍以下的罚款；没有违法所得的，可以并处二万元以下的罚款（零下限仅为数值包络，不推出零元罚款或可不罚）；给草原所有者或者使用者造成损失的，触发依法承担赔偿责任。"
+     scopeNote := "只核第68条停止恢复、没收非法财物、没收违法所得、赔偿触发与裁量罚款区间；非法财物存在独立入参，违法所得以整数分计、负值为非法输入且不污染财物没收，没有违法所得档零下限仅为数值包络，区间为裁量可处范围。"
      externalFacts := ["是否未经批准在草原上进行采土、采砂、采石等活动",
        "是否未按照规定的时间、区域和采挖方式在草原上进行采土、采砂、采石等活动",
        "违法所得（整数分）",
+       "是否存在已依法认定应没收的非法财物",
        "是否给草原所有者或者使用者造成损失"] },
-   fun unapproved noncompliant gains loss =>
+   fun unapproved noncompliant gains illegalProperty loss =>
      let conduct := unapproved.or noncompliant
      ⟨gainsFine conduct 1 2 2000000 gains, conduct,
-       conduct.and (positiveStatus gains), conduct.and loss⟩⟩
+       conduct.and illegalProperty, conduct.and (positiveStatus gains),
+       conduct.and loss⟩⟩
 
 @[legal_model] def article70 :
     LegalModel (FactStatus → FactStatus → FactStatus → Int → FactStatus → FineTwoTriggerResult) :=
@@ -326,7 +339,15 @@ theorem article63_gates :
       (article63.expected .undetermined .negated .negated
         .negated).secondTrigger = .undetermined ∧
       (article63.expected .established .undetermined .negated
-        .negated).secondTrigger = .established := by
+        .negated).secondTrigger = .established ∧
+      (article63.expected .negated .established .negated
+        .established).firstTrigger = .established ∧
+      (article63.expected .negated .established .negated
+        .established).secondTrigger = .negated ∧
+      (article63.expected .negated .established .negated
+        .undetermined).firstTrigger = .undetermined ∧
+      (article63.expected .negated .established .negated
+        .undetermined).secondTrigger = .undetermined := by
   decide
 theorem article63_triggers_iff (noAuthority ultraVires procedural
     criminal : FactStatus) :
@@ -367,7 +388,11 @@ theorem article63Recovery_gates :
       (article63Recovery.expected .negated
         .established).secondTrigger = .negated ∧
       (article63Recovery.expected .undetermined
-        .established).secondTrigger = .undetermined := by
+        .established).secondTrigger = .undetermined ∧
+      (article63Recovery.expected .established
+        .negated).firstTrigger = .established ∧
+      (article63Recovery.expected .established
+        .negated).secondTrigger = .negated := by
   decide
 theorem article63Recovery_triggers_iff (illegalApproval refusal :
     FactStatus) :
@@ -408,7 +433,13 @@ theorem article64_gates :
       (article64.expected .established .negated .negated
         0).fine = some ⟨0, 0⟩ ∧
       (article64.expected .established .negated .negated
-        0).secondTrigger = .negated := by
+        0).secondTrigger = .negated ∧
+      (article64.expected .negated .established .negated
+        0).firstTrigger = .established ∧
+      (article64.expected .negated .established .negated
+        0).secondTrigger = .negated ∧
+      (article64.expected .negated .established .negated
+        0).fine = some ⟨0, 0⟩ := by
   decide
 theorem article64_fine_characterization (sale otherTransfer criminal :
     FactStatus) (gains : Int) (range : FineRange) :
@@ -456,7 +487,13 @@ theorem article65_gates :
       (article65.expected .established .negated .negated .established
         (-1)).fine = none ∧
       (article65.expected .established .negated .negated .established
-        (-1)).firstTrigger = .established := by
+        (-1)).firstTrigger = .established ∧
+      (article65.expected .negated .established .negated .negated
+        100).firstTrigger = .established ∧
+      (article65.expected .negated .established .negated .negated
+        100).secondTrigger = .negated ∧
+      (article65.expected .negated .established .negated .negated
+        100).fine = some ⟨600, 1200⟩ := by
   decide
 theorem article65_fine_characterization (unapproved deception criminal
     changedToConstruction : FactStatus) (avgOutput : Int)
@@ -487,34 +524,50 @@ theorem article65_triggers_iff (unapproved deception criminal
   simp [factStatus_and_established_iff, factStatus_or_established_iff,
     factStatus_not_established_iff, and_assoc, and_left_comm]
 theorem article66_established :
-    (article66.expected .established .negated 10000
+    (article66.expected .established .negated 10000 .established
         .established).fine = some ⟨10000, 50000⟩ ∧
-      (article66.expected .established .negated 0
+      (article66.expected .established .negated 0 .negated
         .negated).fine = some ⟨0, 5000000⟩ ∧
-      (article66.expected .established .negated 10000
-        .established).thirdTrigger = .established := by
-  decide
-theorem article66_gates :
-    (article66.expected .established .established 10000
-        .established).fine = none ∧
-      (article66.expected .established .established 10000
-        .established).thirdTrigger = .established ∧
-      (article66.expected .established .undetermined 10000
-        .negated).fine = none ∧
-      (article66.expected .established .negated (-1)
-        .negated).fine = none ∧
-      (article66.expected .established .negated (-1)
-        .negated).firstTrigger = .established ∧
-      (article66.expected .established .negated (-1)
-        .negated).secondTrigger = .undetermined ∧
-      (article66.expected .established .negated 0
+      (article66.expected .established .negated 10000 .established
+        .established).fourthTrigger = .established ∧
+      (article66.expected .established .negated 0 .established
+        .negated).secondTrigger = .established ∧
+      (article66.expected .established .negated 0 .established
+        .negated).thirdTrigger = .negated ∧
+      (article66.expected .established .negated 0 .negated
         .negated).secondTrigger = .negated := by
   decide
+theorem article66_gates :
+    (article66.expected .established .established 10000 .established
+        .established).fine = none ∧
+      (article66.expected .established .established 10000 .established
+        .established).fourthTrigger = .established ∧
+      (article66.expected .established .undetermined 10000 .negated
+        .negated).fine = none ∧
+      (article66.expected .established .negated (-1) .established
+        .negated).fine = none ∧
+      (article66.expected .established .negated (-1) .established
+        .negated).firstTrigger = .established ∧
+      (article66.expected .established .negated (-1) .established
+        .negated).secondTrigger = .established ∧
+      (article66.expected .established .negated (-1) .negated
+        .negated).thirdTrigger = .undetermined ∧
+      (article66.expected .established .negated 0 .negated
+        .negated).thirdTrigger = .negated ∧
+      (article66.expected .established .negated 10000 .negated
+        .negated).thirdTrigger = .established ∧
+      (article66.expected .established .negated 10000 .negated
+        .negated).fourthTrigger = .negated ∧
+      (article66.expected .established .negated 0 .negated
+        .established).fourthTrigger = .established ∧
+      (article66.expected .established .negated 0 .undetermined
+        .negated).secondTrigger = .undetermined := by
+  decide
 theorem article66_fine_characterization (reclamation criminal :
-    FactStatus) (gains : Int) (loss : FactStatus)
+    FactStatus) (gains : Int) (illegalProperty loss : FactStatus)
     (range : FineRange) :
-    (article66.expected reclamation criminal gains loss).fine =
-        some range ↔
+    (article66.expected reclamation criminal gains illegalProperty
+        loss).fine = some range ↔
       reclamation = .established ∧ criminal = .negated ∧
         ((0 < gains ∧ range = ⟨1 * gains, 5 * gains⟩) ∨
           (gains = 0 ∧ range = ⟨0, 5000000⟩)) := by
@@ -524,16 +577,21 @@ theorem article66_fine_characterization (reclamation criminal :
   simp [factStatus_and_established_iff,
     factStatus_not_established_iff, and_assoc]
 theorem article66_triggers_iff (reclamation criminal : FactStatus)
-    (gains : Int) (loss : FactStatus) :
-    (article66.expected reclamation criminal gains
+    (gains : Int) (illegalProperty loss : FactStatus) :
+    (article66.expected reclamation criminal gains illegalProperty
         loss).firstTrigger = .established ∧
-      (article66.expected reclamation criminal gains
+      (article66.expected reclamation criminal gains illegalProperty
         loss).secondTrigger = .established ∧
-      (article66.expected reclamation criminal gains
-        loss).thirdTrigger = .established ↔
+      (article66.expected reclamation criminal gains illegalProperty
+        loss).thirdTrigger = .established ∧
+      (article66.expected reclamation criminal gains illegalProperty
+        loss).fourthTrigger = .established ↔
       reclamation = .established ∧ criminal = .negated ∧
-        0 < gains ∧ loss = .established := by
+        illegalProperty = .established ∧ 0 < gains ∧
+        loss = .established := by
   change ((reclamation.and criminal.not) = .established ∧
+      (reclamation.and criminal.not).and illegalProperty =
+        .established ∧
       (reclamation.and criminal.not).and (positiveStatus gains) =
         .established ∧
       reclamation.and loss = .established) ↔ _
@@ -541,32 +599,48 @@ theorem article66_triggers_iff (reclamation criminal : FactStatus)
     factStatus_not_established_iff, positiveStatus_established_iff,
     and_assoc, and_left_comm]
 theorem article68_established :
-    (article68.expected .established .negated 10000
+    (article68.expected .established .negated 10000 .established
         .established).fine = some ⟨10000, 20000⟩ ∧
-      (article68.expected .negated .established 0
+      (article68.expected .negated .established 0 .negated
         .negated).fine = some ⟨0, 2000000⟩ ∧
-      (article68.expected .established .negated 10000
-        .established).thirdTrigger = .established := by
+      (article68.expected .established .negated 10000 .established
+        .established).fourthTrigger = .established ∧
+      (article68.expected .established .negated 0 .established
+        .negated).secondTrigger = .established ∧
+      (article68.expected .established .negated 0 .established
+        .negated).thirdTrigger = .negated ∧
+      (article68.expected .established .negated 0 .negated
+        .negated).secondTrigger = .negated := by
   decide
 theorem article68_gates :
-    (article68.expected .undetermined .negated 10000
+    (article68.expected .undetermined .negated 10000 .negated
         .negated).fine = none ∧
-      (article68.expected .established .undetermined 10000
+      (article68.expected .established .undetermined 10000 .negated
         .negated).fine = some ⟨10000, 20000⟩ ∧
-      (article68.expected .established .negated (-1)
+      (article68.expected .established .negated (-1) .established
         .negated).fine = none ∧
-      (article68.expected .established .negated (-1)
+      (article68.expected .established .negated (-1) .established
         .negated).firstTrigger = .established ∧
-      (article68.expected .established .negated (-1)
-        .negated).secondTrigger = .undetermined ∧
-      (article68.expected .negated .negated 10000
-        .established).thirdTrigger = .negated := by
+      (article68.expected .established .negated (-1) .established
+        .negated).secondTrigger = .established ∧
+      (article68.expected .established .negated (-1) .negated
+        .negated).thirdTrigger = .undetermined ∧
+      (article68.expected .negated .negated 10000 .established
+        .established).fourthTrigger = .negated ∧
+      (article68.expected .established .negated 10000 .negated
+        .negated).thirdTrigger = .established ∧
+      (article68.expected .established .negated 10000 .negated
+        .negated).fourthTrigger = .negated ∧
+      (article68.expected .established .negated 0 .negated
+        .established).fourthTrigger = .established ∧
+      (article68.expected .established .negated 0 .undetermined
+        .negated).secondTrigger = .undetermined := by
   decide
 theorem article68_fine_characterization (unapproved noncompliant :
-    FactStatus) (gains : Int) (loss : FactStatus)
+    FactStatus) (gains : Int) (illegalProperty loss : FactStatus)
     (range : FineRange) :
-    (article68.expected unapproved noncompliant gains loss).fine =
-        some range ↔
+    (article68.expected unapproved noncompliant gains illegalProperty
+        loss).fine = some range ↔
       (unapproved = .established ∨ noncompliant = .established) ∧
         ((0 < gains ∧ range = ⟨1 * gains, 2 * gains⟩) ∨
           (gains = 0 ∧ range = ⟨0, 2000000⟩)) := by
@@ -575,26 +649,26 @@ theorem article68_fine_characterization (unapproved noncompliant :
   rw [gainsFine_eq_some_iff]
   simp [factStatus_or_established_iff]
 theorem article68_triggers_iff (unapproved noncompliant : FactStatus)
-    (gains : Int) (loss : FactStatus) :
-    (article68.expected unapproved noncompliant gains
+    (gains : Int) (illegalProperty loss : FactStatus) :
+    (article68.expected unapproved noncompliant gains illegalProperty
         loss).firstTrigger = .established ∧
-      (article68.expected unapproved noncompliant gains
+      (article68.expected unapproved noncompliant gains illegalProperty
         loss).secondTrigger = .established ∧
-      (article68.expected unapproved noncompliant gains
-        loss).thirdTrigger = .established ↔
+      (article68.expected unapproved noncompliant gains illegalProperty
+        loss).thirdTrigger = .established ∧
+      (article68.expected unapproved noncompliant gains illegalProperty
+        loss).fourthTrigger = .established ↔
       (unapproved = .established ∨ noncompliant = .established) ∧
-        0 < gains ∧ loss = .established := by
+        illegalProperty = .established ∧ 0 < gains ∧
+        loss = .established := by
   change ((unapproved.or noncompliant) = .established ∧
+      (unapproved.or noncompliant).and illegalProperty =
+        .established ∧
       (unapproved.or noncompliant).and (positiveStatus gains) =
         .established ∧
       (unapproved.or noncompliant).and loss = .established) ↔ _
-  simp only [factStatus_and_established_iff, factStatus_or_established_iff,
-    positiveStatus_established_iff]
-  constructor
-  · rintro ⟨hA, ⟨⟨-, hB⟩, -, hC⟩⟩
-    exact ⟨hA, hB, hC⟩
-  · rintro ⟨hA, hB, hC⟩
-    exact ⟨hA, ⟨hA, hB⟩, hA, hC⟩
+  simp [factStatus_and_established_iff, factStatus_or_established_iff,
+    positiveStatus_established_iff, and_assoc, and_left_comm]
 theorem article70_established :
     (article70.expected .established .negated .established 10000
         .established).fine = some ⟨30000, 90000⟩ ∧
@@ -617,7 +691,13 @@ theorem article70_gates :
       (article70.expected .established .undetermined .established 10000
         .undetermined).fine = some ⟨30000, 90000⟩ ∧
       (article70.expected .established .undetermined .established 10000
-        .undetermined).secondTrigger = .undetermined := by
+        .undetermined).secondTrigger = .undetermined ∧
+      (article70.expected .negated .established .established 100
+        .negated).firstTrigger = .established ∧
+      (article70.expected .negated .established .established 100
+        .negated).secondTrigger = .negated ∧
+      (article70.expected .negated .established .established 100
+        .negated).fine = some ⟨300, 900⟩ := by
   decide
 theorem article70_fine_characterization (vehicle exploration damage :
     FactStatus) (avgOutput : Int) (loss : FactStatus)
@@ -657,7 +737,11 @@ theorem article71Demolition_gates :
       (article71Demolition.expected .established
         .undetermined).secondTrigger = .undetermined ∧
       (article71Demolition.expected .negated
-        .established).secondTrigger = .negated := by
+        .established).secondTrigger = .negated ∧
+      (article71Demolition.expected .established
+        .negated).firstTrigger = .established ∧
+      (article71Demolition.expected .established
+        .negated).secondTrigger = .negated := by
   decide
 theorem article71Demolition_triggers_iff (building overdue :
     FactStatus) :
@@ -688,7 +772,11 @@ theorem article71Restoration_gates :
       (article71Restoration.expected .negated .established
         .established).firstTrigger = .negated ∧
       (article71Restoration.expected .established .undetermined
-        .established).firstTrigger = .undetermined := by
+        .established).firstTrigger = .undetermined ∧
+      (article71Restoration.expected .established .established
+        .negated).firstTrigger = .established ∧
+      (article71Restoration.expected .established .established
+        .negated).secondTrigger = .negated := by
   decide
 theorem article71Restoration_triggers_iff (expired notRestored
     overdue : FactStatus) :
@@ -729,5 +817,115 @@ theorem article72_triggers_equal (conduct : FactStatus) :
     (article72.expected conduct).firstTrigger =
       (article72.expected conduct).secondTrigger := by
   cases conduct <;> decide
+
+theorem article63_criminal_eq (noAuthority ultraVires procedural
+    criminal : FactStatus) :
+    (article63.expected noAuthority ultraVires procedural
+        criminal).firstTrigger =
+      ((noAuthority.or ultraVires).or procedural).and criminal := rfl
+theorem article63_discipline_eq (noAuthority ultraVires procedural
+    criminal : FactStatus) :
+    (article63.expected noAuthority ultraVires procedural
+        criminal).secondTrigger =
+      ((noAuthority.or ultraVires).or procedural).and
+        criminal.not := rfl
+theorem article63Recovery_recovery_eq (illegalApproval refusal :
+    FactStatus) :
+    (article63Recovery.expected illegalApproval refusal).firstTrigger =
+      illegalApproval := rfl
+theorem article63Recovery_illegal_use_eq (illegalApproval refusal :
+    FactStatus) :
+    (article63Recovery.expected illegalApproval refusal).secondTrigger =
+      illegalApproval.and refusal := rfl
+theorem article64_correction_eq (sale otherTransfer criminal :
+    FactStatus) (gains : Int) :
+    (article64.expected sale otherTransfer criminal
+        gains).firstTrigger =
+      (sale.or otherTransfer).and criminal.not := rfl
+theorem article64_confiscation_eq (sale otherTransfer criminal :
+    FactStatus) (gains : Int) :
+    (article64.expected sale otherTransfer criminal
+        gains).secondTrigger =
+      ((sale.or otherTransfer).and criminal.not).and
+        (positiveStatus gains) := rfl
+theorem article65_return_eq (unapproved deception criminal
+    changedToConstruction : FactStatus) (avgOutput : Int) :
+    (article65.expected unapproved deception criminal
+        changedToConstruction avgOutput).firstTrigger =
+      (unapproved.or deception).and criminal.not := rfl
+theorem article65_demolition_restoration_eq (unapproved deception
+    criminal changedToConstruction : FactStatus) (avgOutput : Int) :
+    (article65.expected unapproved deception criminal
+        changedToConstruction avgOutput).secondTrigger =
+      ((unapproved.or deception).and criminal.not).and
+        changedToConstruction := rfl
+theorem article66_stop_restoration_eq (reclamation criminal :
+    FactStatus) (gains : Int) (illegalProperty loss : FactStatus) :
+    (article66.expected reclamation criminal gains illegalProperty
+        loss).firstTrigger =
+      reclamation.and criminal.not := rfl
+theorem article66_property_confiscation_eq (reclamation criminal :
+    FactStatus) (gains : Int) (illegalProperty loss : FactStatus) :
+    (article66.expected reclamation criminal gains illegalProperty
+        loss).secondTrigger =
+      (reclamation.and criminal.not).and illegalProperty := rfl
+theorem article66_gains_confiscation_eq (reclamation criminal :
+    FactStatus) (gains : Int) (illegalProperty loss : FactStatus) :
+    (article66.expected reclamation criminal gains illegalProperty
+        loss).thirdTrigger =
+      (reclamation.and criminal.not).and
+        (positiveStatus gains) := rfl
+theorem article66_compensation_eq (reclamation criminal :
+    FactStatus) (gains : Int) (illegalProperty loss : FactStatus) :
+    (article66.expected reclamation criminal gains illegalProperty
+        loss).fourthTrigger =
+      reclamation.and loss := rfl
+theorem article68_stop_restoration_eq (unapproved noncompliant :
+    FactStatus) (gains : Int) (illegalProperty loss : FactStatus) :
+    (article68.expected unapproved noncompliant gains illegalProperty
+        loss).firstTrigger =
+      unapproved.or noncompliant := rfl
+theorem article68_property_confiscation_eq (unapproved noncompliant :
+    FactStatus) (gains : Int) (illegalProperty loss : FactStatus) :
+    (article68.expected unapproved noncompliant gains illegalProperty
+        loss).secondTrigger =
+      (unapproved.or noncompliant).and illegalProperty := rfl
+theorem article68_gains_confiscation_eq (unapproved noncompliant :
+    FactStatus) (gains : Int) (illegalProperty loss : FactStatus) :
+    (article68.expected unapproved noncompliant gains illegalProperty
+        loss).thirdTrigger =
+      (unapproved.or noncompliant).and
+        (positiveStatus gains) := rfl
+theorem article68_compensation_eq (unapproved noncompliant :
+    FactStatus) (gains : Int) (illegalProperty loss : FactStatus) :
+    (article68.expected unapproved noncompliant gains illegalProperty
+        loss).fourthTrigger =
+      (unapproved.or noncompliant).and loss := rfl
+theorem article70_stop_restoration_eq (vehicle exploration damage :
+    FactStatus) (avgOutput : Int) (loss : FactStatus) :
+    (article70.expected vehicle exploration damage avgOutput
+        loss).firstTrigger =
+      (vehicle.or exploration).and damage := rfl
+theorem article70_compensation_eq (vehicle exploration damage :
+    FactStatus) (avgOutput : Int) (loss : FactStatus) :
+    (article70.expected vehicle exploration damage avgOutput
+        loss).secondTrigger =
+      ((vehicle.or exploration).and damage).and loss := rfl
+theorem article71Demolition_order_eq (building overdue : FactStatus) :
+    (article71Demolition.expected building overdue).firstTrigger =
+      building := rfl
+theorem article71Demolition_forced_eq (building overdue : FactStatus) :
+    (article71Demolition.expected building overdue).secondTrigger =
+      building.and overdue := rfl
+theorem article71Restoration_order_eq (expired notRestored overdue :
+    FactStatus) :
+    (article71Restoration.expected expired notRestored
+        overdue).firstTrigger =
+      expired.and notRestored := rfl
+theorem article71Restoration_substitute_eq (expired notRestored
+    overdue : FactStatus) :
+    (article71Restoration.expected expired notRestored
+        overdue).secondTrigger =
+      (expired.and notRestored).and overdue := rfl
 
 end CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers

@@ -49,6 +49,30 @@
   },
   {
     "law_id": "cn_07_003",
+    "article": "63",
+    "module": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers.article63_criminal_eq"
+  },
+  {
+    "law_id": "cn_07_003",
+    "article": "63",
+    "module": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers.article63_discipline_eq"
+  },
+  {
+    "law_id": "cn_07_003",
+    "article": "63",
+    "module": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers.article63Recovery_recovery_eq"
+  },
+  {
+    "law_id": "cn_07_003",
+    "article": "63",
+    "module": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers.article63Recovery_illegal_use_eq"
+  },
+  {
+    "law_id": "cn_07_003",
     "article": "64",
     "module": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers",
     "theorem": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers.article64_established"
@@ -70,6 +94,18 @@
     "article": "64",
     "module": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers",
     "theorem": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers.article64_triggers_iff"
+  },
+  {
+    "law_id": "cn_07_003",
+    "article": "64",
+    "module": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers.article64_correction_eq"
+  },
+  {
+    "law_id": "cn_07_003",
+    "article": "64",
+    "module": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers.article64_confiscation_eq"
   },
   {
     "law_id": "cn_07_003",
@@ -97,6 +133,18 @@
   },
   {
     "law_id": "cn_07_003",
+    "article": "65",
+    "module": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers.article65_return_eq"
+  },
+  {
+    "law_id": "cn_07_003",
+    "article": "65",
+    "module": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers.article65_demolition_restoration_eq"
+  },
+  {
+    "law_id": "cn_07_003",
     "article": "66",
     "module": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers",
     "theorem": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers.article66_established"
@@ -118,6 +166,30 @@
     "article": "66",
     "module": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers",
     "theorem": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers.article66_triggers_iff"
+  },
+  {
+    "law_id": "cn_07_003",
+    "article": "66",
+    "module": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers.article66_stop_restoration_eq"
+  },
+  {
+    "law_id": "cn_07_003",
+    "article": "66",
+    "module": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers.article66_property_confiscation_eq"
+  },
+  {
+    "law_id": "cn_07_003",
+    "article": "66",
+    "module": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers.article66_gains_confiscation_eq"
+  },
+  {
+    "law_id": "cn_07_003",
+    "article": "66",
+    "module": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers.article66_compensation_eq"
   },
   {
     "law_id": "cn_07_003",
@@ -145,6 +217,30 @@
   },
   {
     "law_id": "cn_07_003",
+    "article": "68",
+    "module": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers.article68_stop_restoration_eq"
+  },
+  {
+    "law_id": "cn_07_003",
+    "article": "68",
+    "module": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers.article68_property_confiscation_eq"
+  },
+  {
+    "law_id": "cn_07_003",
+    "article": "68",
+    "module": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers.article68_gains_confiscation_eq"
+  },
+  {
+    "law_id": "cn_07_003",
+    "article": "68",
+    "module": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers.article68_compensation_eq"
+  },
+  {
+    "law_id": "cn_07_003",
     "article": "70",
     "module": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers",
     "theorem": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers.article70_established"
@@ -166,6 +262,18 @@
     "article": "70",
     "module": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers",
     "theorem": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers.article70_triggers_iff"
+  },
+  {
+    "law_id": "cn_07_003",
+    "article": "70",
+    "module": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers.article70_stop_restoration_eq"
+  },
+  {
+    "law_id": "cn_07_003",
+    "article": "70",
+    "module": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers.article70_compensation_eq"
   },
   {
     "law_id": "cn_07_003",
@@ -214,6 +322,30 @@
     "article": "71",
     "module": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers",
     "theorem": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers.article71Restoration_not_expired_no_substitute"
+  },
+  {
+    "law_id": "cn_07_003",
+    "article": "71",
+    "module": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers.article71Demolition_order_eq"
+  },
+  {
+    "law_id": "cn_07_003",
+    "article": "71",
+    "module": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers.article71Demolition_forced_eq"
+  },
+  {
+    "law_id": "cn_07_003",
+    "article": "71",
+    "module": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers.article71Restoration_order_eq"
+  },
+  {
+    "law_id": "cn_07_003",
+    "article": "71",
+    "module": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers.article71Restoration_substitute_eq"
   },
   {
     "law_id": "cn_07_003",
