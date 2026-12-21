@@ -22,8 +22,8 @@ import CnLaw.Kernel.Organization
 镜像逐字保留）；第91条未依法取得许可采砂、在
 禁止采砂区和禁止采砂期采砂的货值倍数罚款与
 货值不足十万元的固定罚款、吊销许可证触发；
-第92条本法未作行政处罚规定时适用有关法律、
-行政法规的转致触发；第93条侵权责任与生态环境
+第92条确认本法没有相应行政处罚规定时适用
+有关法律、行政法规的转致触发；第93条侵权责任与生态环境
 损害修复、赔偿请求触发；第94条刑事责任触发。
 
 既有登记第26、27、28、30、31、51、53、84、86、
@@ -34,11 +34,17 @@ import CnLaw.Kernel.Organization
 复核补齐，引文止于冒号。
 
 金额约定：罚款区间与货值金额以整数分计，档次
-含本数；「十万元以下」裁量档下限为零，表示
-可以不处或者处零至上限；货值金额为负属非法
-输入，区间无结果，不编码为零罚款。责令停止、
-责令改正、责令限期捕回、限期拆除恢复原状、
-没收不在本专题结论内（责令改正只核触发）；
+含本数；第85条普通档「处十万元以下罚款」只
+明示上限，区间下限写零仅为数值包络，不能据此
+认定零元可罚、可不罚或者可免罚，不罚须另有
+法定依据；普通档与严重档保留十万元交点，后果
+未定时无档。货值金额为负属非法输入，区间无
+结果，不编码为零罚款。命令触发范围：第87条
+只核责令停止、限期拆除恢复原状的触发；其余
+责令停止、责令改正、责令限期捕回与没收不在
+本专题结论内，尤其第90条触发只返回情节严重
+的停业整顿或者吊销许可证措施，非严重时触发
+为否定不能读作无需责令改正；
 处分、代为捕回、停产整顿、停业整顿、责令关闭、
 吊销许可证与转致只核触发或者资格。并列行为、
 并列主体逐项独立入参；情节严重、造成严重后果、
@@ -134,7 +140,7 @@ theorem article83_severe_triggers_iff (conduct serious : FactStatus) :
         "违反本法规定，在长江流域开放水域养殖、投放外来物种或者其他非本地物种种质资源的，由县级以上人民政府农业农村主管部门责令限期捕回，处十万元以下罚款；造成严重后果的，处十万元以上一百万元以下罚款；逾期不捕回的，由有关人民政府农业农村主管部门代为捕回或者采取降低负面影响的措施，所需费用由违法者承担。"
      methods := [.literal]
      conclusion := "在长江流域开放水域养殖、投放外来物种或者其他非本地物种种质资源的，处十万元以下罚款；造成严重后果的，处十万元以上一百万元以下罚款；逾期不捕回的，触发代为捕回或者采取降低负面影响的措施。"
-     scopeNote := "只核第85条罚款区间与代为捕回触发；责令限期捕回、所需费用由违法者承担不在本结论内，养殖与投放逐项独立入参。"
+     scopeNote := "只核第85条罚款区间与代为捕回触发；普通档只明示十万元上限，区间下限零仅为数值包络，不能认定零元可罚、可不罚或者可免罚，不罚须另有法定依据；责令限期捕回、所需费用由违法者承担不在本结论内，养殖与投放逐项独立入参。"
      externalFacts := ["是否在长江流域开放水域养殖外来物种或者其他非本地物种种质资源",
        "是否在长江流域开放水域投放外来物种或者其他非本地物种种质资源",
        "是否造成严重后果",
@@ -169,6 +175,21 @@ theorem article85_trigger_iff (breed release serious overdue : FactStatus) :
       (breed = .established ∨ release = .established) ∧ overdue = .established := by
   cases breed <;> cases release <;> cases serious <;> cases overdue <;>
     simp [article85, FactStatus.or, FactStatus.and]
+
+theorem article85_trigger_eq_overdue_of_established (breed release serious overdue : FactStatus)
+    (h : breed = .established ∨ release = .established) :
+    (article85.expected breed release serious overdue).trigger = overdue := by
+  cases breed <;> cases release <;> cases serious <;> cases overdue <;>
+    simp_all [article85, FactStatus.or, FactStatus.and]
+theorem article85_release_only_trigger_cases :
+    (article85.expected .negated .established .negated .established).trigger =
+        .established ∧
+      (article85.expected .negated .established .negated .undetermined).trigger =
+        .undetermined ∧
+      (article85.expected .negated .established .negated .negated).trigger = .negated ∧
+      (article85.expected .negated .established .negated .undetermined).fine =
+        some ⟨0, 10000000⟩ := by
+  decide
 
 @[legal_model] def article87 :
     LegalModel (FactStatus → FactStatus → FineTriggerResult) :=
@@ -245,13 +266,33 @@ theorem article89_trigger_iff (subject standard total serious : FactStatus) :
   cases subject <;> cases standard <;> cases total <;> cases serious <;>
     simp [article89, FactStatus.or, FactStatus.and]
 
+theorem article89_trigger_eq_serious_of_established
+    (subject standard total serious : FactStatus)
+    (hsubject : subject = .established)
+    (h : standard = .established ∨ total = .established) :
+    (article89.expected subject standard total serious).trigger = serious := by
+  cases subject <;> cases standard <;> cases total <;> cases serious <;>
+    simp_all [article89, FactStatus.or, FactStatus.and]
+theorem article89_total_only_trigger_cases :
+    (article89.expected .established .negated .established .established).trigger =
+        .established ∧
+      (article89.expected .established .negated .established .undetermined).trigger =
+        .undetermined ∧
+      (article89.expected .established .negated .established .negated).trigger =
+        .negated ∧
+      (article89.expected .established .negated .established .undetermined).fine =
+        some ⟨20000000, 200000000⟩ ∧
+      (article89.expected .established .negated .established .undetermined).responsibleFine =
+        some ⟨5000000, 10000000⟩ := by
+  decide
+
 @[legal_model] def article90 :
     LegalModel (FactStatus → FactStatus → FactStatus → TwoFineTriggerResult) :=
   ⟨{ source := .inEdition ⟨"cn_07_019", "2021-03-01"⟩ 90 "1"
         "违反本法规定，在长江流域水上运输剧毒化学品和国家规定禁止通过内河运输的其他危险化学品的，由县级以上人民政府交通运输主管部门或者海事管理机构责令改正，没收违法所得，并处二十万元以上二百万元以下罚款，对直接负责的主管人员和其他直接责任人员处五万元以上十万元以下罚款;情节严重的，责令停业整顿，或者吊销相关许可证。"
      methods := [.literal]
      conclusion := "在长江流域水上运输剧毒化学品和国家规定禁止通过内河运输的其他危险化学品的，并处二十万元以上二百万元以下罚款，对直接负责的主管人员和其他直接责任人员处五万元以上十万元以下罚款；情节严重的，触发责令停业整顿或者吊销相关许可证。"
-     scopeNote := "只核第90条罚款与责任人员罚款区间、停业整顿或者吊销相关许可证资格触发；责令改正、没收违法所得不在本结论内，剧毒化学品与禁止内河运输的其他危险化学品逐项独立入参，引文半角分号按镜像保留。"
+     scopeNote := "只核第90条罚款与责任人员罚款区间、停业整顿或者吊销相关许可证资格触发；触发只返回情节严重的上述措施，非严重时触发否定不能读作无需责令改正；责令改正、没收违法所得不在本结论内，剧毒化学品与禁止内河运输的其他危险化学品逐项独立入参，引文半角分号按镜像保留。"
      externalFacts := ["是否在长江流域水上运输剧毒化学品",
        "是否在长江流域水上运输国家规定禁止通过内河运输的其他危险化学品",
        "是否情节严重"] },
@@ -286,6 +327,21 @@ theorem article90_trigger_iff (toxic prohibited serious : FactStatus) :
       (toxic = .established ∨ prohibited = .established) ∧ serious = .established := by
   cases toxic <;> cases prohibited <;> cases serious <;>
     simp [article90, FactStatus.or, FactStatus.and]
+
+theorem article90_trigger_eq_serious_of_established (toxic prohibited serious : FactStatus)
+    (h : toxic = .established ∨ prohibited = .established) :
+    (article90.expected toxic prohibited serious).trigger = serious := by
+  cases toxic <;> cases prohibited <;> cases serious <;>
+    simp_all [article90, FactStatus.or, FactStatus.and]
+theorem article90_prohibited_only_trigger_cases :
+    (article90.expected .negated .established .established).trigger = .established ∧
+      (article90.expected .negated .established .undetermined).trigger = .undetermined ∧
+      (article90.expected .negated .established .negated).trigger = .negated ∧
+      (article90.expected .negated .established .undetermined).fine =
+        some ⟨20000000, 200000000⟩ ∧
+      (article90.expected .negated .established .undetermined).responsibleFine =
+        some ⟨5000000, 10000000⟩ := by
+  decide
 
 @[legal_model] def article91 :
     LegalModel (FactStatus → FactStatus → Int → FactStatus → FineTriggerResult) :=
@@ -336,13 +392,29 @@ theorem article91_trigger_iff (unlicensed banned : FactStatus) (value : Int)
   cases unlicensed <;> cases banned <;> cases licensed <;>
     simp [article91, FactStatus.or, FactStatus.and]
 
+theorem article91_trigger_eq_licensed_of_established
+    (unlicensed banned : FactStatus) (value : Int) (licensed : FactStatus)
+    (h : unlicensed = .established ∨ banned = .established) :
+    (article91.expected unlicensed banned value licensed).trigger = licensed := by
+  cases unlicensed <;> cases banned <;> cases licensed <;>
+    simp_all [article91, FactStatus.or, FactStatus.and]
+theorem article91_banned_only_trigger_cases :
+    (article91.expected .negated .established 10000001 .established).trigger =
+        .established ∧
+      (article91.expected .negated .established 10000001 .undetermined).trigger =
+        .undetermined ∧
+      (article91.expected .negated .established 10000001 .negated).trigger = .negated ∧
+      (article91.expected .negated .established 10000001 .undetermined).fine =
+        some ⟨20000002, 200000020⟩ := by
+  decide
+
 @[legal_model] def article92 :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := .inEdition ⟨"cn_07_019", "2021-03-01"⟩ 92 "1"
         "对破坏长江流域自然资源、污染长江流域环境、损害长江流域生态系统等违法行为，本法未作行政处罚规定的，适用有关法律、行政法规的规定。"
      methods := [.literal]
-     conclusion := "对破坏长江流域自然资源、污染长江流域环境、损害长江流域生态系统等违法行为，本法未作行政处罚规定的，触发适用有关法律、行政法规的规定。"
-     scopeNote := "只核第92条转致触发；三类违法行为逐项独立入参，本法是否已作行政处罚规定须明确否定才触发转致，未定保留未定。"
+     conclusion := "对破坏长江流域自然资源、污染长江流域环境、损害长江流域生态系统等违法行为，确认本法没有相应行政处罚规定的，触发适用有关法律、行政法规的规定。"
+     scopeNote := "只核第92条转致触发；三类违法行为逐项独立入参，确认本法没有相应行政处罚规定才触发转致，本法已作规定不转致，是否已作规定未定保留未定。"
      externalFacts := ["是否破坏长江流域自然资源等违法行为",
        "是否污染长江流域环境等违法行为",
        "是否损害长江流域生态系统等违法行为",
