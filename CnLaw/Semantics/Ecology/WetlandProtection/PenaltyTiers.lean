@@ -12,15 +12,16 @@ import CnLaw.Kernel.Organization
 重要湿地的按面积罚款与申请人民法院强制执行
 触发；第53条建设项目占用重要湿地未恢复、重建
 的限期恢复重建、逾期委托代履行费用承担与按
-面积罚款；第54条开（围）垦、填埋自然湿地与
+面积罚款；第54条开（围）垦、擅自填埋自然湿地与
 排干自然湿地、永久性截断水源的没收违法所得
-与罚款档次；第55条向湿地引进或者放生外来
+与罚款档次；第55条向湿地违法引进或者放生外来
 物种依照生物安全法等法律法规处理、处罚的
 转致触发；第56条红树林湿地内挖塘的按面积
 罚款与补种树木株数区间、投放种植妨碍红树林
-生长物种的罚款档次；第57条开采泥炭的按体积
-罚款与泥炭沼泽湿地向外排水的罚款档次；
-第58条未编制修复方案或者未按照修复方案修复
+生长物种的罚款档次；第57条违反本法开采泥炭的按体积
+罚款与泥炭沼泽湿地违法向外排水（防灾减灾
+需要排放除外）的罚款档次；
+第58条依法负有修复方案义务者未编制修复方案或者未按照修复方案修复
 湿地造成破坏的罚款；第59条未按期限或者未按
 修复方案修复的委托代履行与因被宣告破产等
 丧失修复能力时县级以上人民政府组织修复触发；
@@ -50,7 +51,10 @@ import CnLaw.Kernel.Organization
 违法所得、强制执行、代履行、转致处理处罚、
 停产停业整顿、请求修复赔偿、治安管理处罚与
 刑事责任只核触发。并列行为、并列主体逐项独立
-入参；附加事实未定时，可能影响的区间或者触发
+入参，各行为的违法性与合法例外（擅自填埋、
+引进的评估批准、开采的违法范围、防灾减灾
+需要排放、修复方案义务适用）逐项拆分入参，
+合法行为不触发处罚、例外未明保留未定；附加事实未定时，可能影响的区间或者触发
 保留无结果或者未定，且不污染不依赖该事实的
 区间或者触发。
 -/
@@ -172,6 +176,10 @@ theorem article52_gates :
       (article52.expected .established 250 .undetermined
         .negated).fine = some ⟨250000, 2500000⟩ ∧
       (article52.expected .established 250 .undetermined
+        .negated).trigger = .undetermined ∧
+      (article52.expected .established 1 .undetermined
+        .negated).fine = some ⟨1000, 10000⟩ ∧
+      (article52.expected .established 1 .undetermined
         .negated).trigger = .undetermined := by
   decide
 theorem article52_fine_characterization (occupy : FactStatus)
@@ -193,6 +201,26 @@ theorem article52_trigger_iff (occupy : FactStatus) (area : Int)
         (notStop = .established ∨ overdue = .established) := by
   change (occupy.and (notStop.or overdue)) = .established ↔ _
   rw [factStatus_and_established_iff, factStatus_or_established_iff]
+theorem article52_trigger_negated_iff (occupy : FactStatus)
+    (area : Int) (notStop overdue : FactStatus) :
+    (article52.expected occupy area notStop overdue).trigger =
+        .negated ↔
+      occupy = .negated ∨
+        (notStop = .negated ∧ overdue = .negated) := by
+  cases occupy <;> cases notStop <;> cases overdue <;>
+    simp [article52, FactStatus.and, FactStatus.or]
+theorem article52_trigger_undetermined_iff (occupy : FactStatus)
+    (area : Int) (notStop overdue : FactStatus) :
+    (article52.expected occupy area notStop overdue).trigger =
+        .undetermined ↔
+      (occupy = .undetermined ∧
+          ¬ (notStop = .negated ∧ overdue = .negated)) ∨
+        (occupy = .established ∧
+          ((notStop = .undetermined ∧ overdue ≠ .established) ∨
+            (overdue = .undetermined ∧
+              notStop ≠ .established))) := by
+  cases occupy <;> cases notStop <;> cases overdue <;>
+    simp [article52, FactStatus.and, FactStatus.or]
 
 @[legal_model] def article53 :
     LegalModel (FactStatus → FactStatus → Int →
@@ -253,21 +281,53 @@ theorem article53_triggers_iff (occupy overdue : FactStatus)
     ((occupy.and overdue) = .established ↔ _)
   rw [factStatus_and_established_iff]
   exact ⟨Iff.rfl, Iff.rfl⟩
+theorem article53_first_trigger_negated_iff
+    (occupy overdue : FactStatus) (area : Int) :
+    (article53.expected occupy overdue area).firstTrigger =
+        .negated ↔ occupy = .negated := by
+  cases occupy <;> simp [article53]
+theorem article53_first_trigger_undetermined_iff
+    (occupy overdue : FactStatus) (area : Int) :
+    (article53.expected occupy overdue area).firstTrigger =
+        .undetermined ↔ occupy = .undetermined := by
+  cases occupy <;> simp [article53]
+theorem article53_second_trigger_negated_iff
+    (occupy overdue : FactStatus) (area : Int) :
+    (article53.expected occupy overdue area).secondTrigger =
+        .negated ↔
+      occupy = .negated ∨ overdue = .negated := by
+  cases occupy <;> cases overdue <;>
+    simp [article53, FactStatus.and]
+theorem article53_second_trigger_undetermined_iff
+    (occupy overdue : FactStatus) (area : Int) :
+    (article53.expected occupy overdue area).secondTrigger =
+        .undetermined ↔
+      (occupy = .undetermined ∧ overdue ≠ .negated) ∨
+        (occupy ≠ .negated ∧ overdue = .undetermined) := by
+  cases occupy <;> cases overdue <;>
+    simp [article53, FactStatus.and]
 
 @[legal_model] def article54Paragraph1 :
-    LegalModel (FactStatus → FactStatus → FactStatus → Int →
-      TwoFineTriggerResult) :=
+    LegalModel (FactStatus → FactStatus → FactStatus → FactStatus →
+      Int → TwoFineTriggerResult) :=
   ⟨{ source := .inEdition ⟨"cn_07_020", "2022-06-01"⟩ 54 "1"
         "违反本法规定，开（围）垦、填埋自然湿地的，由县级以上人民政府林业草原等有关主管部门按照职责分工责令停止违法行为，限期修复湿地或者采取其他补救措施，没收违法所得，并按照破坏湿地面积，处每平方米五百元以上五千元以下罚款；破坏国家重要湿地的，并按照破坏湿地面积，处每平方米一千元以上一万元以下罚款。"
+     supporting := [⟨.inEdition ⟨"cn_07_020", "2022-06-01"⟩ 28 "1"
+        "擅自填埋自然湿地",
+       .relatedProvision, "第28条第1项禁止行为对填埋限定擅自，经依法批准的填埋不属本款违法填埋。"⟩,
+      ⟨.inEdition ⟨"cn_07_020", "2022-06-01"⟩ 32 "2"
+        "经依法批准的项目，应当同步实施生态保护修复，减轻对滨海湿地生态功能的不利影响。",
+       .relatedProvision, "第32条承认经依法批准的围填项目，获准且合规的填埋不触发本款没收与罚款。"⟩]
      methods := [.literal]
-     conclusion := "开（围）垦或者填埋自然湿地的，触发没收违法所得，并按照破坏湿地面积处每平方米五百元以上五千元以下罚款；破坏国家重要湿地的，另按破坏湿地面积处每平方米一千元以上一万元以下罚款，两档分别呈现、不合并计算。"
-     scopeNote := "只核第54条第1款没收违法所得触发与一般档、国家重要湿地档两项按面积罚款区间；开（围）垦与填埋逐项独立入参，破坏国家重要湿地为附加事实且未定不污染一般档，国家重要档替代还是并处待法学复核，面积以百分之一平方米为整数单位，责令停止违法行为、限期修复或者采取其他补救措施不在本结论内。"
+     conclusion := "开（围）垦或者擅自填埋自然湿地的，触发没收违法所得，并按照破坏湿地面积处每平方米五百元以上五千元以下罚款；破坏国家重要湿地的，另按破坏湿地面积处每平方米一千元以上一万元以下罚款，两档分别呈现、不合并计算。经依法批准且合规的填埋不触发本款没收与罚款。"
+     scopeNote := "只核第54条第1款没收违法所得触发与一般档、国家重要湿地档两项按面积罚款区间；开（围）垦与填埋逐项独立入参，填埋另须擅自（第28条第1项），经依法批准的围填项目（第32条）不触发，擅自与否未明时仅填埋一路保留未定、开（围）垦独立成立仍触发；破坏国家重要湿地为附加事实且未定不污染一般档，国家重要档替代还是并处待法学复核，面积以百分之一平方米为整数单位，责令停止违法行为、限期修复或者采取其他补救措施不在本结论内。"
      externalFacts := ["是否开（围）垦自然湿地",
        "是否填埋自然湿地",
+       "填埋是否擅自（未经依法批准）",
        "是否破坏国家重要湿地",
        "破坏湿地面积（百分之一平方米）"] },
-   fun reclaim fill national area =>
-     let conduct := reclaim.or fill
+   fun reclaim fill fillUnauthorized national area =>
+     let conduct := reclaim.or (fill.and fillUnauthorized)
      ⟨match conduct with
       | .established => perUnitFine 500 5000 area
       | _ => none,
@@ -277,65 +337,109 @@ theorem article53_triggers_iff (occupy overdue : FactStatus)
 
 theorem article54_paragraph1_established :
     (article54Paragraph1.expected .established .negated .negated
-        100).generalFine = some ⟨50000, 500000⟩ ∧
+        .negated 100).generalFine = some ⟨50000, 500000⟩ ∧
       (article54Paragraph1.expected .negated .established
-        .established 100).nationalFine = some ⟨100000, 1000000⟩ ∧
-      (article54Paragraph1.expected .negated .established .negated
-        100).trigger = .established := by
+        .established .established 100).nationalFine =
+        some ⟨100000, 1000000⟩ ∧
+      (article54Paragraph1.expected .negated .established
+        .established .negated 100).trigger = .established := by
   decide
 theorem article54_paragraph1_gates :
     (article54Paragraph1.expected .negated .negated .established
-        100).generalFine = none ∧
-      (article54Paragraph1.expected .established .negated
+        .established 100).generalFine = none ∧
+      (article54Paragraph1.expected .established .negated .negated
         .undetermined 100).generalFine = some ⟨50000, 500000⟩ ∧
-      (article54Paragraph1.expected .established .negated
+      (article54Paragraph1.expected .established .negated .negated
         .undetermined 100).nationalFine = none ∧
       (article54Paragraph1.expected .established .negated .negated
-        100).nationalFine = none ∧
+        .negated 100).nationalFine = none ∧
       (article54Paragraph1.expected .undetermined .negated
-        .established 100).generalFine = none ∧
-      (article54Paragraph1.expected .established .negated
+        .established .established 100).generalFine = none ∧
+      (article54Paragraph1.expected .established .negated .negated
         .established 0).generalFine = none ∧
-      (article54Paragraph1.expected .established .negated
-        .established (-100)).nationalFine = none := by
+      (article54Paragraph1.expected .established .negated .negated
+        .established (-100)).nationalFine = none ∧
+      (article54Paragraph1.expected .negated .established .negated
+        .negated 100).generalFine = none ∧
+      (article54Paragraph1.expected .negated .established .negated
+        .established 100).nationalFine = none ∧
+      (article54Paragraph1.expected .negated .established .negated
+        .negated 100).trigger = .negated ∧
+      (article54Paragraph1.expected .negated .established
+        .undetermined .negated 100).generalFine = none ∧
+      (article54Paragraph1.expected .negated .established
+        .undetermined .negated 100).trigger = .undetermined ∧
+      (article54Paragraph1.expected .established .established
+        .negated .negated 100).generalFine =
+        some ⟨50000, 500000⟩ := by
   decide
 theorem article54_paragraph1_general_fine_characterization
-    (reclaim fill national : FactStatus) (area : Int)
+    (reclaim fill fillUnauthorized national : FactStatus) (area : Int)
     (range : FineRange) :
-    (article54Paragraph1.expected reclaim fill national
-        area).generalFine = some range ↔
-      (reclaim = .established ∨ fill = .established) ∧ 0 < area ∧
-        range = ⟨area * 500, area * 5000⟩ := by
-  cases reclaim <;> cases fill <;>
-    simp only [article54Paragraph1, FactStatus.or]
+    (article54Paragraph1.expected reclaim fill fillUnauthorized
+        national area).generalFine = some range ↔
+      (reclaim = .established ∨
+          (fill = .established ∧
+            fillUnauthorized = .established)) ∧
+        0 < area ∧ range = ⟨area * 500, area * 5000⟩ := by
+  cases reclaim <;> cases fill <;> cases fillUnauthorized <;>
+    simp only [article54Paragraph1, FactStatus.or, FactStatus.and]
   all_goals
     first
       | (simp [perUnitFine]
          by_cases h : 0 < area <;> simp [h, eq_comm])
       | simp
 theorem article54_paragraph1_national_fine_characterization
-    (reclaim fill national : FactStatus) (area : Int)
+    (reclaim fill fillUnauthorized national : FactStatus) (area : Int)
     (range : FineRange) :
-    (article54Paragraph1.expected reclaim fill national
-        area).nationalFine = some range ↔
-      (reclaim = .established ∨ fill = .established) ∧
+    (article54Paragraph1.expected reclaim fill fillUnauthorized
+        national area).nationalFine = some range ↔
+      (reclaim = .established ∨
+          (fill = .established ∧
+            fillUnauthorized = .established)) ∧
         national = .established ∧ 0 < area ∧
         range = ⟨area * 1000, area * 10000⟩ := by
-  cases reclaim <;> cases fill <;> cases national <;>
-    simp only [article54Paragraph1, FactStatus.or,
-      FactStatus.and]
+  cases reclaim <;> cases fill <;> cases fillUnauthorized <;>
+    cases national <;>
+    simp only [article54Paragraph1, FactStatus.or, FactStatus.and]
   all_goals
     first
       | (simp [perUnitFine]
          by_cases h : 0 < area <;> simp [h, eq_comm])
       | simp
 theorem article54_paragraph1_trigger_iff
-    (reclaim fill national : FactStatus) (area : Int) :
-    (article54Paragraph1.expected reclaim fill national area).trigger =
-        .established ↔
-      reclaim = .established ∨ fill = .established := by
-  change (reclaim.or fill) = .established ↔ _
-  rw [factStatus_or_established_iff]
+    (reclaim fill fillUnauthorized national : FactStatus)
+    (area : Int) :
+    (article54Paragraph1.expected reclaim fill fillUnauthorized
+        national area).trigger = .established ↔
+      reclaim = .established ∨
+        (fill = .established ∧
+          fillUnauthorized = .established) := by
+  change (reclaim.or (fill.and fillUnauthorized)) =
+      .established ↔ _
+  rw [factStatus_or_established_iff,
+    factStatus_and_established_iff]
+theorem article54_paragraph1_trigger_negated_iff
+    (reclaim fill fillUnauthorized national : FactStatus)
+    (area : Int) :
+    (article54Paragraph1.expected reclaim fill fillUnauthorized
+        national area).trigger = .negated ↔
+      reclaim = .negated ∧
+        (fill = .negated ∨ fillUnauthorized = .negated) := by
+  cases reclaim <;> cases fill <;> cases fillUnauthorized <;>
+    simp [article54Paragraph1, FactStatus.or, FactStatus.and]
+theorem article54_paragraph1_trigger_undetermined_iff
+    (reclaim fill fillUnauthorized national : FactStatus)
+    (area : Int) :
+    (article54Paragraph1.expected reclaim fill fillUnauthorized
+        national area).trigger = .undetermined ↔
+      ¬ (reclaim = .established ∨
+          (fill = .established ∧
+            fillUnauthorized = .established)) ∧
+        ¬ (reclaim = .negated ∧
+          (fill = .negated ∨ fillUnauthorized = .negated)) := by
+  cases reclaim <;> cases fill <;> cases fillUnauthorized <;>
+    simp [article54Paragraph1, FactStatus.or, FactStatus.and]
 
 @[legal_model] def article54Paragraph2 :
     LegalModel (FactStatus → FactStatus → FactStatus →
@@ -391,41 +495,90 @@ theorem article54_paragraph2_trigger_iff
       drain = .established ∨ cut = .established := by
   change (drain.or cut) = .established ↔ _
   rw [factStatus_or_established_iff]
+theorem article54_paragraph2_trigger_negated_iff
+    (drain cut serious : FactStatus) :
+    (article54Paragraph2.expected drain cut serious).trigger =
+        .negated ↔
+      drain = .negated ∧ cut = .negated := by
+  cases drain <;> cases cut <;>
+    simp [article54Paragraph2, FactStatus.or]
+theorem article54_paragraph2_trigger_undetermined_iff
+    (drain cut serious : FactStatus) :
+    (article54Paragraph2.expected drain cut serious).trigger =
+        .undetermined ↔
+      (drain = .undetermined ∧ cut ≠ .established) ∨
+        (drain ≠ .established ∧ cut = .undetermined) := by
+  cases drain <;> cases cut <;>
+    simp [article54Paragraph2, FactStatus.or]
 
 @[legal_model] def article55 :
-    LegalModel (FactStatus → FactStatus → TriggerResult) :=
+    LegalModel (FactStatus → FactStatus → FactStatus →
+      TriggerResult) :=
   ⟨{ source := .inEdition ⟨"cn_07_020", "2022-06-01"⟩ 55 "1"
         "违反本法规定，向湿地引进或者放生外来物种的，依照《中华人民共和国生物安全法》等有关法律法规的规定处理、处罚。"
+     supporting := [⟨.inEdition ⟨"cn_07_020", "2022-06-01"⟩ 30 "4"
+        "禁止向湿地引进和放生外来物种，确需引进的应当进行科学评估，并依法取得批准。",
+       .relatedProvision, "第30条第4款确需引进经科学评估并依法取得批准者不属违法引进，单凭引进不触发转致；放生无此例外。"⟩]
      methods := [.literal]
-     conclusion := "向湿地引进或者放生外来物种的，触发依照生物安全法等有关法律法规的规定处理、处罚。"
-     scopeNote := "只核第55条转致处理、处罚触发；引进与放生逐项独立入参，转致的生物安全法等法律法规的具体处理、处罚不在本结论内。"
+     conclusion := "违反本法规定向湿地引进外来物种（确需引进未经科学评估、未依法取得批准或者未依批准实施），或者向湿地放生外来物种的，触发依照生物安全法等有关法律法规的规定处理、处罚。确需引进经科学评估、依法获批并依批准实施的，单凭引进不触发转致。"
+     scopeNote := "只核第55条转致处理、处罚触发；引进与放生逐项独立入参，引进另须违反本法（第30条第4款评估批准例外），违法性未明时仅引进一路保留未定、放生独立成立仍触发，转致的生物安全法等法律法规的具体处理、处罚不在本结论内。"
      externalFacts := ["是否向湿地引进外来物种",
+       "引进是否违反本法规定（未经科学评估、未依法取得批准或者未依批准实施）",
        "是否向湿地放生外来物种"] },
-   fun introduce release => ⟨introduce.or release⟩⟩
+   fun introduce introduceUnlawful release =>
+     ⟨(introduce.and introduceUnlawful).or release⟩⟩
 
 theorem article55_established :
-    (article55.expected .established .negated).trigger =
-        .established ∧
-      (article55.expected .negated .established).trigger =
+    (article55.expected .established .established
+        .negated).trigger = .established ∧
+      (article55.expected .negated .negated .established).trigger =
         .established := by
   decide
 theorem article55_gates :
-    (article55.expected .negated .negated).trigger = .negated ∧
-      (article55.expected .undetermined .negated).trigger =
-        .undetermined ∧
-      (article55.expected .established .undetermined).trigger =
-        .established := by
+    (article55.expected .negated .negated .negated).trigger =
+        .negated ∧
+      (article55.expected .undetermined .established
+        .negated).trigger = .undetermined ∧
+      (article55.expected .established .established
+        .undetermined).trigger = .established ∧
+      (article55.expected .established .negated .negated).trigger =
+        .negated ∧
+      (article55.expected .established .undetermined
+        .negated).trigger = .undetermined ∧
+      (article55.expected .established .negated
+        .established).trigger = .established := by
   decide
-theorem article55_trigger_iff (introduce release : FactStatus) :
-    (article55.expected introduce release).trigger = .established ↔
-      introduce = .established ∨ release = .established := by
-  change (introduce.or release) = .established ↔ _
-  rw [factStatus_or_established_iff]
-theorem article55_trigger_negated_iff (introduce release : FactStatus) :
-    (article55.expected introduce release).trigger = .negated ↔
-      introduce = .negated ∧ release = .negated := by
-  change (introduce.or release) = .negated ↔ _
-  rw [factStatus_or_negated_iff]
+theorem article55_trigger_iff
+    (introduce introduceUnlawful release : FactStatus) :
+    (article55.expected introduce introduceUnlawful release).trigger =
+        .established ↔
+      (introduce = .established ∧
+          introduceUnlawful = .established) ∨
+        release = .established := by
+  change ((introduce.and introduceUnlawful).or release) =
+      .established ↔ _
+  rw [factStatus_or_established_iff,
+    factStatus_and_established_iff]
+theorem article55_trigger_negated_iff
+    (introduce introduceUnlawful release : FactStatus) :
+    (article55.expected introduce introduceUnlawful release).trigger =
+        .negated ↔
+      (introduce = .negated ∨ introduceUnlawful = .negated) ∧
+        release = .negated := by
+  cases introduce <;> cases introduceUnlawful <;> cases release <;>
+    simp [article55, FactStatus.and, FactStatus.or]
+theorem article55_trigger_undetermined_iff
+    (introduce introduceUnlawful release : FactStatus) :
+    (article55.expected introduce introduceUnlawful release).trigger =
+        .undetermined ↔
+      ¬ ((introduce = .established ∧
+            introduceUnlawful = .established) ∨
+          release = .established) ∧
+        ¬ ((introduce = .negated ∨
+            introduceUnlawful = .negated) ∧
+          release = .negated) := by
+  cases introduce <;> cases introduceUnlawful <;> cases release <;>
+    simp [article55, FactStatus.and, FactStatus.or]
 
 @[legal_model] def article56Paragraph1 :
     LegalModel (FactStatus → Int → FactStatus → FactStatus → Nat →
@@ -562,154 +715,284 @@ theorem article56_paragraph2_trigger_iff
       release = .established ∨ plant = .established := by
   change (release.or plant) = .established ↔ _
   rw [factStatus_or_established_iff]
+theorem article56_paragraph2_trigger_negated_iff
+    (release plant serious : FactStatus) :
+    (article56Paragraph2.expected release plant serious).trigger =
+        .negated ↔
+      release = .negated ∧ plant = .negated := by
+  cases release <;> cases plant <;>
+    simp [article56Paragraph2, FactStatus.or]
+theorem article56_paragraph2_trigger_undetermined_iff
+    (release plant serious : FactStatus) :
+    (article56Paragraph2.expected release plant serious).trigger =
+        .undetermined ↔
+      (release = .undetermined ∧ plant ≠ .established) ∨
+        (release ≠ .established ∧ plant = .undetermined) := by
+  cases release <;> cases plant <;>
+    simp [article56Paragraph2, FactStatus.or]
 
 @[legal_model] def article57Paragraph1 :
-    LegalModel (FactStatus → Int → FineTriggerResult) :=
+    LegalModel (FactStatus → FactStatus → Int → FineTriggerResult) :=
   ⟨{ source := .inEdition ⟨"cn_07_020", "2022-06-01"⟩ 57 "1"
         "违反本法规定开采泥炭的，由县级以上人民政府林业草原等有关主管部门按照职责分工责令停止违法行为，限期修复湿地或者采取其他补救措施，没收违法所得，并按照采挖泥炭体积，处每立方米二千元以上一万元以下罚款。"
+     supporting := [⟨.inEdition ⟨"cn_07_020", "2022-06-01"⟩ 35 "3"
+        "禁止在泥炭沼泽湿地开采泥炭或者擅自开采地下水；",
+       .relatedProvision, "第35条第3款禁止在泥炭沼泽湿地开采泥炭，本法禁采范围外且无其他违法依据的开采不触发本款没收与罚款。"⟩]
      methods := [.literal]
-     conclusion := "开采泥炭的，触发没收违法所得，并按照采挖泥炭体积处每立方米二千元以上一万元以下罚款。"
-     scopeNote := "只核第57条第1款没收违法所得触发与按体积罚款区间；体积以百分之一立方米为整数单位，责令停止违法行为、限期修复或者采取其他补救措施不在本结论内。"
+     conclusion := "违反本法规定开采泥炭的，触发没收违法所得，并按照采挖泥炭体积处每立方米二千元以上一万元以下罚款。本法禁采范围外且无其他违法依据的开采不触发本款没收与罚款。"
+     scopeNote := "只核第57条第1款没收违法所得触发与按体积罚款区间；开采另须违反本法（第35条第3款泥炭沼泽湿地禁采等），违法范围未明时没收保留未定且罚款无结果，体积以百分之一立方米为整数单位，责令停止违法行为、限期修复或者采取其他补救措施不在本结论内。"
      externalFacts := ["是否开采泥炭",
+       "开采是否违反本法规定（如在泥炭沼泽湿地开采）",
        "采挖泥炭体积（百分之一立方米）"] },
-   fun mining volume =>
-     ⟨match mining with
+   fun mining miningUnlawful volume =>
+     let conduct := mining.and miningUnlawful
+     ⟨match conduct with
       | .established => perUnitFine 2000 10000 volume
-      | _ => none, mining⟩⟩
+      | _ => none, conduct⟩⟩
 
 theorem article57_paragraph1_established :
-    (article57Paragraph1.expected .established 50).fine =
-        some ⟨100000, 500000⟩ ∧
-      (article57Paragraph1.expected .established 50).trigger =
-        .established := by
+    (article57Paragraph1.expected .established .established
+        50).fine = some ⟨100000, 500000⟩ ∧
+      (article57Paragraph1.expected .established .established
+        50).trigger = .established := by
   decide
 theorem article57_paragraph1_gates :
-    (article57Paragraph1.expected .negated 50).fine = none ∧
-      (article57Paragraph1.expected .undetermined 50).fine = none ∧
-      (article57Paragraph1.expected .undetermined 50).trigger =
-        .undetermined ∧
-      (article57Paragraph1.expected .established 0).fine = none ∧
-      (article57Paragraph1.expected .established (-50)).fine =
-        none := by
+    (article57Paragraph1.expected .negated .established 50).fine =
+        none ∧
+      (article57Paragraph1.expected .undetermined .established
+        50).fine = none ∧
+      (article57Paragraph1.expected .undetermined .established
+        50).trigger = .undetermined ∧
+      (article57Paragraph1.expected .established .established
+        0).fine = none ∧
+      (article57Paragraph1.expected .established .established
+        (-50)).fine = none ∧
+      (article57Paragraph1.expected .established .negated 50).fine =
+        none ∧
+      (article57Paragraph1.expected .established .negated
+        50).trigger = .negated ∧
+      (article57Paragraph1.expected .established .undetermined
+        50).fine = none ∧
+      (article57Paragraph1.expected .established .undetermined
+        50).trigger = .undetermined := by
   decide
 theorem article57_paragraph1_fine_characterization
-    (mining : FactStatus) (volume : Int) (range : FineRange) :
-    (article57Paragraph1.expected mining volume).fine =
-        some range ↔
-      mining = .established ∧ 0 < volume ∧
-        range = ⟨volume * 2000, volume * 10000⟩ := by
-  cases mining <;> simp only [article57Paragraph1 ]
-  · simp [perUnitFine]
-    by_cases h : 0 < volume <;> simp [h, eq_comm]
-  · simp
-  · simp
-theorem article57_paragraph1_trigger_iff (mining : FactStatus)
-    (volume : Int) :
-    (article57Paragraph1.expected mining volume).trigger =
-        .established ↔ mining = .established := by
-  change (mining = .established ↔ mining = .established)
-  exact Iff.rfl
+    (mining miningUnlawful : FactStatus) (volume : Int)
+    (range : FineRange) :
+    (article57Paragraph1.expected mining miningUnlawful
+        volume).fine = some range ↔
+      mining = .established ∧ miningUnlawful = .established ∧
+        0 < volume ∧ range = ⟨volume * 2000, volume * 10000⟩ := by
+  cases mining <;> cases miningUnlawful <;>
+    simp only [article57Paragraph1, FactStatus.and]
+  all_goals
+    first
+      | (simp [perUnitFine]
+         by_cases h : 0 < volume <;> simp [h, eq_comm])
+      | simp
+theorem article57_paragraph1_trigger_iff
+    (mining miningUnlawful : FactStatus) (volume : Int) :
+    (article57Paragraph1.expected mining miningUnlawful
+        volume).trigger = .established ↔
+      mining = .established ∧ miningUnlawful = .established := by
+  change (mining.and miningUnlawful) = .established ↔ _
+  rw [factStatus_and_established_iff]
+theorem article57_paragraph1_trigger_negated_iff
+    (mining miningUnlawful : FactStatus) (volume : Int) :
+    (article57Paragraph1.expected mining miningUnlawful
+        volume).trigger = .negated ↔
+      mining = .negated ∨ miningUnlawful = .negated := by
+  cases mining <;> cases miningUnlawful <;>
+    simp [article57Paragraph1, FactStatus.and]
+theorem article57_paragraph1_trigger_undetermined_iff
+    (mining miningUnlawful : FactStatus) (volume : Int) :
+    (article57Paragraph1.expected mining miningUnlawful
+        volume).trigger = .undetermined ↔
+      (mining = .undetermined ∧ miningUnlawful ≠ .negated) ∨
+        (mining ≠ .negated ∧ miningUnlawful = .undetermined) := by
+  cases mining <;> cases miningUnlawful <;>
+    simp [article57Paragraph1, FactStatus.and]
 
 @[legal_model] def article57Paragraph2 :
-    LegalModel (FactStatus → FactStatus → FineTriggerResult) :=
+    LegalModel (FactStatus → FactStatus → FactStatus →
+      FineTriggerResult) :=
   ⟨{ source := .inEdition ⟨"cn_07_020", "2022-06-01"⟩ 57 "2"
         "违反本法规定，从泥炭沼泽湿地向外排水的，由县级以上人民政府林业草原主管部门责令停止违法行为，限期修复湿地或者采取其他补救措施，没收违法所得，并处一万元以上十万元以下罚款；情节严重的，并处十万元以上一百万元以下罚款。"
+     supporting := [⟨.inEdition ⟨"cn_07_020", "2022-06-01"⟩ 35 "3"
+        "禁止将泥炭沼泽湿地蓄水向外排放，因防灾减灾需要的除外。",
+       .relatedProvision, "第35条第3款防灾减灾需要排放为例外，例外成立不触发本款没收与罚款，例外未明保留未定。"⟩]
      methods := [.literal]
-     conclusion := "从泥炭沼泽湿地向外排水的，触发没收违法所得，并处一万元以上十万元以下罚款；情节严重的，处十万元以上一百万元以下罚款，两档在十万元相接。"
-     scopeNote := "只核第57条第2款没收违法所得触发与罚款档次；情节严重未定时罚款区间无结果且不污染没收触发，责令停止违法行为、限期修复或者采取其他补救措施不在本结论内。"
+     conclusion := "违反本法规定从泥炭沼泽湿地向外排水（非因防灾减灾需要）的，触发没收违法所得，并处一万元以上十万元以下罚款；情节严重的，处十万元以上一百万元以下罚款，两档在十万元相接。因防灾减灾需要排放的，不触发本款没收与罚款。"
+     scopeNote := "只核第57条第2款没收违法所得触发与罚款档次；排水另须非因防灾减灾需要（第35条第3款例外），防灾减灾需要成立时无档且不没收、需要未明时无档且没收保留未定，情节严重未定时罚款区间无结果且不污染没收触发，责令停止违法行为、限期修复或者采取其他补救措施不在本结论内。"
      externalFacts := ["是否从泥炭沼泽湿地向外排水",
+       "排水是否因防灾减灾需要",
        "是否情节严重"] },
-   fun drainage serious =>
-     ⟨match drainage, serious with
+   fun drainage disasterNeed serious =>
+     let conduct := drainage.and disasterNeed.not
+     ⟨match conduct, serious with
       | .established, .negated => some ⟨1000000, 10000000⟩
       | .established, .established => some ⟨10000000, 100000000⟩
-      | _, _ => none, drainage⟩⟩
+      | _, _ => none, conduct⟩⟩
 
 theorem article57_paragraph2_established :
-    (article57Paragraph2.expected .established .negated).fine =
-        some ⟨1000000, 10000000⟩ ∧
-      (article57Paragraph2.expected .established .established).fine =
-        some ⟨10000000, 100000000⟩ ∧
-      (article57Paragraph2.expected .established
+    (article57Paragraph2.expected .established .negated
+        .negated).fine = some ⟨1000000, 10000000⟩ ∧
+      (article57Paragraph2.expected .established .negated
+        .established).fine = some ⟨10000000, 100000000⟩ ∧
+      (article57Paragraph2.expected .established .negated
         .undetermined).trigger = .established := by
   decide
 theorem article57_paragraph2_gates :
-    (article57Paragraph2.expected .established .undetermined).fine =
-        none ∧
-      (article57Paragraph2.expected .negated .established).fine =
-        none ∧
-      (article57Paragraph2.expected .undetermined .negated).fine =
-        none ∧
-      (article57Paragraph2.expected .undetermined .negated).trigger =
-        .undetermined := by
+    (article57Paragraph2.expected .established .negated
+        .undetermined).fine = none ∧
+      (article57Paragraph2.expected .negated .negated
+        .established).fine = none ∧
+      (article57Paragraph2.expected .undetermined .negated
+        .negated).fine = none ∧
+      (article57Paragraph2.expected .undetermined .negated
+        .negated).trigger = .undetermined ∧
+      (article57Paragraph2.expected .established .established
+        .negated).fine = none ∧
+      (article57Paragraph2.expected .established .established
+        .established).fine = none ∧
+      (article57Paragraph2.expected .established .established
+        .negated).trigger = .negated ∧
+      (article57Paragraph2.expected .established .undetermined
+        .negated).fine = none ∧
+      (article57Paragraph2.expected .established .undetermined
+        .established).fine = none ∧
+      (article57Paragraph2.expected .established .undetermined
+        .negated).trigger = .undetermined := by
   decide
 theorem article57_paragraph2_fine_characterization
-    (drainage serious : FactStatus) (range : FineRange) :
-    (article57Paragraph2.expected drainage serious).fine =
-        some range ↔
-      (drainage = .established ∧ serious = .negated ∧
-          range = ⟨1000000, 10000000⟩) ∨
-        (drainage = .established ∧ serious = .established ∧
+    (drainage disasterNeed serious : FactStatus)
+    (range : FineRange) :
+    (article57Paragraph2.expected drainage disasterNeed
+        serious).fine = some range ↔
+      (drainage = .established ∧ disasterNeed = .negated ∧
+          serious = .negated ∧ range = ⟨1000000, 10000000⟩) ∨
+        (drainage = .established ∧ disasterNeed = .negated ∧
+          serious = .established ∧
           range = ⟨10000000, 100000000⟩) := by
-  cases drainage <;> cases serious <;>
-    simp [article57Paragraph2, eq_comm]
+  cases drainage <;> cases disasterNeed <;> cases serious <;>
+    simp [article57Paragraph2, FactStatus.and, FactStatus.not,
+      eq_comm]
 theorem article57_paragraph2_trigger_iff
-    (drainage serious : FactStatus) :
-    (article57Paragraph2.expected drainage serious).trigger =
-        .established ↔ drainage = .established := by
-  change (drainage = .established ↔ drainage = .established)
-  exact Iff.rfl
+    (drainage disasterNeed serious : FactStatus) :
+    (article57Paragraph2.expected drainage disasterNeed
+        serious).trigger = .established ↔
+      drainage = .established ∧ disasterNeed = .negated := by
+  cases drainage <;> cases disasterNeed <;>
+    simp [article57Paragraph2, FactStatus.and, FactStatus.not]
+theorem article57_paragraph2_trigger_negated_iff
+    (drainage disasterNeed serious : FactStatus) :
+    (article57Paragraph2.expected drainage disasterNeed
+        serious).trigger = .negated ↔
+      drainage = .negated ∨ disasterNeed = .established := by
+  cases drainage <;> cases disasterNeed <;>
+    simp [article57Paragraph2, FactStatus.and, FactStatus.not]
+theorem article57_paragraph2_trigger_undetermined_iff
+    (drainage disasterNeed serious : FactStatus) :
+    (article57Paragraph2.expected drainage disasterNeed
+        serious).trigger = .undetermined ↔
+      (drainage = .undetermined ∧
+          disasterNeed ≠ .established) ∨
+        (drainage ≠ .negated ∧ disasterNeed = .undetermined) := by
+  cases drainage <;> cases disasterNeed <;>
+    simp [article57Paragraph2, FactStatus.and, FactStatus.not]
 
 @[legal_model] def article58 :
-    LegalModel (FactStatus → FactStatus → FactStatus →
+    LegalModel (FactStatus → FactStatus → FactStatus → FactStatus →
       FineTriggerResult) :=
   ⟨{ source := .inEdition ⟨"cn_07_020", "2022-06-01"⟩ 58 "1"
         "违反本法规定，未编制修复方案修复湿地或者未按照修复方案修复湿地，造成湿地破坏的，由省级以上人民政府林业草原主管部门责令改正，处十万元以上一百万元以下罚款。"
+     supporting := [⟨.inEdition ⟨"cn_07_020", "2022-06-01"⟩ 42 "1"
+        "修复重要湿地应当编制湿地修复方案。",
+       .relatedProvision, "第42条第1款修复重要湿地应当编制修复方案，方案义务适用须先核定。"⟩,
+      ⟨.inEdition ⟨"cn_07_020", "2022-06-01"⟩ 43 "1"
+        "修复重要湿地应当按照经批准的湿地修复方案进行修复。",
+       .relatedProvision, "第43条第1款修复重要湿地应当按照经批准的修复方案进行修复，方案义务适用须先核定。"⟩]
      methods := [.literal]
-     conclusion := "未编制修复方案修复湿地或者未按照修复方案修复湿地，造成湿地破坏的，处十万元以上一百万元以下罚款。"
-     scopeNote := "只核第58条罚款区间与行为触发；未编制修复方案与未按照修复方案逐项独立入参，造成湿地破坏为合取要件，责令改正不在本结论内。"
-     externalFacts := ["是否未编制修复方案修复湿地",
+     conclusion := "依法负有修复方案义务者违反本法规定，未编制修复方案修复湿地或者未按照修复方案修复湿地，造成湿地破坏的，处十万元以上一百万元以下罚款。方案义务是否适用尚未核实时，不得直接断定违反本法。"
+     scopeNote := "只核第58条罚款区间与行为触发；依法负有编制、按照修复方案修复义务（第42、43条重要湿地修复等）为先行入参，义务未明时触发保留未定且罚款无结果、义务不适用时不触发，未编制修复方案与未按照修复方案逐项独立入参，造成湿地破坏为合取要件，责令改正不在本结论内；不倒推一切一般湿地均免罚，义务适用由外部依法核定。"
+     externalFacts := ["是否依法负有编制、按照修复方案修复湿地的义务",
+       "是否未编制修复方案修复湿地",
        "是否未按照修复方案修复湿地",
        "是否造成湿地破坏"] },
-   fun noPlan notPerPlan damage =>
-     let conduct := (noPlan.or notPerPlan).and damage
+   fun planDuty noPlan notPerPlan damage =>
+     let conduct := planDuty.and ((noPlan.or notPerPlan).and damage)
      ⟨match conduct with
       | .established => some ⟨10000000, 100000000⟩
       | _ => none, conduct⟩⟩
 
 theorem article58_established :
-    (article58.expected .established .negated .established).fine =
-        some ⟨10000000, 100000000⟩ ∧
-      (article58.expected .negated .established .established).fine =
-        some ⟨10000000, 100000000⟩ := by
+    (article58.expected .established .established .negated
+        .established).fine = some ⟨10000000, 100000000⟩ ∧
+      (article58.expected .established .negated .established
+        .established).fine = some ⟨10000000, 100000000⟩ := by
   decide
 theorem article58_gates :
-    (article58.expected .established .negated .negated).fine =
-        none ∧
-      (article58.expected .negated .negated .established).fine =
-        none ∧
-      (article58.expected .established .negated
+    (article58.expected .established .established .negated
+        .negated).fine = none ∧
+      (article58.expected .established .negated .negated
+        .established).fine = none ∧
+      (article58.expected .established .established .negated
         .undetermined).fine = none ∧
-      (article58.expected .established .undetermined
+      (article58.expected .established .established .undetermined
         .established).fine = some ⟨10000000, 100000000⟩ ∧
-      (article58.expected .undetermined .negated
-        .established).trigger = .undetermined := by
+      (article58.expected .established .undetermined .negated
+        .established).trigger = .undetermined ∧
+      (article58.expected .undetermined .established .negated
+        .established).fine = none ∧
+      (article58.expected .undetermined .established .negated
+        .established).trigger = .undetermined ∧
+      (article58.expected .negated .established .negated
+        .established).fine = none ∧
+      (article58.expected .negated .established .negated
+        .established).trigger = .negated := by
   decide
 theorem article58_fine_characterization
-    (noPlan notPerPlan damage : FactStatus) (range : FineRange) :
-    (article58.expected noPlan notPerPlan damage).fine =
+    (planDuty noPlan notPerPlan damage : FactStatus)
+    (range : FineRange) :
+    (article58.expected planDuty noPlan notPerPlan damage).fine =
         some range ↔
-      (noPlan = .established ∨ notPerPlan = .established) ∧
+      planDuty = .established ∧
+        (noPlan = .established ∨ notPerPlan = .established) ∧
         damage = .established ∧ range = ⟨10000000, 100000000⟩ := by
-  cases noPlan <;> cases notPerPlan <;> cases damage <;>
+  cases planDuty <;> cases noPlan <;> cases notPerPlan <;>
+    cases damage <;>
     simp [article58, FactStatus.or, FactStatus.and, eq_comm]
-theorem article58_trigger_iff (noPlan notPerPlan damage : FactStatus) :
-    (article58.expected noPlan notPerPlan damage).trigger =
+theorem article58_trigger_iff
+    (planDuty noPlan notPerPlan damage : FactStatus) :
+    (article58.expected planDuty noPlan notPerPlan damage).trigger =
         .established ↔
-      (noPlan = .established ∨ notPerPlan = .established) ∧
+      planDuty = .established ∧
+        (noPlan = .established ∨ notPerPlan = .established) ∧
         damage = .established := by
-  change (((noPlan.or notPerPlan)).and damage) = .established ↔ _
-  rw [factStatus_and_established_iff, factStatus_or_established_iff]
+  cases planDuty <;> cases noPlan <;> cases notPerPlan <;>
+    cases damage <;>
+    simp [article58, FactStatus.or, FactStatus.and]
+theorem article58_trigger_negated_iff
+    (planDuty noPlan notPerPlan damage : FactStatus) :
+    (article58.expected planDuty noPlan notPerPlan damage).trigger =
+        .negated ↔
+      planDuty = .negated ∨ damage = .negated ∨
+        (noPlan = .negated ∧ notPerPlan = .negated) := by
+  cases planDuty <;> cases noPlan <;> cases notPerPlan <;>
+    cases damage <;>
+    simp [article58, FactStatus.or, FactStatus.and]
+theorem article58_trigger_undetermined_iff
+    (planDuty noPlan notPerPlan damage : FactStatus) :
+    (article58.expected planDuty noPlan notPerPlan damage).trigger =
+        .undetermined ↔
+      ¬ (planDuty = .established ∧
+          (noPlan = .established ∨ notPerPlan = .established) ∧
+          damage = .established) ∧
+        ¬ (planDuty = .negated ∨ damage = .negated ∨
+          (noPlan = .negated ∧ notPerPlan = .negated)) := by
+  cases planDuty <;> cases noPlan <;> cases notPerPlan <;>
+    cases damage <;>
+    simp [article58, FactStatus.or, FactStatus.and]
 
 @[legal_model] def article59 :
     LegalModel (FactStatus → FactStatus → FactStatus →
@@ -759,6 +1042,31 @@ theorem article59_second_trigger_iff
         .established ↔ lostCapacity = .established := by
   change (lostCapacity = .established ↔ lostCapacity = .established)
   exact Iff.rfl
+theorem article59_first_trigger_negated_iff
+    (overdue notPerPlan lostCapacity : FactStatus) :
+    (article59.expected overdue notPerPlan lostCapacity).firstTrigger =
+        .negated ↔
+      overdue = .negated ∧ notPerPlan = .negated := by
+  cases overdue <;> cases notPerPlan <;>
+    simp [article59, FactStatus.or]
+theorem article59_first_trigger_undetermined_iff
+    (overdue notPerPlan lostCapacity : FactStatus) :
+    (article59.expected overdue notPerPlan lostCapacity).firstTrigger =
+        .undetermined ↔
+      (overdue = .undetermined ∧ notPerPlan ≠ .established) ∨
+        (overdue ≠ .established ∧ notPerPlan = .undetermined) := by
+  cases overdue <;> cases notPerPlan <;>
+    simp [article59, FactStatus.or]
+theorem article59_second_trigger_negated_iff
+    (overdue notPerPlan lostCapacity : FactStatus) :
+    (article59.expected overdue notPerPlan lostCapacity).secondTrigger =
+        .negated ↔ lostCapacity = .negated := by
+  cases lostCapacity <;> simp [article59]
+theorem article59_second_trigger_undetermined_iff
+    (overdue notPerPlan lostCapacity : FactStatus) :
+    (article59.expected overdue notPerPlan lostCapacity).secondTrigger =
+        .undetermined ↔ lostCapacity = .undetermined := by
+  cases lostCapacity <;> simp [article59]
 
 @[legal_model] def article60 :
     LegalModel (FactStatus → FactStatus → FactStatus →
@@ -812,6 +1120,24 @@ theorem article60_trigger_iff (refuse obstruct serious : FactStatus) :
         serious = .established := by
   change (((refuse.or obstruct)).and serious) = .established ↔ _
   rw [factStatus_and_established_iff, factStatus_or_established_iff]
+theorem article60_trigger_negated_iff
+    (refuse obstruct serious : FactStatus) :
+    (article60.expected refuse obstruct serious).trigger =
+        .negated ↔
+      (refuse = .negated ∧ obstruct = .negated) ∨
+        serious = .negated := by
+  cases refuse <;> cases obstruct <;> cases serious <;>
+    simp [article60, FactStatus.or, FactStatus.and]
+theorem article60_trigger_undetermined_iff
+    (refuse obstruct serious : FactStatus) :
+    (article60.expected refuse obstruct serious).trigger =
+        .undetermined ↔
+      ¬ ((refuse = .established ∨ obstruct = .established) ∧
+          serious = .established) ∧
+        ¬ ((refuse = .negated ∧ obstruct = .negated) ∨
+          serious = .negated) := by
+  cases refuse <;> cases obstruct <;> cases serious <;>
+    simp [article60, FactStatus.or, FactStatus.and]
 
 @[legal_model] def article61 :
     LegalModel (FactStatus → FactStatus → FactStatus →
@@ -859,6 +1185,36 @@ theorem article61_second_trigger_iff
       damage = .established ∧ legalOrg = .established := by
   change (damage.and legalOrg) = .established ↔ _
   rw [factStatus_and_established_iff]
+theorem article61_first_trigger_negated_iff
+    (damage stateOrgan legalOrg : FactStatus) :
+    (article61.expected damage stateOrgan legalOrg).firstTrigger =
+        .negated ↔
+      damage = .negated ∨ stateOrgan = .negated := by
+  cases damage <;> cases stateOrgan <;>
+    simp [article61, FactStatus.and]
+theorem article61_first_trigger_undetermined_iff
+    (damage stateOrgan legalOrg : FactStatus) :
+    (article61.expected damage stateOrgan legalOrg).firstTrigger =
+        .undetermined ↔
+      (damage = .undetermined ∧ stateOrgan ≠ .negated) ∨
+        (damage ≠ .negated ∧ stateOrgan = .undetermined) := by
+  cases damage <;> cases stateOrgan <;>
+    simp [article61, FactStatus.and]
+theorem article61_second_trigger_negated_iff
+    (damage stateOrgan legalOrg : FactStatus) :
+    (article61.expected damage stateOrgan legalOrg).secondTrigger =
+        .negated ↔
+      damage = .negated ∨ legalOrg = .negated := by
+  cases damage <;> cases legalOrg <;>
+    simp [article61, FactStatus.and]
+theorem article61_second_trigger_undetermined_iff
+    (damage stateOrgan legalOrg : FactStatus) :
+    (article61.expected damage stateOrgan legalOrg).secondTrigger =
+        .undetermined ↔
+      (damage = .undetermined ∧ legalOrg ≠ .negated) ∨
+        (damage ≠ .negated ∧ legalOrg = .undetermined) := by
+  cases damage <;> cases legalOrg <;>
+    simp [article61, FactStatus.and]
 
 @[legal_model] def article62 :
     LegalModel (FactStatus → FactStatus → TwoTriggerResult) :=
@@ -890,7 +1246,15 @@ theorem article62_gates :
       (article62.expected .established .undetermined).secondTrigger =
         .undetermined ∧
       (article62.expected .negated .negated).firstTrigger =
-        .negated := by
+        .negated ∧
+      (article62.expected .undetermined .negated).firstTrigger =
+        .undetermined ∧
+      (article62.expected .undetermined .negated).secondTrigger =
+        .negated ∧
+      (article62.expected .undetermined .undetermined).firstTrigger =
+        .undetermined ∧
+      (article62.expected .undetermined .undetermined).secondTrigger =
+        .undetermined := by
   decide
 theorem article62_first_trigger_iff (publicSecurity crime : FactStatus) :
     (article62.expected publicSecurity crime).firstTrigger =
@@ -903,5 +1267,31 @@ theorem article62_second_trigger_iff (publicSecurity crime : FactStatus) :
         .established ↔ crime = .established := by
   change (crime = .established ↔ crime = .established)
   exact Iff.rfl
+theorem article62_triggers_eq (publicSecurity crime : FactStatus) :
+    (article62.expected publicSecurity crime).firstTrigger =
+        publicSecurity ∧
+      (article62.expected publicSecurity crime).secondTrigger =
+        crime := by
+  exact ⟨rfl, rfl⟩
+theorem article62_first_trigger_negated_iff
+    (publicSecurity crime : FactStatus) :
+    (article62.expected publicSecurity crime).firstTrigger =
+        .negated ↔ publicSecurity = .negated := by
+  cases publicSecurity <;> simp [article62]
+theorem article62_first_trigger_undetermined_iff
+    (publicSecurity crime : FactStatus) :
+    (article62.expected publicSecurity crime).firstTrigger =
+        .undetermined ↔ publicSecurity = .undetermined := by
+  cases publicSecurity <;> simp [article62]
+theorem article62_second_trigger_negated_iff
+    (publicSecurity crime : FactStatus) :
+    (article62.expected publicSecurity crime).secondTrigger =
+        .negated ↔ crime = .negated := by
+  cases crime <;> simp [article62]
+theorem article62_second_trigger_undetermined_iff
+    (publicSecurity crime : FactStatus) :
+    (article62.expected publicSecurity crime).secondTrigger =
+        .undetermined ↔ crime = .undetermined := by
+  cases crime <;> simp [article62]
 
 end CnLaw.Semantics.Ecology.WetlandProtection.PenaltyTiers
