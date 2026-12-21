@@ -15,7 +15,7 @@
 | 84 | 使用的种畜禽不符合种用标准时，违法所得在五千元以上并处违法所得一倍以上二倍以下罚款，没有违法所得（以零计）或者不足五千元并处一千元以上五千元以下罚款，两档在五千元一点相接（四千九百九十九元九角九分仍为低档）；违法所得为负数区间无结果但没收触发仍成立。 | `article84_established`, `article84_gates`, `article84_fine_characterization`, `article84_trigger_iff` |
 | 86 | 兴办畜禽养殖场未备案、未建立养殖档案或者未按照规定保存养殖档案任一确立时，可以处一万元以下罚款（下限为零）并触发责令限期改正。 | `article86_established`, `article86_gates`, `article86_fine_characterization`, `article86_trigger_iff` |
 | 87 | 违反第四十三条规定养殖畜禽时，触发依照有关法律、行政法规的规定处理、处罚。 | `article87_established`, `article87_gates`, `article87_trigger_iff`, `article87_trigger_negated_iff` |
-| 88.1 | 销售的种畜禽未附具合格证明、未附具家畜系谱，销售收购应当加施标识而没有标识的畜禽，或者重复使用畜禽标识任一确立时，可以处二千元以下罚款（下限为零）并触发责令改正。 | `article88Paragraph1_established`, `article88Paragraph1_gates`, `article88Paragraph1_fine_characterization`, `article88Paragraph1_trigger_iff` |
+| 88.1 | 销售的种畜禽未附具合格证明、销售的种畜未附具家畜系谱（依第30条系谱只附于种畜，销售种禽未附具家畜系谱不触发，物种待核保留未定），销售收购应当加施标识而没有标识的畜禽，或者重复使用畜禽标识任一确立时，可以处二千元以下罚款（下限为零）并触发责令改正。 | `article88Paragraph1_established`, `article88Paragraph1_gates`, `article88Paragraph1_pedigree_species`, `article88Paragraph1_fine_characterization`, `article88Paragraph1_trigger_iff`, `article88Paragraph1_trigger_negated_iff` |
 | 88.2 | 销售的种畜禽未附具检疫证明、伪造变造畜禽标识，或者持有使用伪造变造的畜禽标识任一确立时，触发依照动物防疫法有关规定追究法律责任。 | `article88Paragraph2_established`, `article88Paragraph2_gates`, `article88Paragraph2_trigger_iff`, `article88Paragraph2_trigger_negated_iff` |
 | 89 | 未经定点从事畜禽屠宰活动时，触发依照有关法律法规的规定处理、处罚；未经定点与从事屠宰活动任一否定则不触发。 | `article89_established`, `article89_gates`, `article89_trigger_iff`, `article89_trigger_negated_iff` |
 | 90 | 发现畜禽屠宰企业不再具备本法规定条件时触发责令停业整顿并限期整改；逾期仍未达到条件时触发责令关闭；对实行定点屠宰管理的，触发吊销定点屠宰证书；逾期未定不污染停业整顿触发。 | `article90_established`, `article90_gates`, `article90_triggers_iff`, `article90_third_trigger_negated_iff` |

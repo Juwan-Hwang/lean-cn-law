@@ -243,6 +243,18 @@
     "law_id": "cn_05_037",
     "article": "88",
     "module": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers.article88Paragraph1_pedigree_species"
+  },
+  {
+    "law_id": "cn_05_037",
+    "article": "88",
+    "module": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers.article88Paragraph1_trigger_negated_iff"
+  },
+  {
+    "law_id": "cn_05_037",
+    "article": "88",
+    "module": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers",
     "theorem": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers.article88Paragraph2_established"
   },
   {

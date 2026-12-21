@@ -22,8 +22,9 @@ import CnLaw.Kernel.Organization
 养殖场未备案、未建立或者未保存养殖档案的罚款
 与责令限期改正触发；第87条违反第四十三条养殖
 畜禽依照有关法律、行政法规处理处罚触发；
-第88条第1款未附具合格证明、家畜系谱等三类
-行为的罚款与责令改正触发、第2款未附具检疫
+第88条第1款未附具合格证明、家畜系谱（依第30条
+仅销售的种畜须附具，种禽无此义务）等行为的
+罚款与责令改正触发、第2款未附具检疫
 证明、伪造变造畜禽标识等依照动物防疫法追究
 责任触发；第89条未经定点从事畜禽屠宰活动依照
 有关法律法规处理处罚触发；第90条畜禽屠宰企业
@@ -459,58 +460,97 @@ theorem article87_trigger_negated_iff (violate : FactStatus) :
   cases violate <;> simp [article87]
 
 @[legal_model] def article88Paragraph1 :
-    LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FineTriggerResult) :=
+    LegalModel (FactStatus → FactStatus → FactStatus → FactStatus →
+      FactStatus → FineTriggerResult) :=
   ⟨{ source := .inEdition ⟨"cn_05_037", "2023-03-01"⟩ 88 "1"
         "违反本法规定，销售的种畜禽未附具种畜禽合格证明、家畜系谱，销售、收购国务院农业农村主管部门规定应当加施标识而没有标识的畜禽，或者重复使用畜禽标识的，由县级以上地方人民政府农业农村主管部门和市场监督管理部门按照职责分工责令改正，可以处二千元以下罚款。"
+     supporting := [⟨.inEdition ⟨"cn_05_037", "2023-03-01"⟩ 30 "1"
+        "销售的种畜还应当附具种畜禽场出具的家畜系谱。",
+       .relatedProvision,
+       "第三十条把家畜系谱的附具义务限定于销售的种畜，销售种禽无此义务；第八十八条第一款的系谱缺件只对种畜触发。"⟩]
      methods := [.literal]
-     conclusion := "销售的种畜禽未附具种畜禽合格证明、未附具家畜系谱，销售、收购应当加施标识而没有标识的畜禽，或者重复使用畜禽标识任一确立的，可以处二千元以下罚款并触发责令改正。"
-     scopeNote := "只核第88条第1款罚款区间与责令改正触发；未附具合格证明、未附具家畜系谱、销售收购无标识畜禽、重复使用标识逐项独立入参，裁量档下限为零表示可以不处，职责分工不在本结论内。"
+     conclusion := "销售的种畜禽未附具种畜禽合格证明、销售的种畜未附具家畜系谱，销售、收购应当加施标识而没有标识的畜禽，或者重复使用畜禽标识任一确立的，可以处二千元以下罚款并触发责令改正；销售种禽未附具家畜系谱不触发本款。"
+     scopeNote := "只核第88条第1款罚款区间与责令改正触发；未附具合格证明、销售的是否为种畜、未附具家畜系谱、销售收购无标识畜禽、重复使用标识逐项独立入参，系谱支须种畜资格与未附具系谱同时确立（第30条），种禽缺系谱不触发、物种待核保留未定，裁量档下限为零表示可以不处，职责分工不在本结论内。"
      externalFacts := ["是否销售的种畜禽未附具种畜禽合格证明",
-       "是否销售的种畜禽未附具家畜系谱",
+       "销售的是否为种畜（非种禽）",
+       "是否未附具家畜系谱",
        "是否销售、收购国务院农业农村主管部门规定应当加施标识而没有标识的畜禽",
        "是否重复使用畜禽标识"] },
-   fun noCertificate noPedigree unmarked reuse =>
-     let conduct := ((noCertificate.or noPedigree).or unmarked).or reuse
+   fun noCertificate breedingLivestock noPedigree unmarked reuse =>
+     let pedigree := breedingLivestock.and noPedigree
+     let conduct := ((noCertificate.or pedigree).or unmarked).or reuse
      ⟨match conduct with
       | .established => some ⟨0, 200000⟩
       | _ => none, conduct⟩⟩
 
 theorem article88Paragraph1_established :
-    (article88Paragraph1.expected .established .negated .negated .negated).fine =
-        some ⟨0, 200000⟩ ∧
-      (article88Paragraph1.expected .negated .negated .negated .established).fine =
-        some ⟨0, 200000⟩ ∧
-      (article88Paragraph1.expected .negated .established .negated .negated).trigger =
-        .established := by
+    (article88Paragraph1.expected .established .negated .negated .negated
+        .negated).fine = some ⟨0, 200000⟩ ∧
+      (article88Paragraph1.expected .negated .negated .negated .negated
+        .established).fine = some ⟨0, 200000⟩ ∧
+      (article88Paragraph1.expected .negated .established .established .negated
+        .negated).trigger = .established := by
   decide
 theorem article88Paragraph1_gates :
-    (article88Paragraph1.expected .negated .negated .negated .negated).fine =
-        none ∧
-      (article88Paragraph1.expected .undetermined .negated .negated .negated).fine =
-        none ∧
-      (article88Paragraph1.expected .undetermined .negated .negated .negated).trigger =
-        .undetermined ∧
-      (article88Paragraph1.expected .established .undetermined .negated .negated).fine =
-        some ⟨0, 200000⟩ := by
+    (article88Paragraph1.expected .negated .negated .negated .negated
+        .negated).fine = none ∧
+      (article88Paragraph1.expected .undetermined .negated .negated .negated
+        .negated).fine = none ∧
+      (article88Paragraph1.expected .undetermined .negated .negated .negated
+        .negated).trigger = .undetermined ∧
+      (article88Paragraph1.expected .established .undetermined .undetermined
+        .negated .negated).fine = some ⟨0, 200000⟩ := by
+  decide
+theorem article88Paragraph1_pedigree_species :
+    (article88Paragraph1.expected .negated .established .established .negated
+        .negated).fine = some ⟨0, 200000⟩ ∧
+      (article88Paragraph1.expected .negated .negated .established .negated
+        .negated).fine = none ∧
+      (article88Paragraph1.expected .negated .negated .established .negated
+        .negated).trigger = .negated ∧
+      (article88Paragraph1.expected .negated .undetermined .established
+        .negated .negated).fine = none ∧
+      (article88Paragraph1.expected .negated .undetermined .established
+        .negated .negated).trigger = .undetermined ∧
+      (article88Paragraph1.expected .negated .established .undetermined
+        .negated .negated).trigger = .undetermined ∧
+      (article88Paragraph1.expected .negated .negated .undetermined .negated
+        .negated).trigger = .negated ∧
+      (article88Paragraph1.expected .established .negated .established
+        .negated .negated).fine = some ⟨0, 200000⟩ := by
   decide
 theorem article88Paragraph1_fine_characterization
-    (noCertificate noPedigree unmarked reuse : FactStatus)
+    (noCertificate breedingLivestock noPedigree unmarked reuse : FactStatus)
     (range : FineRange) :
-    (article88Paragraph1.expected noCertificate noPedigree unmarked reuse).fine =
-        some range ↔
-      (noCertificate = .established ∨ noPedigree = .established ∨
+    (article88Paragraph1.expected noCertificate breedingLivestock noPedigree
+        unmarked reuse).fine = some range ↔
+      (noCertificate = .established ∨
+          (breedingLivestock = .established ∧ noPedigree = .established) ∨
           unmarked = .established ∨ reuse = .established) ∧
         range = ⟨0, 200000⟩ := by
-  cases noCertificate <;> cases noPedigree <;> cases unmarked <;>
-    cases reuse <;> simp [article88Paragraph1, FactStatus.or, eq_comm]
+  cases noCertificate <;> cases breedingLivestock <;> cases noPedigree <;>
+    cases unmarked <;> cases reuse <;>
+    simp [article88Paragraph1, FactStatus.and, FactStatus.or, eq_comm]
 theorem article88Paragraph1_trigger_iff
-    (noCertificate noPedigree unmarked reuse : FactStatus) :
-    (article88Paragraph1.expected noCertificate noPedigree unmarked reuse).trigger =
-        .established ↔
-      noCertificate = .established ∨ noPedigree = .established ∨
+    (noCertificate breedingLivestock noPedigree unmarked reuse : FactStatus) :
+    (article88Paragraph1.expected noCertificate breedingLivestock noPedigree
+        unmarked reuse).trigger = .established ↔
+      noCertificate = .established ∨
+        (breedingLivestock = .established ∧ noPedigree = .established) ∨
         unmarked = .established ∨ reuse = .established := by
-  cases noCertificate <;> cases noPedigree <;> cases unmarked <;>
-    cases reuse <;> simp [article88Paragraph1, FactStatus.or]
+  cases noCertificate <;> cases breedingLivestock <;> cases noPedigree <;>
+    cases unmarked <;> cases reuse <;>
+    simp [article88Paragraph1, FactStatus.and, FactStatus.or]
+theorem article88Paragraph1_trigger_negated_iff
+    (noCertificate breedingLivestock noPedigree unmarked reuse : FactStatus) :
+    (article88Paragraph1.expected noCertificate breedingLivestock noPedigree
+        unmarked reuse).trigger = .negated ↔
+      noCertificate = .negated ∧
+        (breedingLivestock = .negated ∨ noPedigree = .negated) ∧
+        unmarked = .negated ∧ reuse = .negated := by
+  cases noCertificate <;> cases breedingLivestock <;> cases noPedigree <;>
+    cases unmarked <;> cases reuse <;>
+    simp [article88Paragraph1, FactStatus.and, FactStatus.or]
 
 @[legal_model] def article88Paragraph2 :
     LegalModel (FactStatus → FactStatus → FactStatus → TriggerResult) :=
