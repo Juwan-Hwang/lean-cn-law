@@ -51,6 +51,21 @@ theorem internalWaters_undetermined_propagates :
         .undetermined := by
   exact ⟨rfl, rfl⟩
 
+theorem internalWaters_negated_iff (a b : FactStatus) :
+    internalWatersStatus.expected a b = .negated ↔
+      a = .negated ∨ b = .negated := by
+  cases a <;> cases b <;> decide
+
+theorem internalWaters_undetermined_iff (a b : FactStatus) :
+    internalWatersStatus.expected a b = .undetermined ↔
+      a ≠ .negated ∧ b ≠ .negated ∧
+        (a = .undetermined ∨ b = .undetermined) := by
+  cases a <;> cases b <;> decide
+
+theorem internalWaters_both_undetermined :
+    internalWatersStatus.expected .undetermined .undetermined =
+      .undetermined := rfl
+
 /-- 基线向海一侧点位的海域类别（第3、4条）：领海与毗连区两类。 -/
 @[legal_model, legal_non_action] inductive SeaZone where
   | territorialSea
@@ -208,6 +223,17 @@ theorem submarineDuty_iff (a b : FactStatus) :
       a = .established ∧ b = .established := by
   cases a <;> cases b <;> decide
 
+theorem submarineDuty_negated_iff (a b : FactStatus) :
+    submarineDuty.expected a b = .negated ↔
+      a = .negated ∨ b = .negated := by
+  cases a <;> cases b <;> decide
+
+theorem submarineDuty_undetermined_iff (a b : FactStatus) :
+    submarineDuty.expected a b = .undetermined ↔
+      a ≠ .negated ∧ b ≠ .negated ∧
+        (a = .undetermined ∨ b = .undetermined) := by
+  cases a <;> cases b <;> decide
+
 @[legal_model] def submarineBreach :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := ⟨⟨.registered "cn_02_022", "1992-02-25", 7, "1"⟩,
@@ -234,6 +260,23 @@ theorem submarineBreach_undetermined_propagates :
         .undetermined := by
   exact ⟨rfl, rfl⟩
 
+theorem submarineBreach_negated_iff (d s f : FactStatus) :
+    submarineBreach.expected d s f = .negated ↔
+      d = .negated ∨ (s = .established ∧ f = .established) := by
+  cases d <;> cases s <;> cases f <;> decide
+
+theorem submarineBreach_undetermined_iff (d s f : FactStatus) :
+    submarineBreach.expected d s f = .undetermined ↔
+      (d = .undetermined ∧
+        ¬ (s = .established ∧ f = .established)) ∨
+      (d = .established ∧ s ≠ .negated ∧ f ≠ .negated ∧
+        (s = .undetermined ∨ f = .undetermined)) := by
+  cases d <;> cases s <;> cases f <;> decide
+
+theorem submarineBreach_flag_undetermined :
+    submarineBreach.expected .established .established .undetermined =
+      .undetermined := rfl
+
 /-- 领海内科学研究、海洋作业的批准要求（第11条第1款）：任何国际
 组织、外国的组织或者个人在领海内进行此类活动，须经批准并遵守
 中华人民共和国法律、法规。 -/
@@ -251,6 +294,17 @@ theorem submarineBreach_undetermined_propagates :
 theorem researchApprovalDuty_iff (a b : FactStatus) :
     researchApprovalDuty.expected a b = .established ↔
       a = .established ∧ b = .established := by
+  cases a <;> cases b <;> decide
+
+theorem researchApprovalDuty_negated_iff (a b : FactStatus) :
+    researchApprovalDuty.expected a b = .negated ↔
+      a = .negated ∨ b = .negated := by
+  cases a <;> cases b <;> decide
+
+theorem researchApprovalDuty_undetermined_iff (a b : FactStatus) :
+    researchApprovalDuty.expected a b = .undetermined ↔
+      a ≠ .negated ∧ b ≠ .negated ∧
+        (a = .undetermined ∨ b = .undetermined) := by
   cases a <;> cases b <;> decide
 
 /-- 非法进入领海进行科学研究、海洋作业的处理门控（第11条第2款）：

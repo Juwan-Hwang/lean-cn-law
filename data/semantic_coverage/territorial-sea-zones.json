@@ -19,6 +19,24 @@
   },
   {
     "law_id": "cn_02_022",
+    "article": "2",
+    "module": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl",
+    "theorem": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl.internalWaters_negated_iff"
+  },
+  {
+    "law_id": "cn_02_022",
+    "article": "2",
+    "module": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl",
+    "theorem": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl.internalWaters_undetermined_iff"
+  },
+  {
+    "law_id": "cn_02_022",
+    "article": "2",
+    "module": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl",
+    "theorem": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl.internalWaters_both_undetermined"
+  },
+  {
+    "law_id": "cn_02_022",
     "article": "3",
     "module": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl",
     "theorem": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl.zoneOfDistance_none_iff"
@@ -87,6 +105,18 @@
     "law_id": "cn_02_022",
     "article": "7",
     "module": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl",
+    "theorem": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl.submarineDuty_negated_iff"
+  },
+  {
+    "law_id": "cn_02_022",
+    "article": "7",
+    "module": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl",
+    "theorem": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl.submarineDuty_undetermined_iff"
+  },
+  {
+    "law_id": "cn_02_022",
+    "article": "7",
+    "module": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl",
     "theorem": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl.submarineBreach_iff"
   },
   {
@@ -103,9 +133,39 @@
   },
   {
     "law_id": "cn_02_022",
+    "article": "7",
+    "module": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl",
+    "theorem": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl.submarineBreach_negated_iff"
+  },
+  {
+    "law_id": "cn_02_022",
+    "article": "7",
+    "module": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl",
+    "theorem": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl.submarineBreach_undetermined_iff"
+  },
+  {
+    "law_id": "cn_02_022",
+    "article": "7",
+    "module": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl",
+    "theorem": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl.submarineBreach_flag_undetermined"
+  },
+  {
+    "law_id": "cn_02_022",
     "article": "11",
     "module": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl",
     "theorem": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl.researchApprovalDuty_iff"
+  },
+  {
+    "law_id": "cn_02_022",
+    "article": "11",
+    "module": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl",
+    "theorem": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl.researchApprovalDuty_negated_iff"
+  },
+  {
+    "law_id": "cn_02_022",
+    "article": "11",
+    "module": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl",
+    "theorem": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl.researchApprovalDuty_undetermined_iff"
   },
   {
     "law_id": "cn_02_022",
