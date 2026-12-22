@@ -141,6 +141,34 @@ theorem article55Paragraph1_floor_le_ceiling
     cases feeUncalculable <;> simp only [article55Paragraph1] at h <;>
     cases h <;> dsimp only <;> omega
 
+theorem article55Paragraph1_complete
+    (violation repeatOffense otherSerious feeUncalculable : FactStatus)
+    (feeCents : Nat) :
+    article55Paragraph1.expected violation repeatOffense otherSerious
+        feeUncalculable feeCents =
+      if violation = .established ∧
+            (repeatOffense = .established ∨
+              otherSerious = .established) ∧
+            feeUncalculable = .established then
+        some ⟨100000000, 200000000⟩
+      else if violation = .established ∧
+            (repeatOffense = .established ∨
+              otherSerious = .established) ∧
+            feeUncalculable = .negated then
+        some ⟨5 * feeCents, 10 * feeCents⟩
+      else if violation = .established ∧
+            repeatOffense = .negated ∧ otherSerious = .negated ∧
+            feeUncalculable = .established then
+        some ⟨20000000, 100000000⟩
+      else if violation = .established ∧
+            repeatOffense = .negated ∧ otherSerious = .negated ∧
+            feeUncalculable = .negated then
+        some ⟨3 * feeCents, 5 * feeCents⟩
+      else
+        none := by
+  cases violation <;> cases repeatOffense <;> cases otherSerious <;>
+    cases feeUncalculable <;> rfl
+
 /-- 第55条第3款结果：没收广告费用触发与罚款区间。 -/
 @[legal_model] structure OperatorResult where
   confiscateFee : FactStatus
@@ -260,6 +288,40 @@ theorem article55Paragraph3_shouldKnow_only_complete_tiers
           fine := some ⟨100000000, 200000000⟩ } := by
   exact ⟨rfl, rfl, rfl, rfl⟩
 
+theorem article55Paragraph3_fine_complete
+    (violation knowing shouldKnow repeatOffense otherSerious
+      feeUncalculable : FactStatus) (feeCents : Nat) :
+    (article55Paragraph3.expected violation knowing shouldKnow
+        repeatOffense otherSerious feeUncalculable feeCents).fine =
+      if violation = .established ∧
+            (knowing = .established ∨ shouldKnow = .established) ∧
+            (repeatOffense = .established ∨
+              otherSerious = .established) ∧
+            feeUncalculable = .established then
+        some ⟨100000000, 200000000⟩
+      else if violation = .established ∧
+            (knowing = .established ∨ shouldKnow = .established) ∧
+            (repeatOffense = .established ∨
+              otherSerious = .established) ∧
+            feeUncalculable = .negated then
+        some ⟨5 * feeCents, 10 * feeCents⟩
+      else if violation = .established ∧
+            (knowing = .established ∨ shouldKnow = .established) ∧
+            repeatOffense = .negated ∧ otherSerious = .negated ∧
+            feeUncalculable = .established then
+        some ⟨20000000, 100000000⟩
+      else if violation = .established ∧
+            (knowing = .established ∨ shouldKnow = .established) ∧
+            repeatOffense = .negated ∧ otherSerious = .negated ∧
+            feeUncalculable = .negated then
+        some ⟨3 * feeCents, 5 * feeCents⟩
+      else
+        none := by
+  cases violation <;> cases knowing <;> cases shouldKnow <;>
+    cases repeatOffense <;> cases otherSerious <;>
+    cases feeUncalculable <;>
+    rfl
+
 /-! ## 第58条：列举行为 -/
 
 /-- 第58条第1款：有本条列举行为之一的广告主，基准档处
@@ -328,6 +390,27 @@ theorem article58Paragraph1_below_article55_base (feeCents : Nat) :
         feeCents).map FineRange.ceilingCents =
       (article55Paragraph1.expected .established .negated .negated
         .negated feeCents).map FineRange.floorCents := rfl
+
+theorem article58Paragraph1_complete
+    (violation serious feeUncalculable : FactStatus) (feeCents : Nat) :
+    article58Paragraph1.expected violation serious feeUncalculable
+        feeCents =
+      if violation = .established ∧ serious = .established ∧
+            feeUncalculable = .established then
+        some ⟨20000000, 100000000⟩
+      else if violation = .established ∧ serious = .established ∧
+            feeUncalculable = .negated then
+        some ⟨3 * feeCents, 5 * feeCents⟩
+      else if violation = .established ∧ serious = .negated ∧
+            feeUncalculable = .established then
+        some ⟨10000000, 20000000⟩
+      else if violation = .established ∧ serious = .negated ∧
+            feeUncalculable = .negated then
+        some ⟨feeCents, 3 * feeCents⟩
+      else
+        none := by
+  cases violation <;> cases serious <;> cases feeUncalculable <;>
+    rfl
 
 /-- 第58条第3款：广告经营者、广告发布者明知或者应知有
 本条第1款规定违法行为仍设计、制作、代理、发布的，没收
@@ -429,6 +512,37 @@ theorem article58Paragraph3_shouldKnow_only_complete_tiers
           fine := some ⟨20000000, 100000000⟩ } := by
   exact ⟨rfl, rfl, rfl, rfl⟩
 
+theorem article58Paragraph3_fine_complete
+    (violation knowing shouldKnow serious feeUncalculable : FactStatus)
+    (feeCents : Nat) :
+    (article58Paragraph3.expected violation knowing shouldKnow serious
+        feeUncalculable feeCents).fine =
+      if violation = .established ∧
+            (knowing = .established ∨ shouldKnow = .established) ∧
+            serious = .established ∧
+            feeUncalculable = .established then
+        some ⟨20000000, 100000000⟩
+      else if violation = .established ∧
+            (knowing = .established ∨ shouldKnow = .established) ∧
+            serious = .established ∧
+            feeUncalculable = .negated then
+        some ⟨3 * feeCents, 5 * feeCents⟩
+      else if violation = .established ∧
+            (knowing = .established ∨ shouldKnow = .established) ∧
+            serious = .negated ∧
+            feeUncalculable = .established then
+        some ⟨10000000, 20000000⟩
+      else if violation = .established ∧
+            (knowing = .established ∨ shouldKnow = .established) ∧
+            serious = .negated ∧
+            feeUncalculable = .negated then
+        some ⟨feeCents, 3 * feeCents⟩
+      else
+        none := by
+  cases violation <;> cases knowing <;> cases shouldKnow <;>
+    cases serious <;> cases feeUncalculable <;>
+    rfl
+
 /-! ## 第61条：广告代言人 -/
 
 /-- 第61条结果：没收违法所得触发与罚款区间。 -/
@@ -483,6 +597,17 @@ theorem article61_floor_le_ceiling (incomeCents : Nat)
   dsimp only
   omega
 
+theorem article61_complete (listed : FactStatus) (incomeCents : Nat) :
+    article61.expected listed incomeCents =
+      if listed = .established then
+        { confiscateIncome := .established
+          fine := some ⟨incomeCents, 2 * incomeCents⟩ }
+      else if listed = .negated then
+        { confiscateIncome := .negated, fine := none }
+      else
+        { confiscateIncome := .undetermined, fine := none } := by
+  cases listed <;> rfl
+
 /-! ## 第62条：发送广告与互联网广告关闭标志 -/
 
 /-- 第62条：违反第43条规定发送广告的，对广告主处五千元
@@ -516,8 +641,39 @@ theorem article62_each_independent :
         (some ⟨500000, 3000000⟩, none) ∧
       article62.expected .undetermined .established =
         (none, some ⟨500000, 3000000⟩) ∧
+      article62.expected .established .negated =
+        (some ⟨500000, 3000000⟩, none) ∧
+      article62.expected .negated .established =
+        (none, some ⟨500000, 3000000⟩) ∧
       article62.expected .negated .negated = (none, none) := by
-  exact ⟨rfl, rfl, rfl⟩
+  exact ⟨rfl, rfl, rfl, rfl, rfl⟩
+
+theorem article62_complete
+    (sendingViolation closingViolation : FactStatus) :
+    article62.expected sendingViolation closingViolation =
+      (if sendingViolation = .established then
+          some ⟨500000, 3000000⟩
+        else
+          none,
+        if closingViolation = .established then
+          some ⟨500000, 3000000⟩
+        else
+          none) := by
+  cases sendingViolation <;> cases closingViolation <;> rfl
+
+theorem article62_first_some_iff
+    (sendingViolation closingViolation : FactStatus) :
+    (article62.expected sendingViolation closingViolation).1 =
+        some ⟨500000, 3000000⟩ ↔
+      sendingViolation = .established := by
+  cases sendingViolation <;> cases closingViolation <;> decide
+
+theorem article62_second_some_iff
+    (sendingViolation closingViolation : FactStatus) :
+    (article62.expected sendingViolation closingViolation).2 =
+        some ⟨500000, 3000000⟩ ↔
+      closingViolation = .established := by
+  cases sendingViolation <;> cases closingViolation <;> decide
 
 /-! ## 第63条：不予制止 -/
 
@@ -694,6 +850,19 @@ theorem article64_both_independent :
           fraudNonAcceptYears := none } := by
   exact ⟨rfl, rfl, rfl⟩
 
+theorem article64_complete (conceal fraud : FactStatus) :
+    article64.expected conceal fraud =
+      { concealNonAcceptYears :=
+          if conceal = .established then some 1 else none
+        fraudFine :=
+          if fraud = .established then
+            some ⟨10000000, 20000000⟩
+          else
+            none
+        fraudNonAcceptYears :=
+          if fraud = .established then some 3 else none } := by
+  cases conceal <;> cases fraud <;> rfl
+
 /-! ## 第65条：伪造、变造、转让审查批准文件 -/
 
 /-- 第65条结果：没收违法所得触发与罚款区间。 -/
@@ -726,13 +895,46 @@ theorem article64_both_independent :
          { confiscateIncome := .undetermined, fine := none }⟩
 
 theorem article65_each_independent :
-    (article65.expected .established .undetermined .undetermined).fine =
-        some ⟨1000000, 10000000⟩ ∧
-      (article65.expected .undetermined .established .undetermined).fine =
-        some ⟨1000000, 10000000⟩ ∧
-      (article65.expected .undetermined .undetermined .established).fine =
-        some ⟨1000000, 10000000⟩ := by
-  exact ⟨rfl, rfl, rfl⟩
+    article65.expected .established .undetermined .undetermined =
+        { confiscateIncome := .established
+          fine := some ⟨1000000, 10000000⟩ } ∧
+      article65.expected .undetermined .established .undetermined =
+        { confiscateIncome := .established
+          fine := some ⟨1000000, 10000000⟩ } ∧
+      article65.expected .undetermined .undetermined .established =
+        { confiscateIncome := .established
+          fine := some ⟨1000000, 10000000⟩ } ∧
+      article65.expected .negated .negated .established =
+        { confiscateIncome := .established
+          fine := some ⟨1000000, 10000000⟩ } := by
+  exact ⟨rfl, rfl, rfl, rfl⟩
+
+theorem article65_complete (forge alter transfer : FactStatus) :
+    article65.expected forge alter transfer =
+      if forge = .established ∨ alter = .established ∨
+            transfer = .established then
+        { confiscateIncome := .established
+          fine := some ⟨1000000, 10000000⟩ }
+      else if forge = .negated ∧ alter = .negated ∧
+            transfer = .negated then
+        { confiscateIncome := .negated, fine := none }
+      else
+        { confiscateIncome := .undetermined, fine := none } := by
+  cases forge <;> cases alter <;> cases transfer <;>
+    rfl
+
+theorem article65_confiscate_eq (forge alter transfer : FactStatus) :
+    (article65.expected forge alter transfer).confiscateIncome =
+      (forge.or alter).or transfer := by
+  cases forge <;> cases alter <;> cases transfer <;> rfl
+
+theorem article65_fine_some_iff (forge alter transfer : FactStatus) :
+    (article65.expected forge alter transfer).fine =
+        some ⟨1000000, 10000000⟩ ↔
+      forge = .established ∨ alter = .established ∨
+        transfer = .established := by
+  cases forge <;> cases alter <;> cases transfer <;>
+    decide
 
 theorem article65_negated_undetermined :
     article65.expected .negated .negated .negated =
