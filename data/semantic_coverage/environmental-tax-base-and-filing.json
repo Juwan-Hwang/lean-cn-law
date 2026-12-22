@@ -169,6 +169,12 @@
   },
   {
     "law_id": "cn_05_049",
+    "article": "13",
+    "module": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling.reducedRateAmount_interpretation_distinguishing_example"
+  },
+  {
+    "law_id": "cn_05_049",
     "article": "18",
     "module": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling",
     "theorem": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling.filingDeadline_days_always"
