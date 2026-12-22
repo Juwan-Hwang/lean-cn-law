@@ -152,6 +152,57 @@ theorem councilRelief_filingGap_iff (need prescribed filed : FactStatus) :
       prescribed = .established ∧ filed = .negated := by
   cases need <;> cases prescribed <;> cases filed <;> decide
 
+theorem councilRelief_prescribed_eq (need prescribed filed : FactStatus) :
+    (councilRelief.expected need prescribed filed).prescribed =
+      need.and prescribed := by
+  cases need <;> cases prescribed <;> cases filed <;> decide
+
+theorem councilRelief_filingGap_eq (need prescribed filed : FactStatus) :
+    (councilRelief.expected need prescribed filed).filingGap =
+      prescribed.and filed.not := by
+  cases need <;> cases prescribed <;> cases filed <;> decide
+
+theorem councilRelief_prescribed_negated_iff
+    (need prescribed filed : FactStatus) :
+    (councilRelief.expected need prescribed filed).prescribed =
+        .negated ↔
+      need = .negated ∨ prescribed = .negated := by
+  cases need <;> cases prescribed <;> cases filed <;> decide
+
+theorem councilRelief_prescribed_undetermined_iff
+    (need prescribed filed : FactStatus) :
+    (councilRelief.expected need prescribed filed).prescribed =
+        .undetermined ↔
+      (need = .undetermined ∧ prescribed ≠ .negated) ∨
+        (prescribed = .undetermined ∧ need ≠ .negated) := by
+  cases need <;> cases prescribed <;> cases filed <;> decide
+
+theorem councilRelief_filingGap_negated_iff
+    (need prescribed filed : FactStatus) :
+    (councilRelief.expected need prescribed filed).filingGap =
+        .negated ↔
+      prescribed = .negated ∨ filed = .established := by
+  cases need <;> cases prescribed <;> cases filed <;> decide
+
+theorem councilRelief_filingGap_undetermined_iff
+    (need prescribed filed : FactStatus) :
+    (councilRelief.expected need prescribed filed).filingGap =
+        .undetermined ↔
+      (prescribed = .undetermined ∧ filed ≠ .established) ∨
+        (filed = .undetermined ∧ prescribed ≠ .negated) := by
+  cases need <;> cases prescribed <;> cases filed <;> decide
+
+theorem councilRelief_need_undetermined_filingGap_states :
+    (councilRelief.expected .undetermined .established
+        .undetermined).filingGap = .undetermined ∧
+      (councilRelief.expected .undetermined .established
+        .established).filingGap = .negated ∧
+      (councilRelief.expected .undetermined .established
+        .negated).filingGap = .established ∧
+      (councilRelief.expected .undetermined .established
+        .undetermined).prescribed = .undetermined := by
+  exact ⟨rfl, rfl, rfl, rfl⟩
+
 theorem councilRelief_undetermined_propagates :
     (councilRelief.expected .undetermined .established
         .established).prescribed = .undetermined ∧
