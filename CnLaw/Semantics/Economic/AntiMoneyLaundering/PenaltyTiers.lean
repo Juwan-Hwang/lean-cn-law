@@ -97,6 +97,15 @@ theorem article52_correction_iff
       violation = .established := by
   simp only [article52]
 
+/-- 责令限期改正分量对任意其他输入恒等于已封装的违法
+事实状态本身：行为待核时保留待核，不得改成否定把证据
+不足误判为排除责令改正；行为明确被否时改正亦为否定。 -/
+theorem article52_correction_eq
+    (violation heavier severe overdue : FactStatus) :
+    (article52.expected violation heavier severe overdue).correctionOrder =
+      violation := by
+  rfl
+
 theorem article52_heavier_tier
     (severe overdue : FactStatus)
     (h : severe.or overdue = .negated) :
@@ -221,6 +230,15 @@ theorem article53_correction_iff
       violation = .established := by
   simp only [article53]
 
+/-- 责令限期改正分量对任意严重、逾期输入恒等于已封装的
+违法事实状态本身：行为待核、严重及逾期均否时保留待核，
+不得单改改正为否；行为明确被否时改正亦为否定。 -/
+theorem article53_correction_eq
+    (violation severe overdue : FactStatus) :
+    (article53.expected violation severe overdue).correctionOrder =
+      violation := by
+  rfl
+
 theorem article53_base_tier (severe overdue : FactStatus)
     (h : severe.or overdue = .negated) :
     (article53.expected .established severe overdue).fineRange =
@@ -250,6 +268,34 @@ theorem article53_undetermined_or_absent_none
       (article53.expected .negated severe overdue).fineRange = none := by
   exact ⟨rfl, rfl⟩
 
+/-- 行为已确认而严重程度与逾期未改正的析取待核时，
+罚款区间必空：两分档事实后续可能使区间不同，不得提前
+按基准档上限二十万元选档。 -/
+theorem article53_undetermined_disjunction_none
+    (severe overdue : FactStatus)
+    (h : severe.or overdue = .undetermined) :
+    (article53.expected .established severe overdue).fineRange =
+      none := by
+  cases severe <;> cases overdue <;> simp_all [article53, FactStatus.or]
+
+/-- 第53条罚款区间的完整刻画：基准档、严重或者逾期档
+与暂不选档（none）三者对任意三值入参逐一充要，析取
+待核一格亦在 none 充要内，不得换成其他区间。 -/
+theorem article53_fineRange_complete
+    (violation severe overdue : FactStatus) :
+    ((article53.expected violation severe overdue).fineRange =
+        some ⟨none, 20000000⟩ ↔
+      violation = .established ∧ severe.or overdue = .negated) ∧
+    ((article53.expected violation severe overdue).fineRange =
+        some ⟨some 20000000, 200000000⟩ ↔
+      violation = .established ∧ severe.or overdue = .established) ∧
+    ((article53.expected violation severe overdue).fineRange =
+        none ↔
+      ¬(violation = .established ∧ severe.or overdue = .negated) ∧
+        ¬(violation = .established ∧
+          severe.or overdue = .established)) := by
+  cases violation <;> cases severe <;> cases overdue <;> decide
+
 /-- 第54条：金融机构有本条列举行为之一的，责令限期改正，
 处五十万元以下罚款；情节严重的，处五十万元以上五百万元
 以下罚款。基准档罚款为应当处（无「可以」），与第53条
@@ -278,6 +324,14 @@ theorem article54_correction_iff (violation severe : FactStatus) :
       violation = .established := by
   simp only [article54]
 
+/-- 责令限期改正分量对任意严重输入恒等于已封装的违法
+事实状态本身：行为待核时保留待核，行为明确被否时改正
+亦为否定。 -/
+theorem article54_correction_eq (violation severe : FactStatus) :
+    (article54.expected violation severe).correctionOrder =
+      violation := by
+  rfl
+
 theorem article54_tiers :
     (article54.expected .established .negated).fineRange =
         some ⟨none, 50000000⟩ ∧
@@ -290,6 +344,22 @@ theorem article54_undetermined_or_absent_none (severe : FactStatus) :
     (article54.expected .undetermined severe).fineRange = none ∧
       (article54.expected .negated severe).fineRange = none := by
   exact ⟨rfl, rfl⟩
+
+/-- 第54条罚款区间的完整刻画：基准档、情节严重档与
+暂不选档（none）三者对任意三值入参逐一充要，不得
+换成其他区间。 -/
+theorem article54_fineRange_complete
+    (violation severe : FactStatus) :
+    ((article54.expected violation severe).fineRange =
+        some ⟨none, 50000000⟩ ↔
+      violation = .established ∧ severe = .negated) ∧
+    ((article54.expected violation severe).fineRange =
+        some ⟨some 50000000, 500000000⟩ ↔
+      violation = .established ∧ severe = .established) ∧
+    ((article54.expected violation severe).fineRange = none ↔
+      ¬(violation = .established ∧ severe = .negated) ∧
+        ¬(violation = .established ∧ severe = .established)) := by
+  cases violation <;> cases severe <;> decide
 
 /-- 第55条：金融机构有本法第五十三条、第五十四条规定的
 行为，致使犯罪所得及其收益通过本机构得以掩饰、隐瞒的，
@@ -326,6 +396,15 @@ theorem article55_correction_iff (violation : FactStatus)
         .established ↔
       violation = .established := by
   simp only [article55]
+
+/-- 责令限期改正分量对任意涉及金额恒等于已封装的违法
+事实状态本身：行为待核时保留待核，行为明确被否时改正
+亦为否定，金额非法亦不改变改正分量。 -/
+theorem article55_correction_eq (violation : FactStatus)
+    (involvedCents : Int) :
+    (article55.expected violation involvedCents).correctionOrder =
+      violation := by
+  rfl
 
 theorem article55_below_threshold (involvedCents : Int)
     (h0 : 0 ≤ involvedCents) (h : involvedCents < 1000000000) :
