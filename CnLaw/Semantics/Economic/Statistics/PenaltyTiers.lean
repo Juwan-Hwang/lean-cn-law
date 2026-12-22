@@ -705,4 +705,326 @@ theorem article48_liability_preserved_without_benefit :
         .negated).recoverBenefit = .established := by
   exact ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
+/-! ## 各分量否定、未定与罚款槽完整刻画
+
+成立充要之外，逐分量补否定与未定全称充要，罚款槽补
+任意入参下有值与无值的完整刻画；与触发无关的入参
+（如第45条第3款未设置原始记录、统计台账）逐三态
+切换结果完全同值。 -/
+
+theorem article41Paragraph1_negated_iff
+    (subject violation : FactStatus) :
+    ((article41Paragraph1.expected subject violation).1 =
+        .negated ↔
+      subject = .negated ∨ violation = .negated) ∧
+    ((article41Paragraph1.expected subject violation).2 =
+        .negated ↔
+      subject = .negated ∨ violation = .negated) := by
+  cases subject <;> cases violation <;> decide
+
+theorem article41Paragraph1_undetermined_iff
+    (subject violation : FactStatus) :
+    ((article41Paragraph1.expected subject violation).1 =
+        .undetermined ↔
+      subject ≠ .negated ∧ violation ≠ .negated ∧
+        (subject = .undetermined ∨ violation = .undetermined)) ∧
+    ((article41Paragraph1.expected subject violation).2 =
+        .undetermined ↔
+      subject ≠ .negated ∧ violation ≠ .negated ∧
+        (subject = .undetermined ∨ violation = .undetermined)) := by
+  cases subject <;> cases violation <;> decide
+
+theorem article41Paragraph2_negated_iff
+    (statistician item1 item2 item3 item4 item5 : FactStatus) :
+    article41Paragraph2.expected statistician item1 item2 item3
+        item4 item5 = .negated ↔
+      statistician = .negated ∨
+        (item3 = .negated ∧ item4 = .negated ∧
+          item5 = .negated) := by
+  cases statistician <;> cases item1 <;> cases item2 <;>
+    cases item3 <;> cases item4 <;> cases item5 <;> decide
+
+theorem article41Paragraph2_undetermined_iff
+    (statistician item1 item2 item3 item4 item5 : FactStatus) :
+    article41Paragraph2.expected statistician item1 item2 item3
+        item4 item5 = .undetermined ↔
+      statistician ≠ .negated ∧
+        (item3 ≠ .negated ∨ item4 ≠ .negated ∨
+          item5 ≠ .negated) ∧
+        ¬(statistician = .established ∧
+          (item3 = .established ∨ item4 = .established ∨
+            item5 = .established)) ∧
+        (statistician = .undetermined ∨ item3 = .undetermined ∨
+          item4 = .undetermined ∨ item5 = .undetermined) := by
+  cases statistician <;> cases item1 <;> cases item2 <;>
+    cases item3 <;> cases item4 <;> cases item5 <;> decide
+
+theorem article43_negated_iff
+    (subject stateSecret workSecret : FactStatus) :
+    article43.expected subject stateSecret workSecret =
+        .negated ↔
+      subject = .negated ∨
+        (stateSecret = .negated ∧ workSecret = .negated) := by
+  cases subject <;> cases stateSecret <;> cases workSecret <;>
+    decide
+
+theorem article43_undetermined_iff
+    (subject stateSecret workSecret : FactStatus) :
+    article43.expected subject stateSecret workSecret =
+        .undetermined ↔
+      subject ≠ .negated ∧
+        (stateSecret ≠ .negated ∨ workSecret ≠ .negated) ∧
+        ¬(subject = .established ∧
+          (stateSecret = .established ∨
+            workSecret = .established)) ∧
+        (subject = .undetermined ∨ stateSecret = .undetermined ∨
+          workSecret = .undetermined) := by
+  cases subject <;> cases stateSecret <;> cases workSecret <;>
+    decide
+
+theorem article44Paragraph1_correction_negated_iff
+    (subject violation publicOfficial : FactStatus) :
+    (article44Paragraph1.expected subject violation
+        publicOfficial).correctionAndWarning = .negated ↔
+      subject = .negated ∨ violation = .negated := by
+  cases subject <;> cases violation <;> cases publicOfficial <;>
+    decide
+
+theorem article44Paragraph1_correction_undetermined_iff
+    (subject violation publicOfficial : FactStatus) :
+    (article44Paragraph1.expected subject violation
+        publicOfficial).correctionAndWarning = .undetermined ↔
+      subject ≠ .negated ∧ violation ≠ .negated ∧
+        (subject = .undetermined ∨ violation = .undetermined) := by
+  cases subject <;> cases violation <;> cases publicOfficial <;>
+    decide
+
+theorem article44Paragraph1_discipline_negated_iff
+    (subject violation publicOfficial : FactStatus) :
+    (article44Paragraph1.expected subject violation
+        publicOfficial).responsibleDiscipline = .negated ↔
+      subject = .negated ∨ violation = .negated ∨
+        publicOfficial = .negated := by
+  cases subject <;> cases violation <;> cases publicOfficial <;>
+    decide
+
+theorem article44Paragraph1_discipline_undetermined_iff
+    (subject violation publicOfficial : FactStatus) :
+    (article44Paragraph1.expected subject violation
+        publicOfficial).responsibleDiscipline = .undetermined ↔
+      subject ≠ .negated ∧ violation ≠ .negated ∧
+        publicOfficial ≠ .negated ∧
+        (subject = .undetermined ∨ violation = .undetermined ∨
+          publicOfficial = .undetermined) := by
+  cases subject <;> cases violation <;> cases publicOfficial <;>
+    decide
+
+theorem article44Paragraph2_fine_complete
+    (subject violation severe : FactStatus) :
+    (article44Paragraph2.expected subject violation severe =
+        some ⟨none, 10000000⟩ ↔
+      subject = .established ∧ violation = .established ∧
+        severe = .negated) ∧
+    (article44Paragraph2.expected subject violation severe =
+        some ⟨some 10000000, 50000000⟩ ↔
+      subject = .established ∧ violation = .established ∧
+        severe = .established) ∧
+    (article44Paragraph2.expected subject violation severe =
+        none ↔
+      subject ≠ .established ∨ violation ≠ .established ∨
+        severe = .undetermined) := by
+  cases subject <;> cases violation <;> cases severe <;> decide
+
+theorem article44Paragraph3_negated_iff
+    (subject violation : FactStatus) :
+    (article44Paragraph3.expected subject violation).1 =
+        .negated ↔
+      subject = .negated ∨ violation = .negated := by
+  cases subject <;> cases violation <;> decide
+
+theorem article44Paragraph3_undetermined_iff
+    (subject violation : FactStatus) :
+    (article44Paragraph3.expected subject violation).1 =
+        .undetermined ↔
+      subject ≠ .negated ∧ violation ≠ .negated ∧
+        (subject = .undetermined ∨ violation = .undetermined) := by
+  cases subject <;> cases violation <;> decide
+
+theorem article44Paragraph3_fine_complete
+    (subject violation : FactStatus) :
+    ((article44Paragraph3.expected subject violation).2 =
+        some ⟨none, 1000000⟩ ↔
+      subject = .established ∧ violation = .established) ∧
+    ((article44Paragraph3.expected subject violation).2 =
+        none ↔
+      subject ≠ .established ∨ violation ≠ .established) := by
+  cases subject <;> cases violation <;> decide
+
+theorem article45Paragraph1_correction_negated_iff
+    (subject late noRecords publicOfficial : FactStatus) :
+    (article45Paragraph1.expected subject late noRecords
+        publicOfficial).correctionAndWarning = .negated ↔
+      subject = .negated ∨
+        (late = .negated ∧ noRecords = .negated) := by
+  cases subject <;> cases late <;> cases noRecords <;>
+    cases publicOfficial <;> decide
+
+theorem article45Paragraph1_correction_undetermined_iff
+    (subject late noRecords publicOfficial : FactStatus) :
+    (article45Paragraph1.expected subject late noRecords
+        publicOfficial).correctionAndWarning = .undetermined ↔
+      subject ≠ .negated ∧
+        (late ≠ .negated ∨ noRecords ≠ .negated) ∧
+        ¬(subject = .established ∧
+          (late = .established ∨ noRecords = .established)) ∧
+        (subject = .undetermined ∨ late = .undetermined ∨
+          noRecords = .undetermined) := by
+  cases subject <;> cases late <;> cases noRecords <;>
+    cases publicOfficial <;> decide
+
+theorem article45Paragraph1_discipline_negated_iff
+    (subject late noRecords publicOfficial : FactStatus) :
+    (article45Paragraph1.expected subject late noRecords
+        publicOfficial).responsibleDiscipline = .negated ↔
+      subject = .negated ∨
+        (late = .negated ∧ noRecords = .negated) ∨
+        publicOfficial = .negated := by
+  cases subject <;> cases late <;> cases noRecords <;>
+    cases publicOfficial <;> decide
+
+theorem article45Paragraph1_discipline_undetermined_iff
+    (subject late noRecords publicOfficial : FactStatus) :
+    (article45Paragraph1.expected subject late noRecords
+        publicOfficial).responsibleDiscipline = .undetermined ↔
+      ¬(subject = .negated ∨
+          (late = .negated ∧ noRecords = .negated) ∨
+          publicOfficial = .negated) ∧
+        ¬(subject = .established ∧
+          (late = .established ∨ noRecords = .established) ∧
+          publicOfficial = .established) ∧
+        (subject = .undetermined ∨ late = .undetermined ∨
+          noRecords = .undetermined ∨
+          publicOfficial = .undetermined) := by
+  cases subject <;> cases late <;> cases noRecords <;>
+    cases publicOfficial <;> decide
+
+theorem article45Paragraph2_fine_complete
+    (subject late noRecords : FactStatus) :
+    (article45Paragraph2.expected subject late noRecords =
+        some ⟨none, 5000000⟩ ↔
+      subject = .established ∧
+        (late = .established ∨ noRecords = .established)) ∧
+    (article45Paragraph2.expected subject late noRecords =
+        none ↔
+      subject ≠ .established ∨
+        (late ≠ .established ∧ noRecords ≠ .established)) := by
+  cases subject <;> cases late <;> cases noRecords <;> decide
+
+theorem article45Paragraph3_negated_iff
+    (subject late noRecords : FactStatus) :
+    (article45Paragraph3.expected subject late noRecords).1 =
+        .negated ↔
+      subject = .negated ∨ late = .negated := by
+  cases subject <;> cases late <;> cases noRecords <;> decide
+
+theorem article45Paragraph3_undetermined_iff
+    (subject late noRecords : FactStatus) :
+    (article45Paragraph3.expected subject late noRecords).1 =
+        .undetermined ↔
+      subject ≠ .negated ∧ late ≠ .negated ∧
+        (subject = .undetermined ∨ late = .undetermined) := by
+  cases subject <;> cases late <;> cases noRecords <;> decide
+
+/-- 第45条第3款罚款槽完整刻画：对任意三事实，罚款恰在
+主体为个体工商户且迟报成立时给无明文下限、上限
+100000分的区间，其余无值；未设置原始记录、统计台账
+状态完全不参与。 -/
+theorem article45Paragraph3_fine_complete
+    (subject late noRecords : FactStatus) :
+    ((article45Paragraph3.expected subject late noRecords).2 =
+        some ⟨none, 100000⟩ ↔
+      subject = .established ∧ late = .established) ∧
+    ((article45Paragraph3.expected subject late noRecords).2 =
+        none ↔
+      subject ≠ .established ∨ late ≠ .established) := by
+  cases subject <;> cases late <;> cases noRecords <;> decide
+
+/-- 主体与迟报均成立时，未设置原始记录、统计台账
+成立、否定、未定三态下罚款完全同值，含正常设账
+但迟报一格。 -/
+theorem article45Paragraph3_fine_record_irrelevant :
+    (article45Paragraph3.expected .established .established
+        .negated).2 = some ⟨none, 100000⟩ ∧
+      (article45Paragraph3.expected .established .established
+        .undetermined).2 = some ⟨none, 100000⟩ ∧
+      (article45Paragraph3.expected .established .established
+        .established).2 = some ⟨none, 100000⟩ := by
+  exact ⟨rfl, rfl, rfl⟩
+
+theorem article46_proposal_negated_iff
+    (believes transferred : FactStatus) :
+    (article46.expected believes transferred).proposalDuty =
+        .negated ↔
+      believes = .negated ∨ transferred = .established := by
+  cases believes <;> cases transferred <;> decide
+
+theorem article46_proposal_undetermined_iff
+    (believes transferred : FactStatus) :
+    (article46.expected believes transferred).proposalDuty =
+        .undetermined ↔
+      believes ≠ .negated ∧ transferred ≠ .established ∧
+        (believes = .undetermined ∨
+          transferred = .undetermined) := by
+  cases believes <;> cases transferred <;> decide
+
+theorem article46_supervisory_negated_iff
+    (believes transferred : FactStatus) :
+    (article46.expected believes transferred).supervisoryPath =
+        .negated ↔
+      believes = .negated ∨ transferred = .negated := by
+  cases believes <;> cases transferred <;> decide
+
+theorem article46_supervisory_undetermined_iff
+    (believes transferred : FactStatus) :
+    (article46.expected believes transferred).supervisoryPath =
+        .undetermined ↔
+      believes ≠ .negated ∧ transferred ≠ .negated ∧
+        (believes = .undetermined ∨
+          transferred = .undetermined) := by
+  cases believes <;> cases transferred <;> decide
+
+theorem article46_some_route_negated_iff
+    (believes transferred : FactStatus) :
+    (article46.expected believes transferred).someRouteDuty =
+        .negated ↔ believes = .negated := by
+  cases believes <;> cases transferred <;> decide
+
+theorem article46_some_route_undetermined_iff
+    (believes transferred : FactStatus) :
+    (article46.expected believes transferred).someRouteDuty =
+        .undetermined ↔ believes = .undetermined := by
+  cases believes <;> cases transferred <;> decide
+
+theorem article47_negated_iff
+    (subject census refuse untrue : FactStatus) :
+    article47.expected subject census refuse untrue =
+        .negated ↔
+      subject = .negated ∨ census = .negated ∨
+        (refuse = .negated ∧ untrue = .negated) := by
+  cases subject <;> cases census <;> cases refuse <;>
+    cases untrue <;> decide
+
+theorem article47_undetermined_iff
+    (subject census refuse untrue : FactStatus) :
+    article47.expected subject census refuse untrue =
+        .undetermined ↔
+      ¬(subject = .negated ∨ census = .negated ∨
+          (refuse = .negated ∧ untrue = .negated)) ∧
+        ¬(subject = .established ∧ census = .established ∧
+          (refuse = .established ∨ untrue = .established)) ∧
+        (subject = .undetermined ∨ census = .undetermined ∨
+          refuse = .undetermined ∨ untrue = .undetermined) := by
+  cases subject <;> cases census <;> cases refuse <;>
+    cases untrue <;> decide
+
 end CnLaw.Semantics.Economic.Statistics.PenaltyTiers
