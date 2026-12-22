@@ -217,6 +217,35 @@ theorem fundPurpose_stabilization_iff (a b c d : FactStatus) :
       b = .established ∧ d = .established := by
   cases a <;> cases b <;> cases c <;> cases d <;> decide
 
+theorem fundPurpose_working_negated_iff (a b c d : FactStatus) :
+    (fundPurpose.expected a b c d).workingCapitalUse =
+        .negated ↔
+      a = .negated ∨ c = .negated := by
+  cases a <;> cases b <;> cases c <;> cases d <;> decide
+
+theorem fundPurpose_stabilization_negated_iff
+    (a b c d : FactStatus) :
+    (fundPurpose.expected a b c d).stabilizationUse =
+        .negated ↔
+      b = .negated ∨ d = .negated := by
+  cases a <;> cases b <;> cases c <;> cases d <;> decide
+
+theorem fundPurpose_working_undetermined_iff
+    (a b c d : FactStatus) :
+    (fundPurpose.expected a b c d).workingCapitalUse =
+        .undetermined ↔
+      (a = .undetermined ∨ c = .undetermined) ∧
+        a ≠ .negated ∧ c ≠ .negated := by
+  cases a <;> cases b <;> cases c <;> cases d <;> decide
+
+theorem fundPurpose_stabilization_undetermined_iff
+    (a b c d : FactStatus) :
+    (fundPurpose.expected a b c d).stabilizationUse =
+        .undetermined ↔
+      (b = .undetermined ∨ d = .undetermined) ∧
+        b ≠ .negated ∧ d ≠ .negated := by
+  cases a <;> cases b <;> cases c <;> cases d <;> decide
+
 theorem fundPurpose_purposes_distinct :
     (fundPurpose.expected .established .established .established
         .negated).workingCapitalUse = .established ∧
@@ -277,6 +306,29 @@ theorem carryoverToSurplus_established_iff (unused : FactStatus)
   · rw [ite_eq_left h]; cases unused <;> simp only [FactStatus.and] <;> simp [h]
   · rw [ite_eq_right h]; cases unused <;> simp only [FactStatus.and] <;> simp [h]
 
+theorem carryoverToSurplus_negated_iff (unused : FactStatus)
+    (years : Nat) :
+    carryoverToSurplus.expected unused years = .negated ↔
+      unused = .negated ∨ years < 2 := by
+  simp only [carryoverToSurplus]
+  by_cases h : 2 ≤ years
+  · rw [ite_eq_left h]
+    cases unused <;> simp only [FactStatus.and] <;> simp [h]
+  · rw [ite_eq_right h]
+    cases unused <;> simp only [FactStatus.and] <;>
+      simp [Nat.lt_of_not_ge h]
+
+theorem carryoverToSurplus_undetermined_iff (unused : FactStatus)
+    (years : Nat) :
+    carryoverToSurplus.expected unused years = .undetermined ↔
+      unused = .undetermined ∧ 2 ≤ years := by
+  simp only [carryoverToSurplus]
+  by_cases h : 2 ≤ years
+  · rw [ite_eq_left h]
+    cases unused <;> simp only [FactStatus.and] <;> simp [h]
+  · rw [ite_eq_right h]
+    cases unused <;> simp only [FactStatus.and] <;> simp [h]
+
 theorem carryoverToSurplus_boundary :
     carryoverToSurplus.expected .established 2 = .established ∧
       carryoverToSurplus.expected .established 1 = .negated ∧
@@ -314,6 +366,12 @@ theorem reserveUseProcedure_negated_iff (a b : FactStatus) :
       a = .negated ∨ b = .negated := by
   cases a <;> cases b <;> decide
 
+theorem reserveUseProcedure_undetermined_iff (a b : FactStatus) :
+    reserveUseProcedure.expected a b = .undetermined ↔
+      (a = .undetermined ∨ b = .undetermined) ∧
+        a ≠ .negated ∧ b ≠ .negated := by
+  cases a <;> cases b <;> decide
+
 theorem reserveUseProcedure_undetermined :
     reserveUseProcedure.expected .established .undetermined =
         .undetermined ∧
@@ -330,7 +388,7 @@ theorem reserveUseProcedure_undetermined :
         "各级预算周转金由本级政府财政部门管理，不得挪作他用"⟩
      methods := [.literal]
      conclusion := "各级预算周转金由本级政府财政部门管理，不得挪作他用。"
-     scopeNote := "只核第65条管理主体与不得挪作他用两项要求；挪作他用的责任形式不在本条规定，不在本模型内。"
+     scopeNote := "只核第65条管理主体与不得挪作他用两项要求；管理被否定或挪作他用确立任一成立即不合规，未定保留以管理要件未被否定且挪作他用未确立为限；挪作他用的责任形式不在本条规定，不在本模型内。"
      externalFacts := ["预算周转金是否由本级政府财政部门管理",
        "预算周转金是否被挪作他用"] },
    fun managedByFinance diverted => managedByFinance.and diverted.not⟩
@@ -340,12 +398,26 @@ theorem workingCapitalCustody_established_iff (a b : FactStatus) :
       a = .established ∧ b = .negated := by
   cases a <;> cases b <;> decide
 
+theorem workingCapitalCustody_negated_iff (a b : FactStatus) :
+    workingCapitalCustody.expected a b = .negated ↔
+      a = .negated ∨ b = .established := by
+  cases a <;> cases b <;> decide
+
+theorem workingCapitalCustody_undetermined_iff
+    (a b : FactStatus) :
+    workingCapitalCustody.expected a b = .undetermined ↔
+      (a = .undetermined ∨ b = .undetermined) ∧
+        a ≠ .negated ∧ b ≠ .established := by
+  cases a <;> cases b <;> decide
+
 theorem workingCapitalCustody_diversion_negates :
     workingCapitalCustody.expected .undetermined .established =
         .negated ∧
       workingCapitalCustody.expected .established .undetermined =
-        .undetermined := by
-  exact ⟨rfl, rfl⟩
+        .undetermined ∧
+      workingCapitalCustody.expected .negated .undetermined =
+        .negated := by
+  exact ⟨rfl, rfl, rfl⟩
 
 /-- 第68条执行中新政策的安排义务：增加财政收入、增加
 财政支出、减少财政收入三类政策并列，任一类确立且
@@ -376,6 +448,26 @@ theorem newPolicyArrangement_established_iff
     newPolicyArrangement.expected a b c d e = .established ↔
       (a = .established ∨ b = .established ∨ c = .established) ∧
         d = .established ∧ e = .established := by
+  cases a <;> cases b <;> cases c <;> cases d <;> cases e <;> decide
+
+theorem newPolicyArrangement_negated_iff
+    (a b c d e : FactStatus) :
+    newPolicyArrangement.expected a b c d e = .negated ↔
+      (a = .negated ∧ b = .negated ∧ c = .negated) ∨
+        d = .negated ∨ e = .negated := by
+  cases a <;> cases b <;> cases c <;> cases d <;> cases e <;> decide
+
+theorem newPolicyArrangement_undetermined_iff
+    (a b c d e : FactStatus) :
+    newPolicyArrangement.expected a b c d e = .undetermined ↔
+      (a = .undetermined ∨ b = .undetermined ∨
+          c = .undetermined ∨ d = .undetermined ∨
+          e = .undetermined) ∧
+        (a ≠ .negated ∨ b ≠ .negated ∨ c ≠ .negated) ∧
+        d ≠ .negated ∧ e ≠ .negated ∧
+        ¬((a = .established ∨ b = .established ∨
+            c = .established) ∧
+          d = .established ∧ e = .established) := by
   cases a <;> cases b <;> cases c <;> cases d <;> cases e <;> decide
 
 theorem newPolicyArrangement_independent_types :
@@ -434,10 +526,33 @@ theorem budgetAdjustment_permitted_iff (a b c : FactStatus) :
       a = .established ∧ c = .established := by
   cases a <;> cases b <;> cases c <;> decide
 
+theorem budgetAdjustment_permitted_negated_iff
+    (a b c : FactStatus) :
+    (budgetAdjustment.expected a b c).decisionPermitted =
+        .negated ↔
+      a = .negated ∨ c = .negated := by
+  cases a <;> cases b <;> cases c <;> decide
+
+theorem budgetAdjustment_permitted_undetermined_iff
+    (a b c : FactStatus) :
+    (budgetAdjustment.expected a b c).decisionPermitted =
+        .undetermined ↔
+      (a = .undetermined ∨ c = .undetermined) ∧
+        a ≠ .negated ∧ c ≠ .negated := by
+  cases a <;> cases b <;> cases c <;> decide
+
 theorem budgetAdjustment_correction_iff (a b c : FactStatus) :
     (budgetAdjustment.expected a b c).correctionTrigger =
         .established ↔
       b = .established ∧ (a = .negated ∨ c = .negated) := by
+  cases a <;> cases b <;> cases c <;> decide
+
+theorem budgetAdjustment_correction_negated_iff
+    (a b c : FactStatus) :
+    (budgetAdjustment.expected a b c).correctionTrigger =
+        .negated ↔
+      b = .negated ∨
+        (a = .established ∧ c = .established) := by
   cases a <;> cases b <;> cases c <;> decide
 
 theorem budgetAdjustment_unapproved_not_permitted :
@@ -455,8 +570,11 @@ theorem budgetAdjustment_undetermined :
       (budgetAdjustment.expected .established .undetermined
         .undetermined).correctionTrigger = .undetermined ∧
       (budgetAdjustment.expected .negated .established
-        .negated).strictExecution = .negated := by
-  exact ⟨rfl, rfl, rfl⟩
+        .negated).strictExecution = .negated ∧
+      budgetAdjustment.expected .undetermined .negated
+          .undetermined =
+        ⟨.undetermined, .negated, .undetermined⟩ := by
+  exact ⟨rfl, rfl, rfl, rfl⟩
 
 theorem budgetAdjustment_no_correction_when_gate_met
     (b : FactStatus) :
